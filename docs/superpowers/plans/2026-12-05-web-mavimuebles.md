@@ -192,9 +192,9 @@
 - Create: `src/pages/propuesta/[codigo].astro` (rutas estáticas desde `src/data/propuestas/*.json`), `src/data/propuestas/ejemplo-cocina-160x200.json`, `public/propuestas/ejemplo-cocina-160x200/` (copiar desde `referencias/propuesta-cocina-160x200/`: `cocina-glb.txt` e `img/*.jpg`)
 - Create: `src/components/propuesta/VisorPropuesta.ts` (adaptación del visor del artifact: carga del GLB, cámaras, terminaciones, abrir puertas, cotas y selección de módulos), `PlanosPropuesta.astro`
 
-- [ ] **Step 1:** Partir de `referencias/propuesta-cocina-160x200/index.html` (visor original, three.js r128) y copiar sus recursos. Llevar los datos de la página (cajetín, MODS, SHOTS, medidas del recinto) al JSON de la propuesta; la página solo lee el JSON. Aplicar la marca MaviMuebles (logo, colores y botón "Confirmar por WhatsApp" con `waLink` y el código de la propuesta). Las imágenes IA mantienen la etiqueta "Imagen IA · referencial".
-- [ ] **Step 2:** Verificar: `/propuesta/ejemplo-cocina-160x200` carga el modelo, las vistas y las terminaciones; el HTML tiene `<meta name="robots" content="noindex">`; el sitemap no la incluye.
-- [ ] **Step 3:** Commit `feat: plantilla de propuesta 3D por cliente`.
+- [x] **Step 1:** Partir de `referencias/propuesta-cocina-160x200/index.html` (visor original, three.js r128) y copiar sus recursos. Llevar los datos de la página (cajetín, MODS, SHOTS, medidas del recinto) al JSON de la propuesta; la página solo lee el JSON. Aplicar la marca MaviMuebles (logo, colores y botón "Confirmar por WhatsApp" con `waLink` y el código de la propuesta). Las imágenes IA mantienen la etiqueta "Imagen IA · referencial".
+- [x] **Step 2:** Verificar: `/propuesta/ejemplo-cocina-160x200` carga el modelo, las vistas y las terminaciones; el HTML tiene `<meta name="robots" content="noindex">`; el sitemap no la incluye.
+- [x] **Step 3:** Commit `feat: plantilla de propuesta 3D por cliente`.
 
 ### Task 11: Medición, revisión y publicación
 

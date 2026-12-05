@@ -1,0 +1,371 @@
+---
+import type { Muro, Propuesta } from '../../lib/propuesta/datos';
+import { alzado, planta, type Modo } from '../../lib/propuesta/planos';
+
+interface Props {
+  p: Propuesta;
+}
+const { p } = Astro.props;
+const muros: Muro[] = ['A', 'B', 'C', 'D'];
+const modos: Modo[] = ['propuesta', 'vacio'];
+---
+<section class="planos" aria-labelledby="titulo-planos">
+  <div class="contenedor">
+    <div class="planos__cabeza">
+      <h2 id="titulo-planos">Planos y medidas</h2>
+      <p>Todas las medidas en centímetros.</p>
+    </div>
+  </div>
+
+  {
+    modos.map((modo) => (
+      <div class="contenedor planos__dibujos" data-planos-modo={modo} hidden={modo !== 'propuesta'}>
+        <div class="planos__fila">
+          <section class="lamina lamina--planta">
+            <h3 class="lamina__titulo">
+              Planta <span>Escala aproximada 1:50</span>
+            </h3>
+            <div class="lamina__dibujo" set:html={planta(p, modo)} />
+          </section>
+          <div class="notas">
+            {p.notas.map((n) => (
+              <section>
+                <h3>{n.titulo}</h3>
+                <ul>
+                  {n.items.map((i) => (
+                    <li set:html={i} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <ul class="leyenda" aria-label="Leyenda de los planos">
+              <li><i class="leyenda__mueble" />Mueble</li>
+              <li><i class="leyenda__cubierta" />Cubierta</li>
+              <li><i class="leyenda__artefacto" />Artefacto</li>
+              <li><i class="leyenda__refrigerador" />Refrigerador</li>
+              <li><i class="leyenda__aereo" />Aéreo (proyección)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="planos__alzados">
+          {muros.map((w) => (
+            <section class="lamina">
+              <h3 class="lamina__titulo">
+                Alzado del {p.muros[w].nombre} <span>{p.muros[w].vista}</span>
+              </h3>
+              <div class="lamina__dibujo" set:html={alzado(p, w, modo)} />
+            </section>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="contenedor planos__tablas">
+    <section class="lamina">
+      <h3 class="lamina__titulo">
+        Despiece de módulos <span>Toca una fila para verla en 3D</span>
+      </h3>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th scope="col">Código</th><th scope="col">Módulo</th><th scope="col">Muro</th><th scope="col" class="n">Ancho</th><th scope="col" class="n">Fondo</th><th scope="col" class="n">Alto</th><th scope="col">Notas</th></tr>
+          </thead>
+          <tbody>
+            {
+              p.orden.map((k) => {
+                const m = p.modulos[k];
+                return (
+                  <tr data-modulo={k}>
+                    <td class="codigo">{m.codigo ?? k}</td>
+                    <td>
+                      {m.nombre}
+                      <button type="button" class="ver-3d" data-ver-modulo={k}>
+                        Ver en 3D
+                      </button>
+                    </td>
+                    <td>{m.muro}</td>
+                    <td class="n">{m.medidas[0]}</td>
+                    <td class="n">{m.medidas[1]}</td>
+                    <td class="n">{m.medidas[2]}</td>
+                    <td>{m.notas}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="lamina__nota">{p.despieceNota}</p>
+    </section>
+
+    <section class="lamina">
+      <h3 class="lamina__titulo">
+        Medidas del recinto <span>Base para fabricar</span>
+      </h3>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th scope="col">Elemento</th><th scope="col" class="n">Medida</th><th scope="col">Detalle</th></tr>
+          </thead>
+          <tbody>
+            {
+              p.medidasRecinto.map(([elemento, medida, detalle]) => (
+                <tr>
+                  <td>{elemento}</td>
+                  <td class="n">{medida}</td>
+                  <td>{detalle}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+
+<style>
+  .planos {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: var(--seccion) 0;
+  }
+
+  .planos__cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--negro);
+  }
+
+  .planos__cabeza p {
+    margin: 0;
+    color: var(--texto-suave);
+  }
+
+  .planos__dibujos,
+  .planos__tablas {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .planos__dibujos[hidden] {
+    display: none;
+  }
+
+  .planos__fila,
+  .planos__alzados {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 52rem) {
+    .planos__fila {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .planos__alzados {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .lamina {
+    min-width: 0;
+    border: 1px solid var(--linea);
+    background: var(--blanco);
+  }
+
+  .lamina__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: var(--t-s);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .lamina__titulo span {
+    font-family: var(--font-texto);
+    font-size: var(--t-xs);
+    font-weight: 400;
+    color: var(--texto-suave);
+  }
+
+  .lamina__dibujo {
+    overflow-x: auto;
+    padding: 0.5rem;
+  }
+
+  .lamina__nota {
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    font-size: var(--t-xs);
+    color: var(--texto-suave);
+  }
+
+  /* Dibujos técnicos: muros en negro, muebles en gris claro, cotas con línea celeste. */
+  .lamina__dibujo :global(.plano) {
+    width: 100%;
+    /* En el celular el dibujo se desplaza de lado para que las cotas se lean. */
+    min-width: 28rem;
+    height: auto;
+    font-family: var(--font-texto);
+  }
+
+  .planos :global(.piso) { fill: var(--blanco); }
+  .planos :global(.grilla) { stroke: var(--niebla); stroke-width: 0.8; }
+  .planos :global(.muro-corte) { fill: var(--negro); }
+  .planos :global(.muro) { fill: var(--blanco); stroke: var(--negro); stroke-width: 1.6; }
+  .planos :global(.muro-borde) { fill: none; stroke: var(--negro); stroke-width: 1.6; }
+  .planos :global(.hueco) { fill: var(--niebla); stroke: var(--negro); stroke-width: 1.2; }
+  .planos :global(.ventana) { fill: var(--blanco); stroke: var(--negro); stroke-width: 1; }
+  .planos :global(.fina) { stroke: var(--negro); stroke-width: 0.7; fill: none; }
+  .planos :global(.giro) { stroke: var(--gris); stroke-width: 0.8; fill: none; stroke-dasharray: 4 3; }
+  .planos :global(.mueble) { fill: #e6e8eb; stroke: var(--negro); stroke-width: 1; }
+  .planos :global(.proyeccion) { fill: none; stroke: var(--negro); stroke-width: 0.9; stroke-dasharray: 5 3; }
+  .planos :global(.cubierta) { fill: #c9b79e; stroke: var(--negro); stroke-width: 0.8; }
+  .planos :global(.artefacto) { fill: var(--grafito); stroke: var(--negro); stroke-width: 0.8; }
+  .planos :global(.artefacto-claro) { fill: var(--gris); stroke: var(--negro); stroke-width: 0.8; }
+  .planos :global(.lavaplatos) { fill: #a7acb1; stroke: var(--negro); stroke-width: 0.8; }
+  .planos :global(.trasera) { fill: var(--linea); stroke: var(--negro); stroke-width: 0.6; }
+  .planos :global(.refrigerador) { fill: var(--niebla); stroke: var(--gris); stroke-width: 1.6; }
+  .planos :global(.refrigerador-x) { stroke: var(--gris); stroke-width: 1; }
+  .planos :global(.circulo-claro) { fill: none; stroke: var(--blanco); stroke-width: 1.2; }
+  .planos :global(.circulo-tinta) { fill: none; stroke: var(--negro); stroke-width: 1; }
+  .planos :global(.etiqueta) { fill: var(--blanco); stroke: var(--negro); stroke-width: 1.2; }
+  .planos :global(.linea-cota),
+  .planos :global(.tic) { stroke: var(--celeste); stroke-width: 1.4; }
+  .planos :global(.cota text) { fill: var(--negro); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--blanco); stroke-width: 3px; }
+  .planos :global(text.normal) { fill: var(--negro); font-size: 11px; }
+  .planos :global(text.fuerte) { font-weight: 600; }
+  .planos :global(text.suave) { fill: var(--gris); font-size: 10px; }
+  .planos :global(text.titulo) { fill: var(--negro); font-family: var(--font-titulo); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; }
+  .planos :global(text.rotulo-refrigerador) { fill: var(--grafito); font-size: 11px; font-weight: 600; }
+
+  .notas {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--linea);
+    font-size: var(--t-xs);
+  }
+
+  .notas h3 {
+    margin-bottom: 0.5rem;
+    font-size: var(--t-s);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .notas ul {
+    display: grid;
+    gap: 0.4rem;
+    max-width: var(--medida);
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .leyenda {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem !important;
+    padding: 0 !important;
+    list-style: none;
+    color: var(--texto-suave);
+  }
+
+  .leyenda i {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-right: 0.35rem;
+    vertical-align: -0.1rem;
+    border: 1px solid var(--negro);
+  }
+
+  .leyenda__mueble { background: #e6e8eb; }
+  .leyenda__cubierta { background: #c9b79e; }
+  .leyenda__artefacto { background: var(--grafito); }
+  .leyenda__refrigerador { background: var(--niebla); border-color: var(--gris) !important; }
+  .leyenda__aereo { border-style: dashed !important; }
+
+  .tabla {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: var(--t-xs);
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--linea);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    border-bottom: 1.5px solid var(--negro);
+    font-weight: 600;
+    color: var(--negro);
+  }
+
+  .n {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  td.codigo {
+    font-weight: 700;
+    color: var(--negro);
+    white-space: nowrap;
+  }
+
+  tr[data-modulo] {
+    cursor: pointer;
+  }
+
+  tr[data-modulo]:hover td,
+  tr[data-modulo][aria-current='true'] td {
+    background: var(--niebla);
+  }
+
+  tr[data-modulo][aria-current='true'] td.codigo {
+    box-shadow: inset 3px 0 0 var(--celeste);
+  }
+
+  .ver-3d {
+    display: block;
+    margin-top: 0.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--negro);
+    text-decoration: underline;
+    text-decoration-color: var(--celeste);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .ver-3d:focus-visible {
+    outline: 2px solid var(--celeste);
+    outline-offset: 2px;
+  }
+</style>

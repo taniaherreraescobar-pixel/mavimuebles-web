@@ -23,4 +23,9 @@ export default defineConfig({
       filter: (pagina) => !fueraDelSitemap.some((ruta) => new URL(pagina).pathname.startsWith(ruta)),
     }),
   ],
+  vite: {
+    // three.js pesa ~600 kB sin comprimir (~150 kB comprimido). Solo se descarga cuando un
+    // visor 3D aparece en pantalla, así que el aviso de "chunk grande" no aplica.
+    build: { chunkSizeWarningLimit: 700 },
+  },
 });
