@@ -1,0 +1,97 @@
+---
+/** Cómo trabajamos, en 4 pasos. Es una secuencia real, por eso va numerada. */
+import { PLAZO } from '../lib/contacto';
+
+const pasos = [
+  {
+    titulo: 'Visita y medición',
+    texto: 'Vamos a tu casa, medimos el espacio y vemos contigo qué necesitas guardar.',
+  },
+  {
+    titulo: 'Diseño 3D',
+    texto: 'Te mostramos el mueble en 3D con tus medidas y colores, junto con el presupuesto final.',
+  },
+  {
+    titulo: 'Fabricación',
+    texto: 'Lo fabricamos en nuestro taller, con melamina Masisa y herrajes Kutz y Ducasse.',
+  },
+  {
+    titulo: 'Instalación',
+    texto: `Lo instalamos en tu casa. El plazo es de ${PLAZO}.`,
+  },
+];
+---
+<ol class="pasos" role="list">
+  {
+    pasos.map((p, i) => (
+      <li class="paso">
+        <span class="paso__numero" aria-hidden="true">{i + 1}</span>
+        <h3 class="paso__titulo">
+          <span class="visualmente-oculto">Paso {i + 1}: </span>
+          {p.titulo}
+        </h3>
+        <p class="paso__texto">{p.texto}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .pasos {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .pasos {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .paso {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    row-gap: 0.35rem;
+    align-items: baseline;
+  }
+
+  @media (min-width: 48rem) {
+    .paso {
+      grid-template-columns: 1fr;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--linea);
+    }
+  }
+
+  .paso__numero {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--celeste);
+    color: var(--negro);
+    font: 700 var(--t-m) / 1 var(--font-titulo);
+    align-self: start;
+  }
+
+  @media (min-width: 48rem) {
+    .paso__numero {
+      grid-row: auto;
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  .paso__titulo {
+    font-size: var(--t-m);
+  }
+
+  .paso__texto {
+    color: var(--texto);
+  }
+</style>

@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "closet-ocho-puertas",
+    "titulo": "Clóset blanco de ocho puertas",
+    "tipo": "closet",
+    "fotos": ["closet-ocho-puertas/1.jpg", "closet-ocho-puertas/2.jpg", "closet-ocho-puertas/3.jpg"],
+    "antes": "closet-ocho-puertas/antes.jpg",
+    "destacado": true
+  },
+  {
+    "slug": "cocina-gris-madera",
+    "titulo": "Cocina con muebles bajos gris madera",
+    "tipo": "cocina",
+    "fotos": ["cocina-gris-madera/1.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "walk-in-repisas-iluminadas",
+    "titulo": "Walk-in clóset con repisas iluminadas",
+    "tipo": "closet",
+    "fotos": ["walk-in-repisas-iluminadas/1.jpg", "walk-in-repisas-iluminadas/2.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "closet-con-altillo",
+    "titulo": "Clóset con altillo y puerta abatible",
+    "tipo": "closet",
+    "fotos": ["closet-con-altillo/1.jpg", "closet-con-altillo/2.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "closet-puertas-correderas",
+    "titulo": "Clóset de puertas correderas",
+    "tipo": "closet",
+    "fotos": ["closet-puertas-correderas/1.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cajonera-panel-tv",
+    "titulo": "Cajonera con panel para TV",
+    "tipo": "otro",
+    "fotos": ["cajonera-panel-tv/1.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "closet-con-cajonera",
+    "titulo": "Clóset de dos puertas con cajonera",
+    "tipo": "closet",
+    "fotos": ["closet-con-cajonera/1.jpg", "closet-con-cajonera/2.jpg"],
+    "destacado": false
+  }
+]

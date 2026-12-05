@@ -44,20 +44,20 @@
 - Produces: `WHATSAPP = '56933889061'`, `CORREO = 'mavimuebleschile@gmail.com'`, `waLink(texto: string): string`
 - Produces: `Base.astro` props `{ title: string; description: string; noindex?: boolean; ogImage?: string }`
 
-- [ ] **Step 1:** Test: `waLink('Hola, quiero cotizar')` === `'https://wa.me/56933889061?text=Hola%2C%20quiero%20cotizar'`; `waLink('')` === `'https://wa.me/56933889061'`.
-- [ ] **Step 2:** `npx vitest run src/lib/contacto.test.ts` → FAIL.
-- [ ] **Step 3:** Implementar `contacto.ts`, el layout, el header (logo + Cocinas · Clósets · Proyectos · Diseña tu mueble · Contacto) y el footer (WhatsApp, correo, cobertura y "Instagram @mavimuebless"; sin dirección).
-- [ ] **Step 4:** `npx vitest run` → PASS; `npm run build` → sin errores.
-- [ ] **Step 5:** Commit `feat: base Astro, marca y layout`.
+- [x] **Step 1:** Test: `waLink('Hola, quiero cotizar')` === `'https://wa.me/56933889061?text=Hola%2C%20quiero%20cotizar'`; `waLink('')` === `'https://wa.me/56933889061'`.
+- [x] **Step 2:** `npx vitest run src/lib/contacto.test.ts` → FAIL.
+- [x] **Step 3:** Implementar `contacto.ts`, el layout, el header (logo + Cocinas · Clósets · Proyectos · Diseña tu mueble · Contacto) y el footer (WhatsApp, correo, cobertura y "Instagram @mavimuebless"; sin dirección).
+- [x] **Step 4:** `npx vitest run` → PASS; `npm run build` → sin errores.
+- [x] **Step 5:** Commit `feat: base Astro, marca y layout`.
 
 ### Task 2: Logo en SVG
 
 **Files:**
 - Create: `src/components/Logo.astro` (props `{ variante: 'oscuro' | 'claro' | 'icono'; class?: string }`), `public/favicon.svg`, `public/logo/` (ya contiene las originales: `logo-negro-blanco.jpg`, `logo-negro-gris.jpg`, `logo-negro-grafito.jpg`, `logo-blanco-para-fondo-oscuro.jpg`, `logo-fondo-claro-perfil-ig.jpg`)
 
-- [ ] **Step 1:** Redibujar en un `viewBox` de 1000×1000 la geometría de `public/logo/logo-negro-blanco.jpg` (y `logo-fondo-claro-perfil-ig.jpg` para la versión clara): marco superior celeste en forma de "U" invertida; casa con techo a dos aguas y "M/H" interior de trazo grueso y uniforme; texto "MAVIMUEBLES" (Montserrat 600, espaciado 0.35em) con la M celeste. Variante `oscuro` = casa y texto blancos; `claro` = casa y texto `#333840`; `icono` = sin texto.
-- [ ] **Step 2:** Verificar: renderizar las 3 variantes a PNG (`npx playwright screenshot` sobre una página `/_logo` temporal) y compararlas visualmente con el original. Ajustar las proporciones hasta que coincidan.
-- [ ] **Step 3:** Commit `feat: logo SVG y favicon`.
+- [x] **Step 1:** Redibujar en un `viewBox` de 1000×1000 la geometría de `public/logo/logo-negro-blanco.jpg` (y `logo-fondo-claro-perfil-ig.jpg` para la versión clara): marco superior celeste en forma de "U" invertida; casa con techo a dos aguas y "M/H" interior de trazo grueso y uniforme; texto "MAVIMUEBLES" (Montserrat 600, espaciado 0.35em) con la M celeste. Variante `oscuro` = casa y texto blancos; `claro` = casa y texto `#333840`; `icono` = sin texto.
+- [x] **Step 2:** Verificar: renderizar las 3 variantes a PNG (`npx playwright screenshot` sobre una página `/_logo` temporal) y compararlas visualmente con el original. Ajustar las proporciones hasta que coincidan.
+- [x] **Step 3:** Commit `feat: logo SVG y favicon`.
 
 ### Task 3: Motor de precios
 
@@ -83,17 +83,17 @@
 }
 ```
 
-- [ ] **Step 1:** Tests:
+- [x] **Step 1:** Tests:
   - `cotizarCloset({anchoCm:200, altoCm:240, fondoCm:55, puertas:'batientes', cajones:0, color:'blanco', espesor:15})` → `{min: 540000, max: 660000}` (590.000 × 0,92 y × 1,12, redondeado a 10.000).
   - Con `color:'grafito'` → `min` > el de blanco.
   - Con `anchoCm: 500` → `ajustes` incluye "ancho ajustado a 300 cm" y no hay `NaN`.
   - Con `color:'desconocido'` → igual que blanco y no hay `NaN`.
   - Ningún `min` es menor que `minimo`.
   - Cocina: `{forma:'L', muroACm:300, muroBCm:200, aereos:true, color:'blanco', cubierta:'postformada'}` → `min` > el de `forma:'lineal'` con los mismos muros.
-- [ ] **Step 2:** `npx vitest run src/lib/precios.test.ts` → FAIL.
-- [ ] **Step 3:** Implementar. Clóset: `base = porMetroAncho × ancho/100`, recargo por alto sobre `altoBaseCm`, factor por correderas, factor por espesor, más cajones, todo por el factor de color. Cocina: `(bajo + aereo?) × metros totales` + `esquinaL` si es en L, por color y por cubierta. Recortar a `LIMITES` antes de calcular.
-- [ ] **Step 4:** Tests → PASS.
-- [ ] **Step 5:** Commit `feat: motor de precios con rangos`.
+- [x] **Step 2:** `npx vitest run src/lib/precios.test.ts` → FAIL.
+- [x] **Step 3:** Implementar. Clóset: `base = porMetroAncho × ancho/100`, recargo por alto sobre `altoBaseCm`, factor por correderas, factor por espesor, más cajones, todo por el factor de color. Cocina: `(bajo + aereo?) × metros totales` + `esquinaL` si es en L, por color y por cubierta. Recortar a `LIMITES` antes de calcular.
+- [x] **Step 4:** Tests → PASS.
+- [x] **Step 5:** Commit `feat: motor de precios con rangos`.
 
 ### Task 4: Consulta: validación, código y mensaje de WhatsApp
 
@@ -106,16 +106,16 @@
 - Produces: `type Consulta = { codigo: string; fecha: string; origen: string; nombre: string; telefono: string; comuna: string; mueble: 'closet' | 'cocina'; opciones: OpcionesCloset | OpcionesCocina; rango: Rango }`
 - Produces: `normalizarTelefono(t: string): string | null`, `codigoConsulta(fecha: Date): string` (formato `MV-AAMMDD-XXXX`), `origenDesdeUrl(url: URL): string` (lee `utm_source`, y si no hay → `'directo'`), `validarConsulta(c: unknown): { ok: true; consulta: Consulta } | { ok: false; error: string }`, `mensajeWhatsApp(c: Consulta): string`
 
-- [ ] **Step 1:** Tests:
+- [x] **Step 1:** Tests:
   - `normalizarTelefono('9 3388 9061')`, `'+56 9 3388-9061'` y `'933889061'` → `'+56933889061'`; `'12345'` → `null`.
   - `codigoConsulta(new Date('2026-12-05T12:00:00-03:00'))` cumple `/^MV-261205-[A-Z0-9]{4}$/`.
   - `origenDesdeUrl(new URL('https://x.app/?utm_source=instagram'))` → `'instagram'`.
   - `validarConsulta` rechaza si faltan nombre, comuna o teléfono válido.
   - `mensajeWhatsApp` de un clóset incluye `'Clóset'`, `'200 × 240 × 55 cm'`, `'$540.000 – $660.000'`, el código y `'Comuna:'`.
-- [ ] **Step 2:** Tests → FAIL.
-- [ ] **Step 3:** Implementar (formato de moneda: `Intl.NumberFormat('es-CL')` con el prefijo `$`).
-- [ ] **Step 4:** Tests → PASS.
-- [ ] **Step 5:** Commit `feat: consulta, validación y mensaje de WhatsApp`.
+- [x] **Step 2:** Tests → FAIL.
+- [x] **Step 3:** Implementar (formato de moneda: `Intl.NumberFormat('es-CL')` con el prefijo `$`).
+- [x] **Step 4:** Tests → PASS.
+- [x] **Step 5:** Commit `feat: consulta, validación y mensaje de WhatsApp`.
 
 ### Task 5: Registro de consultas (endpoint + Apps Script)
 
@@ -129,9 +129,9 @@
 - Produces: `POST /api/consulta` con cuerpo `Consulta` en JSON → `200 {ok:true, codigo}` o `400 {ok:false, error}`. Reenvía a `import.meta.env.CONSULTAS_WEBHOOK_URL`. Si la variable falta o el reenvío falla, responde igual `200` y deja un `console.error` (la consulta ya va por WhatsApp).
 - Apps Script `doPost(e)`: agrega la fila `[fecha, codigo, origen, nombre, telefono, comuna, mueble, medidas, color, min, max, 'nueva']` y envía `MailApp.sendEmail('mavimuebleschile@gmail.com', 'Nueva consulta ' + codigo, resumen)`.
 
-- [ ] **Step 1:** Tests con `fetch` simulado: cuerpo válido → 200 y se llama al webhook una vez; cuerpo inválido → 400; webhook caído → 200.
-- [ ] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat: registro de consultas`.
+- [x] **Step 1:** Tests con `fetch` simulado: cuerpo válido → 200 y se llama al webhook una vez; cuerpo inválido → 400; webhook caído → 200.
+- [x] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat: registro de consultas`.
 
 ### Task 6: Fotos y datos de proyectos
 
@@ -141,10 +141,10 @@
 **Interfaces:**
 - Produces: `type Proyecto = { slug: string; titulo: string; tipo: 'cocina' | 'closet' | 'otro'; comuna?: string; fotos: string[]; antes?: string; destacado: boolean }`
 
-- [ ] **Step 1:** Descargar desde Drive las carpetas "Mavimuebless" (`1HP8W9M-wSftiC9RHD4eXxMerhGY5PTcI`) y "MAVI página productos" (`1TZXUrpBp69YyHtdfJd_cZ3UxKbzC6cCq`). Revisar cada foto y elegir las nítidas y bien iluminadas que muestren el mueble terminado. Descartar las que muestren caras, patentes, direcciones o datos personales.
-- [ ] **Step 2:** Agrupar por proyecto, correr `node scripts/optimizar-fotos.mjs` y completar `proyectos.json` (6 destacados como mínimo: 3 cocinas y 3 clósets).
-- [ ] **Step 3:** Verificar: `exiftool src/assets/proyectos -gps:all` sin resultados; ningún archivo > 400 KB.
-- [ ] **Step 4:** Commit `feat: fotos de proyectos`.
+- [x] **Step 1:** Descargar desde Drive las carpetas "Mavimuebless" (`1HP8W9M-wSftiC9RHD4eXxMerhGY5PTcI`) y "MAVI página productos" (`1TZXUrpBp69YyHtdfJd_cZ3UxKbzC6cCq`). Revisar cada foto y elegir las nítidas y bien iluminadas que muestren el mueble terminado. Descartar las que muestren caras, patentes, direcciones o datos personales.
+- [x] **Step 2:** Agrupar por proyecto, correr `node scripts/optimizar-fotos.mjs` y completar `proyectos.json` (6 destacados como mínimo: 3 cocinas y 3 clósets).
+- [x] **Step 3:** Verificar: `exiftool src/assets/proyectos -gps:all` sin resultados; ningún archivo > 400 KB.
+- [x] **Step 4:** Commit `feat: fotos de proyectos`.
 
 ### Task 7: Páginas de contenido y SEO local
 
@@ -153,9 +153,9 @@
 - Create: `src/components/Galeria.astro` (filtros cocina, clóset y otros, con lightbox), `src/components/Pasos.astro`, `src/components/Testimonios.astro`, `src/data/testimonios.json` (`{nombre, comuna, texto, foto?}`), `src/components/SchemaNegocio.astro` (JSON-LD `HomeAndConstructionBusiness` con `areaServed`, sin `address`)
 - Create: `public/robots.txt`, sitemap (`@astrojs/sitemap`, excluye `/propuesta/`)
 
-- [ ] **Step 1:** Escribir los textos con la voz de la spec §4. Inicio, en este orden: hero con foto real + "Cocinas y clósets a medida en Santiago" + botones "Diseña tu mueble" y "Cotiza por WhatsApp"; proyectos destacados; 4 pasos (visita y medición → diseño 3D → fabricación → instalación en 7 días desde la confirmación); testimonios; cobertura; CTA final. Testimonios: dejar el JSON vacío con 1 ejemplo comentado hasta recibir las capturas; la sección se oculta si está vacío.
-- [ ] **Step 2:** Verificar: `npm run build`; `grep -ri "dirección\|taller en\|costo\|margen" dist/ --include=*.html` no muestra datos internos; cada página tiene un `<title>` y una descripción propios.
-- [ ] **Step 3:** Commit `feat: páginas y SEO local`.
+- [x] **Step 1:** Escribir los textos con la voz de la spec §4. Inicio, en este orden: hero con foto real + "Cocinas y clósets a medida en Santiago" + botones "Diseña tu mueble" y "Cotiza por WhatsApp"; proyectos destacados; 4 pasos (visita y medición → diseño 3D → fabricación → instalación en 7 días desde la confirmación); testimonios; cobertura; CTA final. Testimonios: dejar el JSON vacío con 1 ejemplo comentado hasta recibir las capturas; la sección se oculta si está vacío.
+- [x] **Step 2:** Verificar: `npm run build`; `grep -ri "dirección\|taller en\|costo\|margen" dist/ --include=*.html` no muestra datos internos; cada página tiene un `<title>` y una descripción propios.
+- [x] **Step 3:** Commit `feat: páginas y SEO local`.
 
 ### Task 8: Geometría del configurador
 
@@ -168,9 +168,9 @@
 - Produces: `type Pieza = { id: string; tipo: 'casco' | 'puerta' | 'cajon' | 'repisa' | 'barra' | 'cubierta' | 'zocalo'; x: number; y: number; z: number; w: number; h: number; d: number; abre?: 'izq' | 'der' | 'corre' | 'tira' }` (cm, origen abajo a la izquierda y al frente)
 - Produces: `piezasCloset(o: OpcionesCloset): Pieza[]`, `piezasCocina(o: OpcionesCocina): Pieza[]`
 
-- [ ] **Step 1:** Tests: un clóset de 200 cm → 2 cuerpos de 100; 300 → 3 de 100; 90 → 1 cuerpo; 2 puertas batientes por cuerpo de ≥ 80 y 1 si es < 80; correderas → 2 hojas que se traslapan 4 cm; los cajones se apilan desde el zócalo (10 cm) en el primer cuerpo; ninguna pieza se sale del volumen. Cocina lineal de 300 → módulos bajos de 60 (sobrante repartido en un módulo de relleno ≥ 15) y cubierta de 300 × 60 × 3; en L agrega un módulo esquinero de 90 × 90.
-- [ ] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat: geometría paramétrica del configurador`.
+- [x] **Step 1:** Tests: un clóset de 200 cm → 2 cuerpos de 100; 300 → 3 de 100; 90 → 1 cuerpo; 2 puertas batientes por cuerpo de ≥ 80 y 1 si es < 80; correderas → 2 hojas que se traslapan 4 cm; los cajones se apilan desde el zócalo (10 cm) en el primer cuerpo; ninguna pieza se sale del volumen. Cocina lineal de 300 → módulos bajos de 60 (sobrante repartido en un módulo de relleno ≥ 15) y cubierta de 300 × 60 × 3; en L agrega un módulo esquinero de 90 × 90.
+- [x] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat: geometría paramétrica del configurador`.
 
 ### Task 9: Configurador 3D y flujo de consulta
 
@@ -180,11 +180,11 @@
 **Interfaces:**
 - Consumes: `piezasCloset`, `piezasCocina` (Task 8); `cotizarCloset`, `cotizarCocina`, `LIMITES` (Task 3); `codigoConsulta`, `normalizarTelefono`, `validarConsulta`, `mensajeWhatsApp`, `origenDesdeUrl` (Task 4); `waLink` (Task 1); `POST /api/consulta` (Task 5)
 
-- [ ] **Step 1:** Panel: selector Clóset/Cocina; deslizadores con campo numérico para las medidas (respetando `LIMITES`); puertas, cajones y forma; muestras de color (claves de `precios.json` → colores en pantalla); botones "Abrir puertas", "Cotas" y vistas Frente, Lateral y Aérea. Al cambiar algo se reconstruyen las piezas y se actualiza el rango en vivo, con el aviso de Global Constraints.
-- [ ] **Step 2:** Formulario "Recibe tu cotización": nombre, comuna y teléfono. Al enviar (en el mismo gesto): validar → `navigator.sendBeacon('/api/consulta', json)` → `location.href = waLink(mensajeWhatsApp(c))`.
-- [ ] **Step 3:** Sin WebGL (`!canvas.getContext('webgl2') && !canvas.getContext('webgl')`) → mostrar la imagen de respaldo; el panel y el formulario siguen funcionando.
-- [ ] **Step 4:** Verificar con Playwright (viewport 390×844): cargar la página, poner el ancho en 500 → el campo muestra 300 y aparece el aviso; enviar el formulario con un teléfono válido → se navega a `https://wa.me/56933889061?text=` con el código MV-; repetir con WebGL desactivado (`--disable-webgl`) → se ve la imagen de respaldo y el rango.
-- [ ] **Step 5:** Commit `feat: configurador 3D con cotización por WhatsApp`.
+- [x] **Step 1:** Panel: selector Clóset/Cocina; deslizadores con campo numérico para las medidas (respetando `LIMITES`); puertas, cajones y forma; muestras de color (claves de `precios.json` → colores en pantalla); botones "Abrir puertas", "Cotas" y vistas Frente, Lateral y Aérea. Al cambiar algo se reconstruyen las piezas y se actualiza el rango en vivo, con el aviso de Global Constraints.
+- [x] **Step 2:** Formulario "Recibe tu cotización": nombre, comuna y teléfono. Al enviar (en el mismo gesto): validar → `navigator.sendBeacon('/api/consulta', json)` → `location.href = waLink(mensajeWhatsApp(c))`.
+- [x] **Step 3:** Sin WebGL (`!canvas.getContext('webgl2') && !canvas.getContext('webgl')`) → mostrar la imagen de respaldo; el panel y el formulario siguen funcionando.
+- [x] **Step 4:** Verificar con Playwright (viewport 390×844): cargar la página, poner el ancho en 500 → el campo muestra 300 y aparece el aviso; enviar el formulario con un teléfono válido → se navega a `https://wa.me/56933889061?text=` con el código MV-; repetir con WebGL desactivado (`--disable-webgl`) → se ve la imagen de respaldo y el rango.
+- [x] **Step 5:** Commit `feat: configurador 3D con cotización por WhatsApp`.
 
 ### Task 10: Plantilla de propuesta por cliente
 
@@ -192,9 +192,9 @@
 - Create: `src/pages/propuesta/[codigo].astro` (rutas estáticas desde `src/data/propuestas/*.json`), `src/data/propuestas/ejemplo-cocina-160x200.json`, `public/propuestas/ejemplo-cocina-160x200/` (copiar desde `referencias/propuesta-cocina-160x200/`: `cocina-glb.txt` e `img/*.jpg`)
 - Create: `src/components/propuesta/VisorPropuesta.ts` (adaptación del visor del artifact: carga del GLB, cámaras, terminaciones, abrir puertas, cotas y selección de módulos), `PlanosPropuesta.astro`
 
-- [ ] **Step 1:** Partir de `referencias/propuesta-cocina-160x200/index.html` (visor original, three.js r128) y copiar sus recursos. Llevar los datos de la página (cajetín, MODS, SHOTS, medidas del recinto) al JSON de la propuesta; la página solo lee el JSON. Aplicar la marca MaviMuebles (logo, colores y botón "Confirmar por WhatsApp" con `waLink` y el código de la propuesta). Las imágenes IA mantienen la etiqueta "Imagen IA · referencial".
-- [ ] **Step 2:** Verificar: `/propuesta/ejemplo-cocina-160x200` carga el modelo, las vistas y las terminaciones; el HTML tiene `<meta name="robots" content="noindex">`; el sitemap no la incluye.
-- [ ] **Step 3:** Commit `feat: plantilla de propuesta 3D por cliente`.
+- [x] **Step 1:** Partir de `referencias/propuesta-cocina-160x200/index.html` (visor original, three.js r128) y copiar sus recursos. Llevar los datos de la página (cajetín, MODS, SHOTS, medidas del recinto) al JSON de la propuesta; la página solo lee el JSON. Aplicar la marca MaviMuebles (logo, colores y botón "Confirmar por WhatsApp" con `waLink` y el código de la propuesta). Las imágenes IA mantienen la etiqueta "Imagen IA · referencial".
+- [x] **Step 2:** Verificar: `/propuesta/ejemplo-cocina-160x200` carga el modelo, las vistas y las terminaciones; el HTML tiene `<meta name="robots" content="noindex">`; el sitemap no la incluye.
+- [x] **Step 3:** Commit `feat: plantilla de propuesta 3D por cliente`.
 
 ### Task 11: Medición, revisión y publicación
 
@@ -203,8 +203,8 @@
 - Create: `src/lib/eventos.ts` → `evento(nombre: 'clic_whatsapp' | 'configurador_usado' | 'consulta_enviada', datos?: Record<string, string>)`
 - Create: `e2e/humo.spec.ts`
 
-- [ ] **Step 1:** Conectar los eventos: botón flotante y botones de WhatsApp → `clic_whatsapp`; primer cambio en el configurador → `configurador_usado`; envío → `consulta_enviada`.
-- [ ] **Step 2:** Humo con Playwright en el móvil (390×844): todas las páginas responden 200 y sin errores de consola; el botón de WhatsApp está visible en cada página.
-- [ ] **Step 3:** Lighthouse móvil sobre `/` ≥ 85 en Performance; si no llega, ajustar imágenes y fuentes.
+- [x] **Step 1:** Conectar los eventos: botón flotante y botones de WhatsApp → `clic_whatsapp`; primer cambio en el configurador → `configurador_usado`; envío → `consulta_enviada`.
+- [x] **Step 2:** Humo con Playwright en el móvil (390×844): todas las páginas responden 200 y sin errores de consola; el botón de WhatsApp está visible en cada página.
+- [x] **Step 3:** Lighthouse móvil sobre `/` ≥ 85 en Performance; si no llega, ajustar imágenes y fuentes.
 - [ ] **Step 4:** Crear el proyecto en Vercel ligado al repo (rama de producción `main`), cargar `CONSULTAS_WEBHOOK_URL` cuando Tania implemente el Apps Script y desplegar. Verificar que la URL `*.vercel.app` responde.
 - [ ] **Step 5:** Merge `diseno-web` → `main` (con el visto bueno de Tania) y commit `chore: publicación inicial`.

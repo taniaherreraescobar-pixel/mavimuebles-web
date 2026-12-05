@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import AntesDespues from '../components/AntesDespues.astro';
+import Galeria from '../components/Galeria.astro';
+import Llamado from '../components/Llamado.astro';
+import { INSTAGRAM, INSTAGRAM_URL } from '../lib/contacto';
+import { PROYECTOS } from '../lib/proyectos';
+
+const conAntes = PROYECTOS.filter((p) => p.antes);
+---
+<Base
+  title="Proyectos: cocinas y clósets instalados | MaviMuebles"
+  description="Fotos de cocinas, clósets y muebles a medida que fabricamos e instalamos en Santiago, con su antes y después."
+>
+  <section class="contenedor encabezado" aria-labelledby="titulo-proyectos">
+    <h1 id="titulo-proyectos">Proyectos</h1>
+    <p class="entradilla">
+      Trabajos reales que fabricamos en nuestro taller e instalamos en casas de Santiago. Toca una foto para verla
+      completa.
+    </p>
+  </section>
+
+  <section class="seccion seccion--primera" aria-labelledby="titulo-todos">
+    <div class="contenedor">
+      <h2 id="titulo-todos" class="visualmente-oculto">Todos los proyectos</h2>
+      <Galeria proyectos={PROYECTOS} filtros />
+    </div>
+  </section>
+
+  {
+    conAntes.length > 0 && (
+      <section class="seccion seccion--tinte" aria-labelledby="titulo-antes">
+        <div class="contenedor">
+          <div class="cabeza">
+            <h2 id="titulo-antes">Antes y después</h2>
+            <p>El mismo espacio, fotografiado desde el mismo lugar.</p>
+          </div>
+          {conAntes.map((p) => (
+            <div class="par">
+              <AntesDespues proyecto={p} despues={1} />
+              <h3>{p.titulo}</h3>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="seccion" aria-labelledby="titulo-instagram">
+    <div class="contenedor cabeza">
+      <h2 id="titulo-instagram">Más trabajos en Instagram</h2>
+      <p>
+        En <a class="enlace" href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a> publicamos cada
+        instalación nueva y cómo trabajamos en el taller.
+      </p>
+    </div>
+  </section>
+
+  <Llamado
+    titulo="¿Te gustó alguno?"
+    texto="Arma el tuyo con tus medidas en el configurador, o mándanos por WhatsApp la foto del que te gustó."
+    origen="cierre-proyectos"
+  />
+</Base>
+
+<style>
+  .seccion--primera {
+    padding-top: 0;
+  }
+
+  .par {
+    display: grid;
+    gap: 1rem;
+    max-width: 48rem;
+  }
+
+  .par + .par {
+    margin-top: 3rem;
+  }
+</style>

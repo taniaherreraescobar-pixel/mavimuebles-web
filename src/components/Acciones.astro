@@ -1,0 +1,43 @@
+---
+/** Las dos acciones principales: el configurador y WhatsApp. */
+import IconoWhatsApp from './iconos/IconoWhatsApp.astro';
+import { waLink } from '../lib/contacto';
+
+interface Props {
+  /** De dónde viene el clic, para la medición (hero, cierre, cocinas…). */
+  origen: string;
+  mensaje?: string;
+}
+
+const { origen, mensaje = 'Hola, quiero cotizar un mueble a medida.' } = Astro.props;
+---
+<div class="acciones">
+  <a class="boton boton-principal" href="/disena-tu-mueble" data-evento="clic_configurador" data-origen={origen}>
+    Diseña tu mueble
+  </a>
+  <a
+    class="boton boton-secundario"
+    href={waLink(mensaje)}
+    target="_blank"
+    rel="noopener"
+    data-evento="clic_whatsapp"
+    data-origen={origen}
+  >
+    <IconoWhatsApp />
+    Cotiza por WhatsApp
+  </a>
+</div>
+
+<style>
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 29.99rem) {
+    .acciones > :global(.boton) {
+      flex: 1 1 100%;
+    }
+  }
+</style>

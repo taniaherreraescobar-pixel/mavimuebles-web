@@ -1,0 +1,75 @@
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { PROYECTOS, altFoto, destacados, filtrosDisponibles, porTipo, type Proyecto } from './proyectos';
+
+const proyecto = (p: Partial<Proyecto>): Proyecto => ({
+  slug: 'x',
+  titulo: 'Clóset blanco',
+  tipo: 'closet',
+  fotos: ['x/1.jpg'],
+  destacado: false,
+  ...p,
+});
+
+describe('altFoto', () => {
+  it('con una sola foto usa el título', () => {
+    expect(altFoto(proyecto({}), 0)).toBe('Clóset blanco');
+  });
+  it('con varias fotos dice cuál es', () => {
+    expect(altFoto(proyecto({ fotos: ['x/1.jpg', 'x/2.jpg', 'x/3.jpg'] }), 1)).toBe('Clóset blanco, foto 2 de 3');
+  });
+});
+
+describe('filtrosDisponibles', () => {
+  it('muestra solo los tipos que tienen proyectos, en orden fijo', () => {
+    const lista = [proyecto({ tipo: 'otro' }), proyecto({ tipo: 'closet' }), proyecto({ tipo: 'closet' })];
+    expect(filtrosDisponibles(lista)).toEqual([
+      { tipo: 'closet', texto: 'Clósets' },
+      { tipo: 'otro', texto: 'Otros' },
+    ]);
+  });
+  it('con un solo tipo no hay nada que filtrar', () => {
+    expect(filtrosDisponibles([proyecto({}), proyecto({})])).toEqual([]);
+  });
+});
+
+const ASSETS = join(process.cwd(), 'src/assets/proyectos');
+
+describe('proyectos.json', () => {
+  it('cada foto y cada "antes" existe y pesa 400 KB o menos', () => {
+    for (const p of PROYECTOS) {
+      for (const foto of [...p.fotos, ...(p.antes ? [p.antes] : [])]) {
+        const ruta = join(ASSETS, foto);
+        expect(existsSync(ruta), `${p.slug}: falta ${foto}`).toBe(true);
+        expect(statSync(ruta).size, `${p.slug}: ${foto} pesa más de 400 KB`).toBeLessThanOrEqual(400 * 1024);
+      }
+    }
+  });
+
+  it('las fotos de un proyecto están en la carpeta de su slug', () => {
+    for (const p of PROYECTOS) {
+      for (const foto of [...p.fotos, ...(p.antes ? [p.antes] : [])]) {
+        expect(foto.startsWith(`${p.slug}/`), `${p.slug}: ${foto}`).toBe(true);
+      }
+    }
+  });
+
+  it('los slugs son únicos y cada proyecto tiene al menos una foto', () => {
+    const slugs = PROYECTOS.map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const p of PROYECTOS) expect(p.fotos.length, p.slug).toBeGreaterThan(0);
+  });
+
+  it('hay al menos 6 destacados, con cocinas y clósets', () => {
+    const d = destacados();
+    expect(d.length).toBeGreaterThanOrEqual(6);
+    expect(d.some((p) => p.tipo === 'cocina')).toBe(true);
+    expect(d.some((p) => p.tipo === 'closet')).toBe(true);
+  });
+
+  it('porTipo filtra por tipo', () => {
+    expect(porTipo('cocina').every((p) => p.tipo === 'cocina')).toBe(true);
+    expect(porTipo('closet').length).toBeGreaterThan(0);
+  });
+});

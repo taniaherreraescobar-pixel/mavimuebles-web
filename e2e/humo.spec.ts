@@ -1,0 +1,147 @@
+import { readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { expect, type Page, test } from '@playwright/test';
+
+/** Todas las páginas del sitio construido: cada index.html es una ruta. */
+function paginas(): string[] {
+  const raiz = new URL('../.vercel/output/static/', import.meta.url).pathname;
+  const rutas: string[] = [];
+  const recorrer = (dir: string) => {
+    for (const nombre of readdirSync(dir)) {
+      const ruta = join(dir, nombre);
+      if (statSync(ruta).isDirectory()) recorrer(ruta);
+      else if (nombre === 'index.html') rutas.push(`/${relative(raiz, dir)}${dir === raiz ? '' : '/'}`.replace('//', '/'));
+    }
+  };
+  recorrer(raiz);
+  return rutas.sort();
+}
+
+const rutas = paginas();
+
+test('el sitio construido tiene las páginas principales', () => {
+  for (const r of ['/', '/closets/', '/cocinas/', '/disena-tu-mueble/', '/contacto/', '/propuesta/ejemplo-cocina-160x200/']) {
+    expect(rutas).toContain(r);
+  }
+});
+
+for (const ruta of rutas) {
+  test(`${ruta} responde, sin errores y con WhatsApp a mano`, async ({ page }) => {
+    const errores: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errores.push(m.text());
+    });
+    page.on('pageerror', (e) => errores.push(e.message));
+    // En Vercel este script existe; en el servidor local se reemplaza por uno vacío.
+    await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+
+    const respuesta = await page.goto(ruta, { waitUntil: 'load' });
+    expect(respuesta?.status()).toBe(200);
+    await expect(page.locator('.wa-flotante')).toBeVisible();
+    await expect(page.locator('.wa-flotante')).toHaveAttribute('href', /^https:\/\/wa\.me\/56933889061/);
+    // Recorre la página hasta el final para que carguen las imágenes y visores diferidos.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    });
+    await page.waitForTimeout(300);
+    expect(errores).toEqual([]);
+  });
+}
+
+test('una ruta que no existe muestra la página 404', async ({ page }) => {
+  const respuesta = await page.goto('/no-existe/');
+  expect(respuesta?.status()).toBe(404);
+  await expect(page.locator('.wa-flotante')).toBeVisible();
+});
+
+/**
+ * Registra lo que la página manda a Vercel Web Analytics. El registro sobrevive a la salida hacia
+ * WhatsApp, así se comprueba que la consulta se mide antes de dejar la web.
+ */
+async function medir(page: Page) {
+  const eventos: { name: string; data?: Record<string, string> }[] = [];
+  await page.exposeFunction('registrarMedicion', (json: string) => {
+    const [tipo, datos] = JSON.parse(json) as [string, { name: string; data?: Record<string, string> }];
+    if (tipo === 'event') eventos.push({ name: datos.name, data: datos.data });
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { va: (...a: unknown[]) => void; registrarMedicion: (j: string) => void };
+    w.va = (...a) => void w.registrarMedicion(JSON.stringify(a));
+  });
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  return eventos;
+}
+
+test('los clics en WhatsApp y el uso del diseñador quedan medidos', async ({ page }) => {
+  const eventos = await medir(page);
+  await page.goto('/disena-tu-mueble/?utm_source=Instagram');
+  await page.waitForTimeout(300);
+  expect(eventos).toEqual([]); // cargar la página no cuenta como uso
+
+  // El diseñador: el primer cambio cuenta una sola vez.
+  await page.locator('label:has(input[name="mueble"][value="cocina"])').click();
+  await page.locator('label:has(input[name="mueble"][value="closet"])').click();
+  // El botón flotante, sin abrir WhatsApp de verdad.
+  await page.locator('.wa-flotante').evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  await page.locator('.wa-flotante').click();
+
+  await expect.poll(() => eventos.length).toBe(2);
+  expect(eventos).toEqual([
+    { name: 'configurador_usado', data: { mueble: 'cocina' } },
+    { name: 'clic_whatsapp', data: { origen: 'flotante' } },
+  ]);
+  expect(await page.evaluate(() => sessionStorage.getItem('mv-origen'))).toBe('instagram');
+});
+
+test('la consulta enviada queda medida con el origen de la visita', async ({ page }) => {
+  const eventos = await medir(page);
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
+  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+  await page.goto('/?utm_source=marketplace');
+  await page.goto('/disena-tu-mueble/');
+  await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
+  await page.getByLabel('Comuna', { exact: true }).fill('Maipú');
+  await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
+  await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
+  await page.waitForURL(/wa\.me/);
+  expect(eventos).toContainEqual({ name: 'consulta_enviada', data: { mueble: 'closet', origen: 'marketplace' } });
+});
+
+test('al volver atrás al diseñador, el precio y el mensaje corresponden a lo que se ve', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  // Sin caché de ida y vuelta, como pasa en muchos celulares: el navegador repone el formulario y el script parte de nuevo.
+  await page.route('**/disena-tu-mueble/', async (r) => {
+    const respuesta = await r.fetch();
+    await r.fulfill({ response: respuesta, headers: { ...respuesta.headers(), 'cache-control': 'no-store' } });
+  });
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
+  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+
+  await page.goto('/disena-tu-mueble/');
+  const ancho = page.locator('[data-medida="anchoCm"] input[type="number"]');
+  await ancho.fill('280');
+  await ancho.blur();
+  await page.locator('label:has(input[name="puertas"][value="correderas"])').click();
+  await page.locator('label:has(input[name="tirador"][value="barra-negra"])').click();
+  const rango = page.locator('[data-rango]').first();
+  await expect(rango).not.toHaveText('');
+  const elegido = await rango.textContent();
+
+  await page.goto('/contacto/');
+  await page.goBack();
+  await expect(ancho).toHaveValue('280');
+  await expect(rango).toHaveText(elegido!);
+
+  await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
+  await page.getByLabel('Comuna', { exact: true }).fill('Ñuñoa');
+  await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
+  await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
+  await page.waitForURL(/wa\.me/);
+  const texto = new URL(page.url()).searchParams.get('text') ?? '';
+  expect(texto).toContain('280 × 240');
+  expect(texto).toContain('Puertas correderas');
+  expect(texto).toContain('Tiradores: Barra negra');
+});

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Configurador from '../components/configurador/Configurador.astro';
+---
+<Base
+  title="Diseña tu mueble en 3D | MaviMuebles"
+  description="Arma tu clóset o tu cocina con tus medidas, míralo en 3D y ve un rango de precio al instante. Después nos mandas tu diseño por WhatsApp."
+>
+  <section class="contenedor encabezado" aria-labelledby="titulo-disena">
+    <h1 id="titulo-disena">Diseña tu mueble</h1>
+    <p class="entradilla">Elige el mueble, pon tus medidas y mira el rango de precio al instante.</p>
+  </section>
+
+  <div class="contenedor">
+    <Configurador />
+  </div>
+</Base>

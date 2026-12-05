@@ -1,0 +1,76 @@
+---
+/** Preguntas frecuentes, desplegables. También van como datos estructurados para Google. */
+interface Props {
+  preguntas: { pregunta: string; respuesta: string }[];
+}
+
+const { preguntas } = Astro.props;
+const schema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: preguntas.map((p) => ({
+    '@type': 'Question',
+    name: p.pregunta,
+    acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+  })),
+}).replace(/</g, '\\u003c');
+---
+<div class="preguntas">
+  {
+    preguntas.map((p) => (
+      <details class="pregunta">
+        <summary>{p.pregunta}</summary>
+        <p>{p.respuesta}</p>
+      </details>
+    ))
+  }
+</div>
+<script type="application/ld+json" set:html={schema} />
+
+<style>
+  .preguntas {
+    border-top: 1px solid var(--linea);
+    max-width: 48rem;
+  }
+
+  .pregunta {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 0.9rem;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    color: var(--negro);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Más y menos dibujados con CSS. */
+  summary::after {
+    content: '';
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    background:
+      linear-gradient(var(--negro), var(--negro)) center / 100% 2px no-repeat,
+      linear-gradient(var(--negro), var(--negro)) center / 2px 100% no-repeat;
+  }
+
+  .pregunta[open] summary::after {
+    background: linear-gradient(var(--negro), var(--negro)) center / 100% 2px no-repeat;
+  }
+
+  .pregunta p {
+    padding-bottom: 1.25rem;
+  }
+</style>

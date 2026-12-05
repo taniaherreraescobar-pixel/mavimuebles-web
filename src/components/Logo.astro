@@ -1,0 +1,14 @@
+---
+import { svgLogo, type FormaLogo, type VarianteLogo } from '../lib/logo';
+
+interface Props {
+  variante: VarianteLogo;
+  forma?: FormaLogo;
+  decorativo?: boolean;
+  class?: string;
+}
+
+const { variante, forma, decorativo, class: clase } = Astro.props;
+const svg = svgLogo({ variante, forma, decorativo, class: clase });
+---
+<Fragment set:html={svg} />

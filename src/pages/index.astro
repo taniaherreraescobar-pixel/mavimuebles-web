@@ -1,0 +1,200 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Acciones from '../components/Acciones.astro';
+import AntesDespues from '../components/AntesDespues.astro';
+import Galeria from '../components/Galeria.astro';
+import Llamado from '../components/Llamado.astro';
+import Pasos from '../components/Pasos.astro';
+import SchemaNegocio from '../components/SchemaNegocio.astro';
+import Testimonios from '../components/Testimonios.astro';
+import { COBERTURA, PLAZO } from '../lib/contacto';
+import { fotoProyecto } from '../lib/imagenes';
+import { PROYECTOS, destacados } from '../lib/proyectos';
+import { hayTestimonios } from '../lib/testimonios';
+
+const portada = fotoProyecto('closet-ocho-puertas/1.jpg');
+const og = await getImage({ src: portada, width: 1200, format: 'jpeg', quality: 80 });
+
+// El proyecto con antes y después va primero; el resto de los destacados, en la grilla.
+const conAntes = PROYECTOS.find((p) => p.antes);
+const grilla = destacados()
+  .filter((p) => p !== conAntes)
+  .slice(0, 6);
+---
+<Base
+  title="MaviMuebles | Cocinas y clósets a medida en Santiago"
+  description={`Cocinas y clósets de melamina a medida. Los fabricamos en nuestro taller y los instalamos en tu casa, en todo Santiago. Instalación en ${PLAZO}.`}
+  ogImage={og.src}
+>
+  <SchemaNegocio slot="head" imagen={og.src} />
+
+  <section class="portada contenedor" aria-labelledby="titulo-portada">
+    <div class="portada__texto">
+      <h1 id="titulo-portada">Cocinas y clósets a medida en Santiago</h1>
+      <p class="entradilla">
+        Los fabricamos en nuestro taller y los instalamos en tu casa. Instalación en {PLAZO}.
+      </p>
+      <Acciones origen="portada" />
+    </div>
+    <div class="portada__foto">
+      <Image
+        src={portada}
+        alt="Clóset blanco de ocho puertas instalado en un dormitorio con luz de tarde"
+        widths={[420, 640, 860, 1100]}
+        sizes="(min-width: 64rem) 34rem, calc(100vw - 2 * var(--margen) - 2.75rem)"
+        format="webp"
+        quality={78}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-trabajos">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-trabajos">Trabajos recientes</h2>
+        <p>Fotos reales, tomadas al terminar cada instalación.</p>
+      </div>
+
+      {
+        conAntes && (
+          <div class="destacado">
+            <AntesDespues proyecto={conAntes} despues={1} />
+            <div class="destacado__texto">
+              <h3>{conAntes.titulo}</h3>
+              <p>Una pared vacía convertida en un clóset de ocho puertas, de muro a muro y de piso a cielo.</p>
+            </div>
+          </div>
+        )
+      }
+
+      <Galeria proyectos={grilla} />
+
+      <p class="mas">
+        <a class="enlace" href="/proyectos">Ver todos los proyectos</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-pasos">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-pasos">Cómo trabajamos</h2>
+        <p>Desde la primera visita hasta el mueble instalado, en cuatro pasos.</p>
+      </div>
+      <Pasos />
+      <p class="mas">
+        <a class="enlace" href="/como-trabajamos">Anticipo, garantía y plazos</a>
+      </p>
+    </div>
+  </section>
+
+  {
+    hayTestimonios && (
+      <section class="seccion" aria-labelledby="titulo-opiniones">
+        <div class="contenedor">
+          <div class="cabeza">
+            <h2 id="titulo-opiniones">Lo que dicen nuestros clientes</h2>
+          </div>
+          <Testimonios />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="seccion" aria-labelledby="titulo-cobertura">
+    <div class="contenedor cobertura">
+      <h2 id="titulo-cobertura">Dónde trabajamos</h2>
+      <p class="entradilla">{COBERTURA}.</p>
+      <p>
+        Vamos a tu casa a medir y volvemos a instalar. Si vives fuera de esa zona, escríbenos y lo conversamos.
+      </p>
+    </div>
+  </section>
+
+  <Llamado
+    titulo="Cuéntanos qué necesitas"
+    texto="Arma tu clóset o tu cocina con tus medidas y ve un rango de precio al instante. O escríbenos por WhatsApp y lo vemos juntos."
+    origen="cierre"
+  />
+</Base>
+
+<style>
+  /* Portada: la foto va dentro del marco celeste del logo, abierto hacia abajo. */
+  .portada {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(2rem, 1.5rem + 3vw, 4.5rem) 0;
+  }
+
+  .portada__texto {
+    display: grid;
+    gap: 1.25rem;
+    align-content: center;
+  }
+
+  .portada__foto {
+    position: relative;
+    padding: calc(var(--marco) + 0.875rem) calc(var(--marco) + 0.875rem) 0;
+  }
+
+  .portada__foto::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 38%;
+    border: var(--marco) solid var(--celeste);
+    border-bottom: 0;
+    pointer-events: none;
+  }
+
+  .portada__foto :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--niebla);
+  }
+
+  @media (min-width: 64rem) {
+    .portada {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .portada__foto :global(img) {
+      aspect-ratio: 5 / 6;
+    }
+  }
+
+  /* Antes y después destacado. */
+  .destacado {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+
+  .destacado__texto {
+    display: grid;
+    gap: 0.6rem;
+    align-content: end;
+  }
+
+  @media (min-width: 64rem) {
+    .destacado {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+  }
+
+  .mas {
+    margin-top: 2.25rem;
+  }
+
+  .cobertura {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

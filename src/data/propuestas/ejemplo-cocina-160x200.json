@@ -1,0 +1,1929 @@
+{
+ "codigo": "ejemplo-cocina-160x200",
+ "titulo": "Cocina 1,60 × 2,00 m",
+ "descripcion": "Modelo 3D a escala real de tu cocina con los muebles propuestos. Gíralo, abre puertas y cajones, prueba colores y revisa cada medida antes de fabricar.",
+ "cajetin": [
+  [
+   "Superficie",
+   "3,20 m²"
+  ],
+  [
+   "Alto piso–cielo",
+   "215 cm"
+  ],
+  [
+   "Módulos",
+   "9 muebles + 2 cubiertas"
+  ],
+  [
+   "Versión",
+   "Propuesta 2, 28-11-2026"
+  ]
+ ],
+ "galeria": [
+  {
+   "archivo": "img/render-living.jpg",
+   "ia": false,
+   "etiqueta": "Render a escala",
+   "titulo": "Desde el living",
+   "texto": "Vista desde el living, con el muro del vano recortado para ver los dos lados. Render de Blender del modelo a escala: lo que ves es lo que se fabrica."
+  },
+  {
+   "archivo": "img/ia-living.jpg",
+   "ia": true,
+   "etiqueta": "Imagen IA · referencial",
+   "titulo": "Desde el living",
+   "texto": "La misma vista convertida en foto realista con IA a partir del render. Sirve para imaginar luz y ambiente; algunos detalles pueden variar. Las medidas válidas son las del modelo."
+  },
+  {
+   "archivo": "img/render-muroA.jpg",
+   "ia": false,
+   "etiqueta": "Render a escala",
+   "titulo": "Muro A",
+   "texto": "Muro A: encimera a gas sobre el horno empotrado (M1), campana bajo el aéreo A0, microondas en el nicho de A1, botellero extraíble (M2) y lavaplatos de 80 (M3)."
+  },
+  {
+   "archivo": "img/ia-muroA.jpg",
+   "ia": true,
+   "etiqueta": "Imagen IA · referencial",
+   "titulo": "Muro A",
+   "texto": "Muro A como foto realista generada con IA desde el render. Referencial: confirma colores y medidas en el modelo 3D y en los planos."
+  },
+  {
+   "archivo": "img/render-muroB.jpg",
+   "ia": false,
+   "etiqueta": "Render a escala",
+   "titulo": "Muro B",
+   "texto": "Muro B: mesón de 103 bajo la ventana sobre la base de 1 puerta (M5) y la cajonera de 3 cajones (M6), relleno de 3 y refrigerador en la esquina con el aéreo A4 encima."
+  },
+  {
+   "archivo": "img/ia-grafito.jpg",
+   "ia": true,
+   "etiqueta": "Imagen IA · referencial",
+   "titulo": "Variante grafito",
+   "texto": "Variante de terminación generada con IA: frentes gris grafito y cubierta de cuarzo blanco. Puedes probar esta y otras combinaciones en el modelo 3D."
+  }
+ ],
+ "modelo": "cocina.glb",
+ "camaras": [
+  {
+   "id": "living",
+   "nombre": "Desde el living",
+   "posicion": [
+    100,
+    -185,
+    162
+   ],
+   "mira": [
+    95,
+    92,
+    95
+   ]
+  },
+  {
+   "id": "muroA",
+   "nombre": "Muro A",
+   "posicion": [
+    152,
+    70,
+    152
+   ],
+   "mira": [
+    0,
+    84,
+    112
+   ]
+  },
+  {
+   "id": "muroB",
+   "nombre": "Muro B",
+   "posicion": [
+    48,
+    62,
+    152
+   ],
+   "mira": [
+    200,
+    78,
+    108
+   ]
+  },
+  {
+   "id": "aerea",
+   "nombre": "Aérea",
+   "posicion": [
+    100,
+    -145,
+    410
+   ],
+   "mira": [
+    100,
+    78,
+    35
+   ]
+  },
+  {
+   "id": "planta",
+   "nombre": "Planta",
+   "posicion": [
+    100,
+    79,
+    560
+   ],
+   "mira": [
+    100,
+    80,
+    0
+   ]
+  },
+  {
+   "id": "patio",
+   "nombre": "Desde el patio",
+   "posicion": [
+    96,
+    360,
+    235
+   ],
+   "mira": [
+    100,
+    80,
+    85
+   ]
+  }
+ ],
+ "movimientos": {
+  "PTA_M3a": {
+   "ry": -1.66
+  },
+  "PTA_M3b": {
+   "ry": 1.66
+  },
+  "PTA_A0": {
+   "ry": -1.66
+  },
+  "PTA_A2": {
+   "ry": 1.66
+  },
+  "PTA_M5": {
+   "ry": 1.66
+  },
+  "PTA_A4": {
+   "ry": -1.66
+  },
+  "REF_puerta_inf": {
+   "ry": -1.5
+  },
+  "REF_puerta_sup": {
+   "ry": -1.5
+  },
+  "FLAP_A1": {
+   "rz": 1.35
+  },
+  "CAJ_M6_1": {
+   "px": -0.36
+  },
+  "CAJ_M6_2": {
+   "px": -0.36
+  },
+  "CAJ_M6_3": {
+   "px": -0.36
+  },
+  "EXT_M2": {
+   "px": 0.38
+  }
+ },
+ "grupos": [
+  [
+   "^(M1_|ART_encimera|ART_horno)",
+   "M1"
+  ],
+  [
+   "^(M2_|EXT_M2)",
+   "M2"
+  ],
+  [
+   "^(M3_|PTA_M3|LAV_|CAN_M3)",
+   "M3"
+  ],
+  [
+   "^(M5_|PTA_M5)",
+   "M5"
+  ],
+  [
+   "^(M6_|CAJ_M6)",
+   "M6"
+  ],
+  [
+   "^R_relleno",
+   "R"
+  ],
+  [
+   "^(A0_|PTA_A0)",
+   "A0"
+  ],
+  [
+   "^(A1_|FLAP_A1|ART_microondas)",
+   "A1"
+  ],
+  [
+   "^(A2_|PTA_A2)",
+   "A2"
+  ],
+  [
+   "^(A4_|PTA_A4)",
+   "A4"
+  ],
+  [
+   "^C1_",
+   "C1"
+  ],
+  [
+   "^C2_",
+   "C2"
+  ],
+  [
+   "^ART_campana",
+   "CAMP"
+  ],
+  [
+   "^ZOC_",
+   "ZOC"
+  ],
+  [
+   "^REF_",
+   "REF"
+  ]
+ ],
+ "terminaciones": {
+  "frente": {
+   "titulo": "Frentes",
+   "material": "MAT_frente",
+   "inicial": "blanco",
+   "opciones": [
+    {
+     "id": "blanco",
+     "nombre": "Blanco mate",
+     "color": "#eceae4",
+     "aspereza": 0.55
+    },
+    {
+     "id": "roble",
+     "nombre": "Roble natural",
+     "madera": [
+      "#c9a073",
+      "#a07650"
+     ],
+     "aspereza": 0.5
+    },
+    {
+     "id": "grafito",
+     "nombre": "Gris grafito",
+     "color": "#3c4045",
+     "aspereza": 0.5
+    },
+    {
+     "id": "salvia",
+     "nombre": "Verde salvia",
+     "color": "#8e9c86",
+     "aspereza": 0.55
+    }
+   ]
+  },
+  "cubierta": {
+   "titulo": "Cubierta",
+   "material": "MAT_cubierta",
+   "inicial": "roble",
+   "opciones": [
+    {
+     "id": "roble",
+     "nombre": "Roble",
+     "madera": [
+      "#b38d64",
+      "#8c6745"
+     ],
+     "aspereza": 0.45
+    },
+    {
+     "id": "cuarzo",
+     "nombre": "Cuarzo blanco",
+     "grano": [
+      "#eceae6",
+      [
+       "#c9c6c0",
+       "#d9d6d0",
+       "#a9a6a0"
+      ]
+     ],
+     "aspereza": 0.25
+    },
+    {
+     "id": "granito",
+     "nombre": "Granito negro",
+     "grano": [
+      "#202124",
+      [
+       "#3d3e42",
+       "#55565a",
+       "#131315",
+       "#6a6b70"
+      ]
+     ],
+     "aspereza": 0.22
+    },
+    {
+     "id": "cemento",
+     "nombre": "Gris cemento",
+     "grano": [
+      "#a3a19c",
+      [
+       "#8f8d88",
+       "#b6b4af",
+       "#999792"
+      ]
+     ],
+     "aspereza": 0.6
+    }
+   ]
+  },
+  "tiradores": {
+   "titulo": "Tiradores",
+   "material": "MAT_tirador",
+   "inicial": "negro",
+   "opciones": [
+    {
+     "id": "negro",
+     "nombre": "Negro mate",
+     "color": "#1e1e20",
+     "aspereza": 0.45,
+     "metal": 0.6
+    },
+    {
+     "id": "acero",
+     "nombre": "Acero cepillado",
+     "color": "#b9bcc0",
+     "aspereza": 0.32,
+     "metal": 1
+    },
+    {
+     "id": "laton",
+     "nombre": "Latón",
+     "color": "#b39158",
+     "aspereza": 0.3,
+     "metal": 1
+    },
+    {
+     "id": "blanco",
+     "nombre": "Blanco",
+     "color": "#f2f1ee",
+     "aspereza": 0.5,
+     "metal": 0
+    }
+   ]
+  }
+ },
+ "modulos": {
+  "M1": {
+   "nombre": "Base cocción con horno empotrado",
+   "muro": "A",
+   "medidas": [
+    60,
+    58,
+    87
+   ],
+   "notas": "Nicho de horno interior 56–57 ancho × 60 alto × 55 fondo, piso del nicho a 16. Encimera KM4GX arriba."
+  },
+  "M2": {
+   "nombre": "Botellero / especiero extraíble",
+   "muro": "A",
+   "medidas": [
+    20,
+    45,
+    87
+   ],
+   "notas": "Aceites y condimentos junto a la cocina. Dos bandejas con baranda sobre rieles."
+  },
+  "M3": {
+   "nombre": "Base lavaplatos",
+   "muro": "A",
+   "medidas": [
+    80,
+    45,
+    87
+   ],
+   "notas": "2 puertas de 40. Repisa interior a media profundidad (deja pasar cañerías). Lavaplatos 80 × 45. Sin fondo. Contra el muro del patio."
+  },
+  "M5": {
+   "nombre": "Base 1 puerta con repisa",
+   "muro": "B",
+   "medidas": [
+    50,
+    45,
+    87
+   ],
+   "notas": "Repisa interior regulable. Desde el muro D."
+  },
+  "M6": {
+   "nombre": "Cajonera 3 cajones",
+   "muro": "B",
+   "medidas": [
+    50,
+    45,
+    87
+   ],
+   "notas": "Cajones de igual altura, con rieles de extensión total. Junto al refrigerador."
+  },
+  "R": {
+   "nombre": "Relleno lateral",
+   "muro": "B",
+   "medidas": [
+    3,
+    45,
+    87
+   ],
+   "notas": "Tapa el costado junto al refrigerador. Se ajusta en obra."
+  },
+  "A0": {
+   "nombre": "Aéreo sobre campana, 1 puerta",
+   "muro": "A",
+   "medidas": [
+    60,
+    35,
+    40
+   ],
+   "notas": "De 175 a 215. Pasada para el ducto de la campana."
+  },
+  "A1": {
+   "nombre": "Aéreo con nicho para microondas",
+   "muro": "A",
+   "medidas": [
+    60,
+    40,
+    65
+   ],
+   "notas": "De 150 a 215. Nicho abierto 56 ancho × 40 alto × 38 fondo, piso del nicho a 152. Mueble con puerta abatible arriba (192–215). Enchufe dentro del nicho. Repisa inferior reforzada (microondas 16,5 kg)."
+  },
+  "A2": {
+   "nombre": "Aéreo 1 puerta, al lado del microondas",
+   "muro": "A",
+   "medidas": [
+    40,
+    40,
+    65
+   ],
+   "notas": "De 150 a 215. Sobre el lavaplatos, contra el muro del patio."
+  },
+  "A4": {
+   "nombre": "Aéreo sobre refrigerador, 1 puerta",
+   "muro": "B",
+   "medidas": [
+    55,
+    35,
+    30
+   ],
+   "notas": "De 185 a 215. 5 cm libres sobre el refrigerador."
+  },
+  "C1": {
+   "nombre": "Cubierta muro A",
+   "muro": "A",
+   "medidas": [
+    160,
+    "45/58",
+    3
+   ],
+   "notas": "Una pieza con escalón de 13 cm en los primeros 60. Calados para encimera y lavaplatos."
+  },
+  "C2": {
+   "nombre": "Cubierta muro B",
+   "muro": "B",
+   "medidas": [
+    103,
+    45,
+    3
+   ],
+   "notas": "Mesón libre para cocinar, del muro D al refrigerador. 2 cm de holgura al refrigerador."
+  },
+  "CAMP": {
+   "nombre": "Campana DM6SS bajo mueble",
+   "muro": "A",
+   "medidas": [
+    60,
+    50,
+    13
+   ],
+   "notas": "Base a 160 (70 sobre la encimera). Fijada bajo A0.",
+   "codigo": "—"
+  },
+  "ZOC": {
+   "nombre": "Zócalo",
+   "muro": "A/B",
+   "medidas": [
+    "—",
+    "—",
+    10
+   ],
+   "notas": "Alto 10, retranqueado bajo los frentes para los pies. Aluminio.",
+   "codigo": "Z"
+  },
+  "REF": {
+   "nombre": "Refrigerador (existente)",
+   "muro": "B/C",
+   "medidas": [
+    55,
+    60,
+    180
+   ],
+   "notas": "Esquina muros B y C. Dejar 2–3 cm detrás para ventilación."
+  }
+ },
+ "orden": [
+  "M1",
+  "M2",
+  "M3",
+  "M5",
+  "M6",
+  "R",
+  "A0",
+  "A1",
+  "A2",
+  "A4",
+  "C1",
+  "C2",
+  "CAMP"
+ ],
+ "recinto": {
+  "ancho": 200,
+  "largo": 160,
+  "alto": 215,
+  "muro": 10
+ },
+ "muros": {
+  "A": {
+   "largo": 160,
+   "nombre": "Muro A, lavaplatos",
+   "vista": "Vista desde el pasillo; a la izquierda, el living"
+  },
+  "B": {
+   "largo": 160,
+   "nombre": "Muro B, ventana y refrigerador",
+   "vista": "Vista desde el pasillo; a la izquierda, el patio"
+  },
+  "C": {
+   "largo": 200,
+   "nombre": "Muro C, puerta al patio",
+   "vista": "Vista desde el living; a la izquierda, el muro A"
+  },
+  "D": {
+   "largo": 200,
+   "nombre": "Muro D, vano al living",
+   "vista": "Vista desde el patio; a la izquierda, el muro B"
+  }
+ },
+ "vanos": {
+  "C": {
+   "nombre": "Puerta patio",
+   "tipo": "puerta",
+   "desde": 48,
+   "hasta": 121,
+   "abajo": 0,
+   "arriba": 200,
+   "abre": "afuera"
+  },
+  "D": {
+   "nombre": "Vano living",
+   "tipo": "vano",
+   "desde": 65,
+   "hasta": 155,
+   "abajo": 0,
+   "arriba": 200
+  },
+  "B": {
+   "nombre": "Ventana",
+   "tipo": "ventana",
+   "desde": 20,
+   "hasta": 85,
+   "abajo": 95,
+   "arriba": 185
+  }
+ },
+ "elementos": [
+  {
+   "id": "REF",
+   "tipo": "refrigerador",
+   "x": [
+    140,
+    200
+   ],
+   "y": [
+    105,
+    160
+   ],
+   "z": [
+    0,
+    180
+   ],
+   "siempre": true,
+   "rotulo": "REF 55×60×180"
+  },
+  {
+   "id": "M1",
+   "tipo": "base",
+   "x": [
+    0,
+    58
+   ],
+   "y": [
+    0,
+    60
+   ],
+   "z": [
+    0,
+    87
+   ]
+  },
+  {
+   "id": "M2",
+   "tipo": "base",
+   "x": [
+    0,
+    45
+   ],
+   "y": [
+    60,
+    80
+   ],
+   "z": [
+    0,
+    87
+   ]
+  },
+  {
+   "id": "M3",
+   "tipo": "base",
+   "x": [
+    0,
+    45
+   ],
+   "y": [
+    80,
+    160
+   ],
+   "z": [
+    0,
+    87
+   ],
+   "frente": "puertas2"
+  },
+  {
+   "tipo": "cubierta",
+   "x": [
+    0,
+    58
+   ],
+   "y": [
+    0,
+    60
+   ],
+   "z": [
+    87,
+    90
+   ]
+  },
+  {
+   "tipo": "cubierta",
+   "x": [
+    0,
+    45
+   ],
+   "y": [
+    60,
+    160
+   ],
+   "z": [
+    87,
+    90
+   ]
+  },
+  {
+   "tipo": "artefacto",
+   "x": [
+    7,
+    50.5
+   ],
+   "y": [
+    1,
+    59
+   ],
+   "z": [
+    90,
+    91.5
+   ],
+   "enPlanta": true
+  },
+  {
+   "tipo": "artefacto",
+   "x": [
+    58,
+    59
+   ],
+   "y": [
+    0.25,
+    59.75
+   ],
+   "z": [
+    16,
+    75.5
+   ],
+   "mostrarEn": [
+    "A"
+   ]
+  },
+  {
+   "tipo": "lavaplatos",
+   "x": [
+    4,
+    41
+   ],
+   "y": [
+    88,
+    152
+   ],
+   "z": [
+    90,
+    90.8
+   ]
+  },
+  {
+   "id": "CAMP",
+   "tipo": "artefacto",
+   "x": [
+    0,
+    50
+   ],
+   "y": [
+    0,
+    60
+   ],
+   "z": [
+    160,
+    175
+   ],
+   "proyeccion": true
+  },
+  {
+   "id": "A0",
+   "tipo": "aereo",
+   "x": [
+    0,
+    35
+   ],
+   "y": [
+    0,
+    60
+   ],
+   "z": [
+    175,
+    215
+   ],
+   "frente": "puerta"
+  },
+  {
+   "tipo": "aereo",
+   "x": [
+    0,
+    40
+   ],
+   "y": [
+    60,
+    120
+   ],
+   "z": [
+    150,
+    152
+   ]
+  },
+  {
+   "tipo": "trasera",
+   "x": [
+    0,
+    2
+   ],
+   "y": [
+    62,
+    118
+   ],
+   "z": [
+    152,
+    192
+   ]
+  },
+  {
+   "tipo": "aereo",
+   "x": [
+    0,
+    40
+   ],
+   "y": [
+    60,
+    62
+   ],
+   "z": [
+    152,
+    192
+   ]
+  },
+  {
+   "tipo": "aereo",
+   "x": [
+    0,
+    40
+   ],
+   "y": [
+    118,
+    120
+   ],
+   "z": [
+    152,
+    192
+   ]
+  },
+  {
+   "id": "A1",
+   "tipo": "aereo",
+   "x": [
+    0,
+    40
+   ],
+   "y": [
+    60,
+    120
+   ],
+   "z": [
+    192,
+    215
+   ],
+   "frente": "abatible"
+  },
+  {
+   "tipo": "artefacto",
+   "x": [
+    3,
+    39
+   ],
+   "y": [
+    64.5,
+    115.5
+   ],
+   "z": [
+    152,
+    181
+   ],
+   "mostrarEn": [
+    "A"
+   ]
+  },
+  {
+   "id": "A2",
+   "tipo": "aereo",
+   "x": [
+    0,
+    40
+   ],
+   "y": [
+    120,
+    160
+   ],
+   "z": [
+    150,
+    215
+   ],
+   "frente": "puerta",
+   "tirador": "izq"
+  },
+  {
+   "id": "M5",
+   "tipo": "base",
+   "x": [
+    155,
+    200
+   ],
+   "y": [
+    0,
+    50
+   ],
+   "z": [
+    0,
+    87
+   ],
+   "frente": "puerta",
+   "tirador": "izq"
+  },
+  {
+   "id": "M6",
+   "tipo": "base",
+   "x": [
+    155,
+    200
+   ],
+   "y": [
+    50,
+    100
+   ],
+   "z": [
+    0,
+    87
+   ],
+   "frente": "cajones3"
+  },
+  {
+   "id": "R",
+   "tipo": "base",
+   "x": [
+    155,
+    200
+   ],
+   "y": [
+    100,
+    103
+   ],
+   "z": [
+    0,
+    87
+   ]
+  },
+  {
+   "tipo": "cubierta",
+   "x": [
+    155,
+    200
+   ],
+   "y": [
+    0,
+    103
+   ],
+   "z": [
+    87,
+    90
+   ]
+  },
+  {
+   "tipo": "artefacto-claro",
+   "x": [
+    176,
+    197
+   ],
+   "y": [
+    2,
+    20
+   ],
+   "z": [
+    90,
+    124
+   ],
+   "mostrarEn": [
+    "B"
+   ]
+  },
+  {
+   "id": "A4",
+   "tipo": "aereo",
+   "x": [
+    165,
+    200
+   ],
+   "y": [
+    105,
+    160
+   ],
+   "z": [
+    185,
+    215
+   ],
+   "frente": "puerta"
+  }
+ ],
+ "planta": {
+  "cotas": [
+   {
+    "de": [
+     0,
+     183
+    ],
+    "a": [
+     48,
+     183
+    ],
+    "texto": "48"
+   },
+   {
+    "de": [
+     48,
+     183
+    ],
+    "a": [
+     121,
+     183
+    ],
+    "texto": "73 puerta"
+   },
+   {
+    "de": [
+     121,
+     183
+    ],
+    "a": [
+     200,
+     183
+    ],
+    "texto": "79"
+   },
+   {
+    "de": [
+     0,
+     195
+    ],
+    "a": [
+     200,
+     195
+    ],
+    "texto": "200"
+   },
+   {
+    "de": [
+     0,
+     -23
+    ],
+    "a": [
+     65,
+     -23
+    ],
+    "texto": "65"
+   },
+   {
+    "de": [
+     65,
+     -23
+    ],
+    "a": [
+     155,
+     -23
+    ],
+    "texto": "≈90 vano"
+   },
+   {
+    "de": [
+     155,
+     -23
+    ],
+    "a": [
+     200,
+     -23
+    ],
+    "texto": "45"
+   },
+   {
+    "de": [
+     0,
+     -35
+    ],
+    "a": [
+     200,
+     -35
+    ],
+    "texto": "200"
+   },
+   {
+    "de": [
+     -24,
+     0
+    ],
+    "a": [
+     -24,
+     160
+    ],
+    "texto": "160"
+   },
+   {
+    "de": [
+     224,
+     0
+    ],
+    "a": [
+     224,
+     20
+    ],
+    "texto": "20"
+   },
+   {
+    "de": [
+     224,
+     20
+    ],
+    "a": [
+     224,
+     85
+    ],
+    "texto": "65 vent."
+   },
+   {
+    "de": [
+     224,
+     85
+    ],
+    "a": [
+     224,
+     105
+    ],
+    "texto": "20"
+   },
+   {
+    "de": [
+     224,
+     105
+    ],
+    "a": [
+     224,
+     160
+    ],
+    "texto": "55"
+   },
+   {
+    "de": [
+     134,
+     105
+    ],
+    "a": [
+     134,
+     160
+    ],
+    "texto": "55"
+   },
+   {
+    "de": [
+     140,
+     98
+    ],
+    "a": [
+     200,
+     98
+    ],
+    "texto": "60"
+   },
+   {
+    "de": [
+     58,
+     30
+    ],
+    "a": [
+     155,
+     30
+    ],
+    "texto": "97",
+    "propuesta": true
+   },
+   {
+    "de": [
+     45,
+     92
+    ],
+    "a": [
+     155,
+     92
+    ],
+    "texto": "110",
+    "propuesta": true
+   },
+   {
+    "de": [
+     150,
+     0
+    ],
+    "a": [
+     150,
+     103
+    ],
+    "texto": "103 mesón",
+    "propuesta": true
+   },
+   {
+    "de": [
+     45,
+     150
+    ],
+    "a": [
+     140,
+     150
+    ],
+    "texto": "95",
+    "propuesta": true
+   },
+   {
+    "de": [
+     0,
+     72
+    ],
+    "a": [
+     45,
+     72
+    ],
+    "texto": "45",
+    "propuesta": true
+   },
+   {
+    "de": [
+     0,
+     4
+    ],
+    "a": [
+     58,
+     4
+    ],
+    "texto": "58",
+    "propuesta": true
+   }
+  ],
+  "textos": [
+   {
+    "texto": "COCINA",
+    "x": 100,
+    "y": 83,
+    "clase": "titulo"
+   },
+   {
+    "texto": "3,20 m², alto 215",
+    "x": 100,
+    "y": 75,
+    "clase": "suave"
+   },
+   {
+    "texto": "↓ LIVING",
+    "x": 110,
+    "y": -53,
+    "clase": "suave"
+   },
+   {
+    "texto": "REF",
+    "x": 170,
+    "y": 130,
+    "clase": "refrigerador"
+   },
+   {
+    "texto": "abre hacia el patio",
+    "x": 53,
+    "y": 236,
+    "clase": "suave",
+    "inicio": true
+   }
+  ],
+  "etiquetas": [
+   [
+    "M1",
+    29,
+    30
+   ],
+   [
+    "M2",
+    22.5,
+    70
+   ],
+   [
+    "M3",
+    22.5,
+    135
+   ],
+   [
+    "M5",
+    177,
+    25
+   ],
+   [
+    "M6",
+    177,
+    75
+   ]
+  ],
+  "circulos": [
+   [
+    16,
+    15,
+    9,
+    "claro"
+   ],
+   [
+    42,
+    15,
+    9,
+    "claro"
+   ],
+   [
+    16,
+    45,
+    9,
+    "claro"
+   ],
+   [
+    42,
+    45,
+    9,
+    "claro"
+   ],
+   [
+    22.5,
+    120,
+    4,
+    "tinta"
+   ]
+  ],
+  "letras": [
+   [
+    "A",
+    -24,
+    185
+   ],
+   [
+    "B",
+    224,
+    185
+   ],
+   [
+    "C",
+    160,
+    205
+   ],
+   [
+    "D",
+    30,
+    -48
+   ]
+  ]
+ },
+ "alzados": {
+  "A": {
+   "cotas": [
+    {
+     "de": [
+      -31.25,
+      0
+     ],
+     "a": [
+      -31.25,
+      90
+     ],
+     "texto": "90",
+     "propuesta": true
+    },
+    {
+     "de": [
+      -31.25,
+      90
+     ],
+     "a": [
+      -31.25,
+      150
+     ],
+     "texto": "60",
+     "propuesta": true
+    },
+    {
+     "de": [
+      -31.25,
+      150
+     ],
+     "a": [
+      -31.25,
+      215
+     ],
+     "texto": "65",
+     "propuesta": true
+    },
+    {
+     "de": [
+      62,
+      147
+     ],
+     "a": [
+      118,
+      147
+     ],
+     "texto": "56 nicho",
+     "propuesta": true
+    },
+    {
+     "de": [
+      122,
+      152
+     ],
+     "a": [
+      122,
+      192
+     ],
+     "texto": "40",
+     "propuesta": true
+    },
+    {
+     "de": [
+      66,
+      16
+     ],
+     "a": [
+      66,
+      75.5
+     ],
+     "texto": "60 horno",
+     "propuesta": true
+    },
+    {
+     "de": [
+      66,
+      0
+     ],
+     "a": [
+      66,
+      16
+     ],
+     "texto": "16",
+     "propuesta": true
+    }
+   ]
+  },
+  "B": {
+   "cotas": [
+    {
+     "de": [
+      -31.25,
+      0
+     ],
+     "a": [
+      -31.25,
+      90
+     ],
+     "texto": "90",
+     "propuesta": true
+    },
+    {
+     "de": [
+      60,
+      99
+     ],
+     "a": [
+      160,
+      99
+     ],
+     "texto": "100",
+     "propuesta": true
+    },
+    {
+     "de": [
+      57,
+      112.75
+     ],
+     "a": [
+      160,
+      112.75
+     ],
+     "texto": "103 mesón",
+     "propuesta": true
+    }
+   ]
+  },
+  "C": {
+   "cotas": [
+    {
+     "de": [
+      -31.25,
+      0
+     ],
+     "a": [
+      -31.25,
+      90
+     ],
+     "texto": "90",
+     "propuesta": true
+    }
+   ]
+  },
+  "D": {
+   "cotas": [
+    {
+     "de": [
+      -31.25,
+      0
+     ],
+     "a": [
+      -31.25,
+      90
+     ],
+     "texto": "90",
+     "propuesta": true
+    }
+   ]
+  }
+ },
+ "cotas3d": {
+  "recinto": [
+   [
+    [
+     0,
+     -32,
+     0
+    ],
+    [
+     200,
+     -32,
+     0
+    ],
+    "200"
+   ],
+   [
+    [
+     0,
+     -14,
+     0
+    ],
+    [
+     65,
+     -14,
+     0
+    ],
+    "65"
+   ],
+   [
+    [
+     65,
+     -14,
+     0
+    ],
+    [
+     155,
+     -14,
+     0
+    ],
+    "90 vano"
+   ],
+   [
+    [
+     155,
+     -14,
+     0
+    ],
+    [
+     200,
+     -14,
+     0
+    ],
+    "45"
+   ],
+   [
+    [
+     -30,
+     0,
+     0
+    ],
+    [
+     -30,
+     160,
+     0
+    ],
+    "160"
+   ],
+   [
+    [
+     -30,
+     167,
+     0
+    ],
+    [
+     -30,
+     167,
+     215
+    ],
+    "215 alto"
+   ],
+   [
+    [
+     0,
+     181,
+     0
+    ],
+    [
+     48,
+     181,
+     0
+    ],
+    "48"
+   ],
+   [
+    [
+     48,
+     181,
+     0
+    ],
+    [
+     121,
+     181,
+     0
+    ],
+    "73 puerta"
+   ],
+   [
+    [
+     121,
+     181,
+     0
+    ],
+    [
+     200,
+     181,
+     0
+    ],
+    "79"
+   ],
+   [
+    [
+     214,
+     0,
+     195
+    ],
+    [
+     214,
+     20,
+     195
+    ],
+    "20"
+   ],
+   [
+    [
+     214,
+     20,
+     195
+    ],
+    [
+     214,
+     85,
+     195
+    ],
+    "65"
+   ],
+   [
+    [
+     214,
+     85,
+     195
+    ],
+    [
+     214,
+     105,
+     195
+    ],
+    "20"
+   ],
+   [
+    [
+     214,
+     105,
+     195
+    ],
+    [
+     214,
+     160,
+     195
+    ],
+    "55"
+   ],
+   [
+    [
+     214,
+     92,
+     0
+    ],
+    [
+     214,
+     92,
+     95
+    ],
+    "95"
+   ],
+   [
+    [
+     214,
+     92,
+     95
+    ],
+    [
+     214,
+     92,
+     185
+    ],
+    "90"
+   ],
+   [
+    [
+     214,
+     92,
+     185
+    ],
+    [
+     214,
+     92,
+     215
+    ],
+    "30"
+   ]
+  ],
+  "propuesta": [
+   [
+    [
+     58,
+     30,
+     2
+    ],
+    [
+     155,
+     30,
+     2
+    ],
+    "97 pasillo"
+   ],
+   [
+    [
+     45,
+     82,
+     2
+    ],
+    [
+     155,
+     82,
+     2
+    ],
+    "110"
+   ],
+   [
+    [
+     45,
+     135,
+     2
+    ],
+    [
+     140,
+     135,
+     2
+    ],
+    "95"
+   ]
+  ],
+  "etiquetas": [
+   [
+    "M1",
+    [
+     59,
+     30,
+     45
+    ]
+   ],
+   [
+    "M2",
+    [
+     46,
+     70,
+     45
+    ]
+   ],
+   [
+    "M3",
+    [
+     46,
+     120,
+     45
+    ]
+   ],
+   [
+    "M5",
+    [
+     154,
+     25,
+     45
+    ]
+   ],
+   [
+    "M6",
+    [
+     154,
+     75,
+     45
+    ]
+   ],
+   [
+    "A0",
+    [
+     36,
+     30,
+     195
+    ]
+   ],
+   [
+    "A1",
+    [
+     41,
+     90,
+     206
+    ]
+   ],
+   [
+    "A2",
+    [
+     41,
+     140,
+     184
+    ]
+   ],
+   [
+    "A4",
+    [
+     164,
+     132,
+     200
+    ]
+   ]
+  ]
+ },
+ "notas": [
+  {
+   "titulo": "Muros",
+   "items": [
+    "<b>A</b>: muro del lavaplatos (160). Al lado de la puerta del patio quedan unos 48 cm.",
+    "<b>B</b>: muro de la ventana (160). Al lado de la puerta del patio quedan unos 79 cm: ahí entra el refrigerador de 60 de fondo.",
+    "<b>C</b>: muro de la puerta al patio (200). La puerta abre hacia afuera.",
+    "<b>D</b>: muro del vano al living (200)."
+   ]
+  },
+  {
+   "titulo": "Detalles de fabricación",
+   "items": [
+    "Altura de cubierta terminada 90. Zócalo 10, cubierta 3. Melamina de 18 mm en cascos y frentes.",
+    "Muebles bajos de 45 de fondo, para quedar alineados con el marco de la puerta del patio.",
+    "El módulo de cocción (M1) va a 58 de fondo: una encimera de 60 pide un calado de unos 56 × 49 y un horno empotrable unos 55 de fondo libre. Se puede porque junto al vano del living hay 65 cm de muro.",
+    "Aéreos desde 150 hasta el cielo (215): A0 de 35 de fondo sobre la campana; A1 y A2 de 40 de fondo para que entre el microondas Ursus Trotter UT-25KROMM (51 × 29 × 36). Entre cubierta y aéreo quedan 60.",
+    "Campana de 60 bajo mueble, a 70 sobre la encimera a gas.",
+    "Muro B: mesón de 103 sobre dos bases de 50 (una de 1 puerta con repisa y una cajonera de 3 cajones) y un relleno de 3 junto al refrigerador. Sin aéreos sobre la ventana."
+   ]
+  },
+  {
+   "titulo": "Artefactos: kit Mademsa",
+   "items": [
+    "<b>Horno OM6TB</b> eléctrico, 2050 W, 59,5 × 59,5 × 50. Necesita enchufe dedicado de 16 A accesible desde M2.",
+    "<b>Encimera KM4GX</b> a gas licuado, 4 platos, 58 de ancho y 9,3 de alto bajo cubierta. El calado se hace con la plantilla de la caja.",
+    "<b>Campana DM6SS</b> de 60 cm."
+   ]
+  },
+  {
+   "titulo": "Verificar en obra",
+   "items": [
+    "Ancho real del vano al living (en el plano: 90, estimado por fotos).",
+    "Escuadra del recinto: medir las dos diagonales del piso.",
+    "Posición del desagüe, llave de agua y llave de gas antes de fijar M1 y M3.",
+    "Calado de encimera y nicho de horno: confirmar con el manual de instalación de cada artefacto antes de cortar.",
+    "Muro B: 20 + 65 de ventana + 20 libres + 55 de refrigerador = 160. Si en obra quedan 10 libres, el refrigerador queda separado 10 del muro del patio.",
+    "Puerta del patio: 73 con marco, estimada contando cerámicas de 20 × 30.",
+    "Refrigerador: dejar 2–3 cm detrás para ventilación; su frente quedará casi a ras del marco de la puerta."
+   ]
+  }
+ ],
+ "despieceNota": "Pasillo libre: 97 frente a la cocina, 110 entre cubiertas y 95 frente al refrigerador.",
+ "medidasRecinto": [
+  [
+   "Largo (muros A y B)",
+   "160",
+   "De muro living a muro patio"
+  ],
+  [
+   "Ancho (muros C y D)",
+   "200",
+   "De muro lavaplatos a muro ventana"
+  ],
+  [
+   "Alto",
+   "215",
+   "Piso a cielo"
+  ],
+  [
+   "Ventana (muro B)",
+   "65 × 90",
+   "65 de ancho y 90 de alto, a 20 del muro D. Quedan 20 libres hasta el refrigerador. Antepecho 95 (5 sobre el mesón) y 30 al cielo."
+  ],
+  [
+   "Puerta patio (muro C)",
+   "≈ 73 × 200",
+   "Con marco. ≈ 48 al muro A y ≈ 79 al muro B. Abre hacia afuera."
+  ],
+  [
+   "Vano living (muro D)",
+   "≈ 90 × 200",
+   "65 al muro A y 45 al muro B. Verificar en obra."
+  ],
+  [
+   "Refrigerador",
+   "55 × 60 × 180",
+   "Ancho × fondo × alto. Esquina de los muros B y C."
+  ]
+ ],
+ "pie": "Modelo 3D hecho en Blender a partir de la medición del recinto. Las imágenes IA son referenciales; las medidas válidas son las del modelo y los planos."
+}

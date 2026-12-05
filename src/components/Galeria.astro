@@ -1,0 +1,306 @@
+---
+/**
+ * Galería de trabajos reales. Cada proyecto muestra su primera foto; al
+ * tocarla se abre un visor con todas sus fotos. Sin JavaScript, la foto
+ * abre la imagen grande y los filtros no aparecen.
+ */
+import { Image, getImage } from 'astro:assets';
+import { altFoto, filtrosDisponibles, type Proyecto } from '../lib/proyectos';
+import { fotoProyecto } from '../lib/imagenes';
+
+interface Props {
+  proyectos: Proyecto[];
+  /** Muestra los botones Todos / Cocinas / Clósets / Otros. */
+  filtros?: boolean;
+}
+
+// Cada proyecto lleva un h3: la galería va siempre dentro de una sección con h2.
+const { proyectos, filtros = false } = Astro.props;
+const botones = filtros ? filtrosDisponibles(proyectos) : [];
+
+const items = await Promise.all(
+  proyectos.map(async (p) => {
+    const grandes = await Promise.all(
+      p.fotos.map(async (ruta, i) => {
+        const g = await getImage({ src: fotoProyecto(ruta), width: 1600, format: 'webp', quality: 78 });
+        return { src: g.src, alt: altFoto(p, i) };
+      }),
+    );
+    return { p, portada: fotoProyecto(p.fotos[0]), grandes };
+  }),
+);
+---
+<div class="galeria" data-galeria>
+  {
+    botones.length > 0 && (
+      <div class="galeria__filtros" role="group" aria-label="Filtrar proyectos" data-filtros hidden>
+        <button type="button" class="filtro" aria-pressed="true" data-filtro="todos">Todos</button>
+        {botones.map((b) => (
+          <button type="button" class="filtro" aria-pressed="false" data-filtro={b.tipo}>
+            {b.texto}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <ul class:list={['galeria__grilla', { 'galeria__grilla--uno': items.length === 1 }]} role="list">
+    {
+      items.map(({ p, portada, grandes }) => (
+        <li class="galeria__item" data-tipo={p.tipo}>
+          <a
+            class="galeria__enlace"
+            href={grandes[0].src}
+            data-fotos={JSON.stringify(grandes)}
+            data-titulo={p.titulo}
+          >
+            <Image
+              src={portada}
+              alt={altFoto(p, 0)}
+              widths={[360, 540, 720, 960]}
+              sizes="(min-width: 48rem) 30vw, 50vw"
+              format="webp"
+              quality={75}
+              loading="lazy"
+              class="galeria__foto"
+            />
+          </a>
+          <h3 class="galeria__titulo">{p.titulo}</h3>
+          {p.fotos.length > 1 && <p class="galeria__cantidad">{p.fotos.length} fotos</p>}
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog class="visor" aria-labelledby="visor-titulo" data-visor>
+    <div class="visor__marco">
+      <img class="visor__foto" alt="" data-visor-foto />
+      <div class="visor__pie">
+        <p class="visor__titulo" id="visor-titulo" data-visor-titulo></p>
+        <p class="visor__cuenta" data-visor-cuenta></p>
+      </div>
+      <div class="visor__botones">
+        <button type="button" class="visor__boton" data-visor-anterior>Anterior</button>
+        <button type="button" class="visor__boton" data-visor-siguiente>Siguiente</button>
+        <button type="button" class="visor__boton visor__cerrar" data-visor-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  type Foto = { src: string; alt: string };
+
+  for (const galeria of document.querySelectorAll<HTMLElement>('[data-galeria]')) {
+    // Filtros
+    const filtros = galeria.querySelector<HTMLElement>('[data-filtros]');
+    if (filtros) {
+      filtros.hidden = false;
+      const botones = [...filtros.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+      const items = [...galeria.querySelectorAll<HTMLElement>('.galeria__item')];
+      for (const boton of botones) {
+        boton.addEventListener('click', () => {
+          const tipo = boton.dataset.filtro;
+          for (const b of botones) b.setAttribute('aria-pressed', String(b === boton));
+          for (const item of items) item.hidden = tipo !== 'todos' && item.dataset.tipo !== tipo;
+        });
+      }
+    }
+
+    // Visor de fotos
+    const visor = galeria.querySelector<HTMLDialogElement>('[data-visor]');
+    if (!visor || typeof visor.showModal !== 'function') continue;
+    const img = visor.querySelector<HTMLImageElement>('[data-visor-foto]')!;
+    const titulo = visor.querySelector<HTMLElement>('[data-visor-titulo]')!;
+    const cuenta = visor.querySelector<HTMLElement>('[data-visor-cuenta]')!;
+    const anterior = visor.querySelector<HTMLButtonElement>('[data-visor-anterior]')!;
+    const siguiente = visor.querySelector<HTMLButtonElement>('[data-visor-siguiente]')!;
+    let fotos: Foto[] = [];
+    let actual = 0;
+
+    const mostrar = (i: number) => {
+      actual = (i + fotos.length) % fotos.length;
+      img.src = fotos[actual].src;
+      img.alt = fotos[actual].alt;
+      cuenta.textContent = fotos.length > 1 ? `Foto ${actual + 1} de ${fotos.length}` : '';
+      anterior.hidden = siguiente.hidden = fotos.length < 2;
+    };
+
+    for (const enlace of galeria.querySelectorAll<HTMLAnchorElement>('.galeria__enlace')) {
+      enlace.addEventListener('click', (e) => {
+        e.preventDefault();
+        fotos = JSON.parse(enlace.dataset.fotos ?? '[]');
+        titulo.textContent = enlace.dataset.titulo ?? '';
+        mostrar(0);
+        visor.showModal();
+      });
+    }
+    anterior.addEventListener('click', () => mostrar(actual - 1));
+    siguiente.addEventListener('click', () => mostrar(actual + 1));
+    visor.querySelector('[data-visor-cerrar]')!.addEventListener('click', () => visor.close());
+    // Tocar fuera de la foto cierra el visor.
+    visor.addEventListener('click', (e) => {
+      if (e.target === visor) visor.close();
+    });
+    visor.addEventListener('keydown', (e) => {
+      if (fotos.length < 2) return;
+      if (e.key === 'ArrowLeft') mostrar(actual - 1);
+      if (e.key === 'ArrowRight') mostrar(actual + 1);
+    });
+  }
+</script>
+
+<style>
+  .galeria__filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filtro {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    background: var(--blanco);
+    color: var(--grafito);
+    font: 600 var(--t-xs) / 1 var(--font-titulo);
+    cursor: pointer;
+  }
+
+  .filtro[aria-pressed='true'] {
+    background: var(--negro);
+    border-color: var(--negro);
+    color: var(--blanco);
+  }
+
+  .galeria__grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .galeria__grilla {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.25rem;
+    }
+  }
+
+  /* Con un solo proyecto, la foto no queda a media columna. */
+  .galeria__grilla.galeria__grilla--uno {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 24rem;
+  }
+
+  .galeria__item[hidden] {
+    display: none;
+  }
+
+  .galeria__enlace {
+    display: block;
+    background: var(--niebla);
+  }
+
+  .galeria__enlace :global(.galeria__foto) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
+  .galeria__titulo {
+    margin-top: 0.7rem;
+    font-family: var(--font-titulo);
+    font-size: var(--t-s);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.3;
+    color: var(--negro);
+  }
+
+  .galeria__cantidad {
+    margin-top: 0.2rem;
+    font-size: var(--t-xs);
+    color: var(--texto-suave);
+  }
+
+  /* Visor */
+  .visor {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(0 0 0 / 0.94);
+    color: var(--blanco);
+  }
+
+  .visor::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .visor__marco {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1rem var(--margen) calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .visor__foto {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .visor__pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .visor__titulo {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+  }
+
+  .visor__cuenta {
+    color: #c9ccd1;
+    font-size: var(--t-xs);
+  }
+
+  .visor__botones {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .visor__boton {
+    min-height: 3rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: var(--radio);
+    background: transparent;
+    color: var(--blanco);
+    font: 600 var(--t-s) / 1 var(--font-titulo);
+    cursor: pointer;
+  }
+
+  .visor__boton[hidden] {
+    display: none;
+  }
+
+  .visor__cerrar {
+    margin-left: auto;
+    background: var(--blanco);
+    color: var(--negro);
+  }
+</style>

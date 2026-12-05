@@ -1,0 +1,76 @@
+---
+/** Lista de testimonios reales. No muestra nada si todavía no hay. */
+import { Image } from 'astro:assets';
+import { TESTIMONIOS } from '../lib/testimonios';
+import { fotoTestimonio } from '../lib/imagenes';
+---
+{
+  TESTIMONIOS.length > 0 && (
+    <ul class="testimonios" role="list">
+      {TESTIMONIOS.map((t) => (
+        <li class="testimonio">
+          <figure>
+            {t.foto && (
+              <Image
+                src={fotoTestimonio(t.foto)}
+                alt={`Trabajo de ${t.nombre} en ${t.comuna}`}
+                widths={[360, 720]}
+                sizes="(min-width: 48rem) 30vw, 100vw"
+                format="webp"
+                class="testimonio__foto"
+              />
+            )}
+            <blockquote class="testimonio__texto">
+              <p>{t.texto}</p>
+            </blockquote>
+            <figcaption class="testimonio__autor">
+              {t.nombre}, {t.comuna}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .testimonios {
+    display: grid;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .testimonios {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  .testimonios :global(.testimonio__foto) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-bottom: 1rem;
+  }
+
+  .testimonio__texto {
+    margin: 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--celeste);
+    font-size: var(--t-m);
+    color: var(--negro);
+  }
+
+  .testimonio__autor {
+    margin-top: 0.75rem;
+    font-size: var(--t-xs);
+    color: var(--texto-suave);
+  }
+</style>

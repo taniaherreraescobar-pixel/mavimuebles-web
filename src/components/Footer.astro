@@ -1,0 +1,142 @@
+---
+import {
+  CORREO,
+  COBERTURA,
+  INSTAGRAM,
+  INSTAGRAM_URL,
+  WHATSAPP_VISIBLE,
+  waLink,
+} from '../lib/contacto';
+import { hayTestimonios } from '../lib/testimonios';
+
+const paginas = [
+  { href: '/cocinas', texto: 'Cocinas' },
+  { href: '/closets', texto: 'Clósets' },
+  { href: '/proyectos', texto: 'Proyectos' },
+  { href: '/disena-tu-mueble', texto: 'Diseña tu mueble' },
+  { href: '/como-trabajamos', texto: 'Cómo trabajamos y garantía' },
+  // Opiniones aparece cuando haya testimonios publicados.
+  ...(hayTestimonios ? [{ href: '/opiniones', texto: 'Opiniones' }] : []),
+  { href: '/contacto', texto: 'Contacto' },
+];
+const anio = new Date().getFullYear();
+---
+<footer class="pie oscuro">
+  <div class="contenedor pie__grilla">
+    <div class="pie__marca">
+      <slot name="logo" />
+      <p>Cocinas y clósets de melamina a medida. Los fabricamos en nuestro taller y los instalamos en tu casa.</p>
+    </div>
+
+    <div class="pie__bloque">
+      <p class="pie__titulo">Escríbenos</p>
+      <ul>
+        <li>
+          WhatsApp{' '}
+          <a href={waLink('Hola, quiero cotizar un mueble a medida.')} target="_blank" rel="noopener" data-evento="clic_whatsapp" data-origen="pie">
+            {WHATSAPP_VISIBLE}
+          </a>
+        </li>
+        <li>
+          Correo <a href={`mailto:${CORREO}`}>{CORREO}</a>
+        </li>
+        <li>
+          Instagram <a href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="pie__bloque">
+      <p class="pie__titulo">Dónde trabajamos</p>
+      <p>{COBERTURA}. Vamos a tu casa a medir e instalar.</p>
+    </div>
+
+    <nav class="pie__bloque" aria-label="Páginas">
+      <p class="pie__titulo">Páginas</p>
+      <ul>
+        {paginas.map((p) => <li><a href={p.href}>{p.texto}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="contenedor pie__legal">
+    <p>© {anio} MaviMuebles</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    padding-block: var(--seccion) 6rem;
+    font-size: var(--t-s);
+  }
+
+  .pie__grilla {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .pie__marca {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .pie__marca :global(svg) {
+    width: 13rem;
+    height: auto;
+  }
+
+  .pie__marca p {
+    color: rgb(255 255 255 / 0.78);
+    max-width: 26rem;
+  }
+
+  .pie__titulo {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    color: var(--blanco);
+    margin-bottom: 0.75rem;
+  }
+
+  .pie__bloque > p:not(.pie__titulo) {
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .pie ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .pie a {
+    color: var(--blanco);
+  }
+
+  .pie a:hover {
+    color: var(--celeste);
+  }
+
+  .pie__legal {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+    color: rgb(255 255 255 / 0.6);
+    font-size: var(--t-xs);
+  }
+
+  @media (min-width: 48rem) {
+    .pie__grilla {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pie__grilla {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+</style>

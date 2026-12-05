@@ -1,0 +1,73 @@
+---
+import IconoWhatsApp from './iconos/IconoWhatsApp.astro';
+import { waLink } from '../lib/contacto';
+
+const enlace = waLink('Hola, quiero cotizar un mueble a medida.');
+---
+<a
+  class="wa-flotante"
+  href={enlace}
+  target="_blank"
+  rel="noopener"
+  aria-label="Escríbenos por WhatsApp"
+  data-evento="clic_whatsapp"
+  data-origen="flotante"
+>
+  <IconoWhatsApp class="wa-flotante__icono" />
+  <span class="wa-flotante__texto">WhatsApp</span>
+</a>
+
+<style>
+  .wa-flotante {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 999px;
+    background: var(--celeste);
+    color: var(--negro);
+    text-decoration: none;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .wa-flotante:hover {
+    background: var(--negro);
+    color: var(--blanco);
+  }
+
+  .wa-flotante :global(.wa-flotante__icono) {
+    flex: none;
+    max-width: none;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .wa-flotante__texto {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .wa-flotante {
+      width: auto;
+      padding: 0 1.25rem 0 1rem;
+    }
+
+    .wa-flotante :global(.wa-flotante__icono) {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .wa-flotante__texto {
+      display: inline;
+    }
+  }
+</style>
