@@ -206,5 +206,5 @@
 - [x] **Step 1:** Conectar los eventos: botón flotante y botones de WhatsApp → `clic_whatsapp`; primer cambio en el configurador → `configurador_usado`; envío → `consulta_enviada`.
 - [x] **Step 2:** Humo con Playwright en el móvil (390×844): todas las páginas responden 200 y sin errores de consola; el botón de WhatsApp está visible en cada página.
 - [x] **Step 3:** Lighthouse móvil sobre `/` ≥ 85 en Performance; si no llega, ajustar imágenes y fuentes.
-- [ ] **Step 4:** Crear el proyecto en Vercel ligado al repo (rama de producción `main`), cargar `CONSULTAS_WEBHOOK_URL` cuando Tania implemente el Apps Script y desplegar. Verificar que la URL `*.vercel.app` responde.
-- [ ] **Step 5:** Merge `diseno-web` → `main` (con el visto bueno de Tania) y commit `chore: publicación inicial`.
+- [x] **Step 4:** Crear el proyecto en Vercel ligado al repo (rama de producción `main`), cargar `CONSULTAS_WEBHOOK_URL` cuando Tania implemente el Apps Script y desplegar. Verificar que la URL `*.vercel.app` responde.
+- [x] **Step 5:** Merge `diseno-web` → `main` (con el visto bueno de Tania) y commit `chore: publicación inicial`.
