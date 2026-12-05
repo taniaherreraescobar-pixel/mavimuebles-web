@@ -88,6 +88,17 @@ const enlaces = [
     color: var(--grafito);
   }
 
+  .cabecera__marca :global(svg) {
+    height: 2.5rem;
+    width: auto;
+  }
+
+  @media (min-width: 64rem) {
+    .cabecera__marca :global(svg) {
+      height: 2.75rem;
+    }
+  }
+
   .cabecera__menu {
     display: inline-flex;
     align-items: center;

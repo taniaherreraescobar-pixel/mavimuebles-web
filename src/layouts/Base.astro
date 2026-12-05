@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BotonWhatsApp from '../components/BotonWhatsApp.astro';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title: string;
@@ -39,30 +40,15 @@ const imagen = ogImage ? new URL(ogImage, Astro.site).href : undefined;
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <Header>
-      <span slot="logo" class="marca-texto"><span class="marca-texto__m">M</span>AVIMUEBLES</span>
+      <Logo slot="logo" variante="claro" forma="horizontal" decorativo />
     </Header>
     <main id="contenido">
       <slot />
     </main>
     <Footer>
-      <span slot="logo" class="marca-texto marca-texto--clara"><span class="marca-texto__m">M</span>AVIMUEBLES</span>
+      <Logo slot="logo" variante="oscuro" />
     </Footer>
     <BotonWhatsApp />
   </body>
 </html>
 
-<style is:global>
-  /* Provisorio hasta la Tarea 2 (logo SVG). */
-  .marca-texto {
-    font-family: var(--font-titulo);
-    font-weight: 600;
-    letter-spacing: var(--tracking-marca);
-    color: var(--grafito);
-  }
-  .marca-texto--clara {
-    color: var(--blanco);
-  }
-  .marca-texto__m {
-    color: var(--celeste);
-  }
-</style>

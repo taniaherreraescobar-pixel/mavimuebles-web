@@ -145,6 +145,7 @@ a {
   width: 1.25rem;
   height: 1.25rem;
   flex: none;
+  max-width: none;
 }
 
 .boton-principal {

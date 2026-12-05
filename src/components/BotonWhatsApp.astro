@@ -44,7 +44,9 @@ const enlace = waLink('Hola, quiero cotizar un mueble a medida.');
     color: var(--blanco);
   }
 
-  .wa-flotante__icono {
+  .wa-flotante :global(.wa-flotante__icono) {
+    flex: none;
+    max-width: none;
     width: 1.75rem;
     height: 1.75rem;
   }
@@ -59,7 +61,7 @@ const enlace = waLink('Hola, quiero cotizar un mueble a medida.');
       padding: 0 1.25rem 0 1rem;
     }
 
-    .wa-flotante__icono {
+    .wa-flotante :global(.wa-flotante__icono) {
       width: 1.5rem;
       height: 1.5rem;
     }

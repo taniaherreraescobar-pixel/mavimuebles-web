@@ -55,9 +55,9 @@
 **Files:**
 - Create: `src/components/Logo.astro` (props `{ variante: 'oscuro' | 'claro' | 'icono'; class?: string }`), `public/favicon.svg`, `public/logo/` (ya contiene las originales: `logo-negro-blanco.jpg`, `logo-negro-gris.jpg`, `logo-negro-grafito.jpg`, `logo-blanco-para-fondo-oscuro.jpg`, `logo-fondo-claro-perfil-ig.jpg`)
 
-- [ ] **Step 1:** Redibujar en un `viewBox` de 1000×1000 la geometría de `public/logo/logo-negro-blanco.jpg` (y `logo-fondo-claro-perfil-ig.jpg` para la versión clara): marco superior celeste en forma de "U" invertida; casa con techo a dos aguas y "M/H" interior de trazo grueso y uniforme; texto "MAVIMUEBLES" (Montserrat 600, espaciado 0.35em) con la M celeste. Variante `oscuro` = casa y texto blancos; `claro` = casa y texto `#333840`; `icono` = sin texto.
-- [ ] **Step 2:** Verificar: renderizar las 3 variantes a PNG (`npx playwright screenshot` sobre una página `/_logo` temporal) y compararlas visualmente con el original. Ajustar las proporciones hasta que coincidan.
-- [ ] **Step 3:** Commit `feat: logo SVG y favicon`.
+- [x] **Step 1:** Redibujar en un `viewBox` de 1000×1000 la geometría de `public/logo/logo-negro-blanco.jpg` (y `logo-fondo-claro-perfil-ig.jpg` para la versión clara): marco superior celeste en forma de "U" invertida; casa con techo a dos aguas y "M/H" interior de trazo grueso y uniforme; texto "MAVIMUEBLES" (Montserrat 600, espaciado 0.35em) con la M celeste. Variante `oscuro` = casa y texto blancos; `claro` = casa y texto `#333840`; `icono` = sin texto.
+- [x] **Step 2:** Verificar: renderizar las 3 variantes a PNG (`npx playwright screenshot` sobre una página `/_logo` temporal) y compararlas visualmente con el original. Ajustar las proporciones hasta que coincidan.
+- [x] **Step 3:** Commit `feat: logo SVG y favicon`.
 
 ### Task 3: Motor de precios
 
