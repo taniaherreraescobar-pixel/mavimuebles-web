@@ -110,9 +110,16 @@ Decisiones de Tania: **rango de precio + WhatsApp** en el cotizador público; **
 - Elegir entre Supabase o Google Sheets para el registro de consultas: lo más simple que permita avisos y seguimiento.
 - Diseño exacto de cada página, dentro de la marca de la sección 4.
 
-## 9. Pendiente de Tania (no frena el inicio)
-- Número de WhatsApp y correo exactos para publicar.
-- **Precios de venta actuales** de referencia (por ejemplo, cuánto cobras hoy por un clóset blanco de 2 m y por una cocina de 3 m) para armar los rangos. Proyecto paralelo: rediseñar la estructura de precios de todo el negocio.
-- Lista de colores Masisa que ofrecen.
-- Testimonios: texto, nombre y comuna, y en qué carpeta están.
-- Comunas que atienden y horario.
+## 9. Datos confirmados por Tania (5 dic, 02:18)
+- **WhatsApp:** +56 9 3388 9061 · **Correo:** mavimuebleschile@gmail.com
+- **Cobertura:** todo Santiago y alrededores, incluidos Chicureo y Melipilla. Sin dirección del taller.
+- **Precio ancla:** clóset de melamina blanca de 15 mm = **$590.000** (medida de referencia por confirmar; se asume 2,0 m de ancho × 2,4 m de alto). Los rangos de cocina se derivan de forma provisional y se marcan para revisión hasta que Tania entregue precios.
+- **Materiales y marcas:** catálogo amplio de Masisa y otras; herrajes Kutz, Ducasse y otros, comprados en Imperial. El configurador parte con 8 colores referenciales y se aclara que hay más en el catálogo.
+- **Testimonios:** capturas y fotos de clientes, que se publican (falta indicar la carpeta).
+- **Grabación de contenido:** principalmente Tania sola.
+- **Aprobación:** "quiero empezar a construir lo antes posible" (5 dic). Construcción adelantada: parte el sábado 5 de diciembre.
+
+## 10. Pendiente (no frena la construcción)
+- Medida exacta del clóset de $590.000 y precios de cocina.
+- Carpeta de las capturas de testimonios.
+- ID del píxel de Meta.
