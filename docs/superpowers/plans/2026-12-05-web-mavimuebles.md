@@ -168,9 +168,9 @@
 - Produces: `type Pieza = { id: string; tipo: 'casco' | 'puerta' | 'cajon' | 'repisa' | 'barra' | 'cubierta' | 'zocalo'; x: number; y: number; z: number; w: number; h: number; d: number; abre?: 'izq' | 'der' | 'corre' | 'tira' }` (cm, origen abajo a la izquierda y al frente)
 - Produces: `piezasCloset(o: OpcionesCloset): Pieza[]`, `piezasCocina(o: OpcionesCocina): Pieza[]`
 
-- [ ] **Step 1:** Tests: un clóset de 200 cm → 2 cuerpos de 100; 300 → 3 de 100; 90 → 1 cuerpo; 2 puertas batientes por cuerpo de ≥ 80 y 1 si es < 80; correderas → 2 hojas que se traslapan 4 cm; los cajones se apilan desde el zócalo (10 cm) en el primer cuerpo; ninguna pieza se sale del volumen. Cocina lineal de 300 → módulos bajos de 60 (sobrante repartido en un módulo de relleno ≥ 15) y cubierta de 300 × 60 × 3; en L agrega un módulo esquinero de 90 × 90.
-- [ ] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat: geometría paramétrica del configurador`.
+- [x] **Step 1:** Tests: un clóset de 200 cm → 2 cuerpos de 100; 300 → 3 de 100; 90 → 1 cuerpo; 2 puertas batientes por cuerpo de ≥ 80 y 1 si es < 80; correderas → 2 hojas que se traslapan 4 cm; los cajones se apilan desde el zócalo (10 cm) en el primer cuerpo; ninguna pieza se sale del volumen. Cocina lineal de 300 → módulos bajos de 60 (sobrante repartido en un módulo de relleno ≥ 15) y cubierta de 300 × 60 × 3; en L agrega un módulo esquinero de 90 × 90.
+- [x] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat: geometría paramétrica del configurador`.
 
 ### Task 9: Configurador 3D y flujo de consulta
 
