@@ -14,6 +14,7 @@ const closet: OpcionesCloset = {
   cajones: 0,
   color: 'blanco',
   espesor: 15,
+  tirador: 'barra-acero',
 };
 
 const cocina: OpcionesCocina = {
@@ -23,6 +24,7 @@ const cocina: OpcionesCocina = {
   aereos: true,
   color: 'blanco',
   cubierta: 'postformada',
+  tirador: 'barra-acero',
 };
 
 const de = (piezas: Pieza[], tipo: Pieza['tipo']) => piezas.filter((p) => p.tipo === tipo);

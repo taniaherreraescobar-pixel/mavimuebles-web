@@ -1,6 +1,6 @@
-import { formatoPesos } from '../../lib/consulta';
+import { cotizar, formatoPesos } from '../../lib/consulta';
 import type { Espacios } from '../../lib/configurador/cocina';
-import { cotizarCloset, cotizarCocina, type OpcionesCloset, type OpcionesCocina, type Rango } from '../../lib/precios';
+import type { OpcionesCloset, OpcionesCocina, Rango } from '../../lib/precios';
 
 export type Mueble = 'closet' | 'cocina';
 export type Vista = 'frente' | 'lateral' | 'aerea';
@@ -22,6 +22,7 @@ export const ESTADO_INICIAL: Estado = {
     cajones: 2,
     color: 'blanco',
     espesor: 15,
+    tirador: 'barra-acero',
   },
   cocina: {
     forma: 'lineal',
@@ -30,6 +31,7 @@ export const ESTADO_INICIAL: Estado = {
     aereos: true,
     color: 'blanco',
     cubierta: 'postformada',
+    tirador: 'barra-acero',
   },
   espacios: { refrigerador: true, cocina: true },
 };
@@ -47,8 +49,11 @@ export function ajustarMedida(
   return { valor: Math.round(pedido * 2) / 2, aviso: null };
 }
 
-export const rangoDe = (e: Estado): Rango =>
-  e.mueble === 'closet' ? cotizarCloset(e.closet) : cotizarCocina(e.cocina);
+/** Las opciones del mueble elegido; la cocina lleva sus espacios para el refrigerador y la cocina. */
+export const opcionesDe = (e: Estado): OpcionesCloset | OpcionesCocina =>
+  e.mueble === 'closet' ? e.closet : { ...e.cocina, espacios: { ...e.espacios } };
+
+export const rangoDe = (e: Estado): Rango => cotizar(e.mueble, opcionesDe(e));
 
 export const textoRango = (r: Rango) => `${formatoPesos(r.min)} – ${formatoPesos(r.max)}`;
 
@@ -62,7 +67,7 @@ export function datosConsulta(
     ...meta,
     ...persona,
     mueble: e.mueble,
-    opciones: e.mueble === 'closet' ? e.closet : e.cocina,
+    opciones: opcionesDe(e),
     rango: rangoDe(e),
   };
 }

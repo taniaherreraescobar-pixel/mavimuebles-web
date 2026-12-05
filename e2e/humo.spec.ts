@@ -109,3 +109,39 @@ test('la consulta enviada queda medida con el origen de la visita', async ({ pag
   await page.waitForURL(/wa\.me/);
   expect(eventos).toContainEqual({ name: 'consulta_enviada', data: { mueble: 'closet', origen: 'marketplace' } });
 });
+
+test('al volver atrás al diseñador, el precio y el mensaje corresponden a lo que se ve', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  // Sin caché de ida y vuelta, como pasa en muchos celulares: el navegador repone el formulario y el script parte de nuevo.
+  await page.route('**/disena-tu-mueble/', async (r) => {
+    const respuesta = await r.fetch();
+    await r.fulfill({ response: respuesta, headers: { ...respuesta.headers(), 'cache-control': 'no-store' } });
+  });
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
+  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+
+  await page.goto('/disena-tu-mueble/');
+  const ancho = page.locator('[data-medida="anchoCm"] input[type="number"]');
+  await ancho.fill('280');
+  await ancho.blur();
+  await page.locator('label:has(input[name="puertas"][value="correderas"])').click();
+  await page.locator('label:has(input[name="tirador"][value="barra-negra"])').click();
+  const rango = page.locator('[data-rango]').first();
+  await expect(rango).not.toHaveText('');
+  const elegido = await rango.textContent();
+
+  await page.goto('/contacto/');
+  await page.goBack();
+  await expect(ancho).toHaveValue('280');
+  await expect(rango).toHaveText(elegido!);
+
+  await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
+  await page.getByLabel('Comuna', { exact: true }).fill('Ñuñoa');
+  await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
+  await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
+  await page.waitForURL(/wa\.me/);
+  const texto = new URL(page.url()).searchParams.get('text') ?? '';
+  expect(texto).toContain('280 × 240');
+  expect(texto).toContain('Puertas correderas');
+  expect(texto).toContain('Tiradores: Barra negra');
+});

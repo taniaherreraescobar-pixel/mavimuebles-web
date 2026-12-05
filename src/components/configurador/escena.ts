@@ -36,6 +36,7 @@ import {
   materialMelamina,
   materialMetal,
   materialMuro,
+  materialTirador,
   materialPiso,
   TESELA,
 } from './materiales';
@@ -50,6 +51,8 @@ export type Modelo = {
   piezas: Pieza[];
   color: string;
   cubierta?: string;
+  /** 'barra-acero', 'barra-negra' o 'sin-tirador' (puertas y cajones lisos). */
+  tirador?: string;
   /** 'atras': solo el muro del fondo; 'L': también el muro izquierdo. */
   muros: 'atras' | 'L';
   /** Refrigerador y cocina de pie: se dibujan como silueta de referencia. */
@@ -335,7 +338,7 @@ export class Escena {
     pivote.position.copy(base);
     malla.position.copy(centro).sub(base);
     pivote.add(malla);
-    const tirador = this.tirador(p, deFrente);
+    const tirador = m.tirador === 'sin-tirador' ? null : this.tirador(p, deFrente, m.tirador ?? 'barra-acero');
     if (tirador) {
       tirador.position.sub(base);
       pivote.add(tirador);
@@ -361,7 +364,7 @@ export class Escena {
   }
 
   /** Tirador de barra: vertical en puertas, horizontal en cajones. */
-  private tirador(p: Pieza, deFrente: boolean): Mesh | null {
+  private tirador(p: Pieza, deFrente: boolean, clave: string): Mesh | null {
     const sobresale = 1.5;
     let w: number, h: number, d: number, x: number, y: number, z: number;
     if (p.abre === 'tira') {
@@ -392,7 +395,7 @@ export class Escena {
         z = p.abre === 'izq' ? p.z + p.d - 3 - d : p.z + 3;
       }
     }
-    const malla = new Mesh(caja(w, h, d), materialMetal());
+    const malla = new Mesh(caja(w, h, d), materialTirador(clave));
     malla.castShadow = true;
     malla.position.set(this.X(x + w / 2), this.Y(y + h / 2), this.Z(z + d / 2));
     return malla;

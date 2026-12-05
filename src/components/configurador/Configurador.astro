@@ -17,6 +17,11 @@ const medidasCocina = [
   { clave: 'muroACm', nombre: 'Muro principal', limites: LIMITES.cocina.muro, valor: cocina.muroACm, soloL: false },
   { clave: 'muroBCm', nombre: 'Muro lateral', limites: LIMITES.cocina.muro, valor: cocina.muroBCm, soloL: true },
 ];
+const TIRADORES = [
+  { clave: 'barra-acero', nombre: 'Barra acero' },
+  { clave: 'barra-negra', nombre: 'Barra negra' },
+  { clave: 'sin-tirador', nombre: 'Sin tirador' },
+];
 const CUBIERTAS = [
   { clave: 'postformada', nombre: 'Postformada' },
   { clave: 'cuarzo-referencial', nombre: 'Cuarzo' },
@@ -195,6 +200,23 @@ const CUBIERTAS = [
               ))
             }
           </div>
+        </fieldset>
+      </div>
+
+      <div class="grupo">
+        <fieldset class="opcion">
+          <legend>Tiradores</legend>
+          <div class="segmentos">
+            {
+              TIRADORES.map((t) => (
+                <label class="segmento">
+                  <input type="radio" name="tirador" value={t.clave} checked={t.clave === closet.tirador} />
+                  <span>{t.nombre}</span>
+                </label>
+              ))
+            }
+          </div>
+          <p class="opcion__nota">Sin tirador: se abre con un perfil en el borde o con un toque. Lo vemos en la visita.</p>
         </fieldset>
       </div>
     </div>

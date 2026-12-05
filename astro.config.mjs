@@ -4,9 +4,11 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 
-// Mientras no haya dominio propio, la web vive en *.vercel.app.
-// SITE_URL se define en Vercel cuando exista la URL definitiva.
-const site = process.env.SITE_URL ?? 'https://mavimuebles.vercel.app';
+import { urlDelSitio } from './src/lib/sitio.ts';
+
+// Mientras no haya dominio propio, la web vive en *.vercel.app (la dirección que asigna Vercel).
+// SITE_URL se define en Vercel cuando exista el dominio definitivo.
+const site = urlDelSitio(process.env);
 
 // Páginas que no van al sitemap: las propuestas privadas de cada cliente, la 404
 // y /opiniones mientras no haya testimonios (esa página queda con noindex).

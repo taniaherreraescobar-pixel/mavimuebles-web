@@ -1,4 +1,5 @@
 import precios from '../data/precios.json';
+import type { Espacios } from './configurador/cocina';
 
 /** Solo precios de venta y factores. Los costos internos no viven en este repo. */
 export type OpcionesCloset = {
@@ -9,6 +10,7 @@ export type OpcionesCloset = {
   cajones: number;
   color: string;
   espesor: 15 | 18;
+  tirador: string;
 };
 
 export type OpcionesCocina = {
@@ -18,6 +20,9 @@ export type OpcionesCocina = {
   aereos: boolean;
   color: string;
   cubierta: string;
+  tirador: string;
+  /** Espacios libres para el refrigerador y la cocina de pie (no llevan muebles). */
+  espacios?: Espacios;
 };
 
 export type Rango = { min: number; max: number; ajustes: string[] };
@@ -72,24 +77,32 @@ export function cotizarCloset(o: OpcionesCloset): Rango {
   let mueble = p.porMetroAncho * (ancho / 100) * (1 + pasosAlto * p.recargoCada10cmSobreBase);
   if (o.puertas === 'correderas') mueble *= 1 + p.correderas;
   if (o.espesor === 18) mueble *= 1 + p.espesor18;
-  const total = (mueble + cajones * p.porCajon) * factor(precios.colores, o.color, 'Color');
+  const total =
+    (mueble + cajones * p.porCajon) *
+    factor(precios.colores, o.color, 'Color') *
+    factor(precios.tiradores, o.tirador, 'Tirador');
 
   return aRango(total, p.minimo, ajustes);
 }
 
-export function cotizarCocina(o: OpcionesCocina): Rango {
+/**
+ * `huecosCm`: centímetros del muro que quedan libres para el refrigerador y la cocina de pie.
+ * Ahí no van muebles, así que no se cobran (los calcula `cotizar` en consulta.ts).
+ */
+export function cotizarCocina(o: OpcionesCocina, huecosCm = 0): Rango {
   const p = precios.cocina;
   const ajustes: string[] = [];
   const enL = o.forma === 'L';
   const muroA = ajustar(o.muroACm, LIMITES.cocina.muro, 'muro A', ajustes);
   const muroB = enL ? ajustar(o.muroBCm, LIMITES.cocina.muro, 'muro B', ajustes) : 0;
 
-  const metros = (muroA + muroB) / 100;
+  const metros = Math.max(0, muroA + muroB - huecosCm) / 100;
   const porMetro = p.bajoPorMetro + (o.aereos ? p.aereoPorMetro : 0);
   const total =
     (porMetro * metros + (enL ? p.esquinaL : 0)) *
     factor(precios.colores, o.color, 'Color') *
-    factor(precios.cubiertas, o.cubierta, 'Cubierta');
+    factor(precios.cubiertas, o.cubierta, 'Cubierta') *
+    factor(precios.tiradores, o.tirador, 'Tirador');
 
   return aRango(total, p.minimo, ajustes);
 }

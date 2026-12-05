@@ -118,5 +118,15 @@ export function materialMetal(): MeshStandardMaterial {
   return m;
 }
 
+/** Tiradores de barra: acero (el mismo metal de las barras de colgar) o negro mate. */
+export function materialTirador(clave: string): MeshStandardMaterial {
+  if (clave !== 'barra-negra') return materialMetal();
+  const guardado = cache.get('tirador-negro');
+  if (guardado) return guardado;
+  const m = new MeshStandardMaterial({ color: new Color('#1d1f22'), roughness: 0.55, metalness: 0.6 });
+  cache.set('tirador-negro', m);
+  return m;
+}
+
 export const materialMuro = () => material('muro', { tipo: 'liso', color: '#dedcd7', aspereza: 0.95 });
 export const materialPiso = () => material('piso', { tipo: 'liso', color: '#c9c2b6', aspereza: 0.9 });

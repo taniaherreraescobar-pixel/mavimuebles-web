@@ -10,6 +10,7 @@ const closetBase: OpcionesCloset = {
   cajones: 0,
   color: 'blanco',
   espesor: 15,
+  tirador: 'barra-acero',
 };
 
 const cocinaBase: OpcionesCocina = {
@@ -19,6 +20,7 @@ const cocinaBase: OpcionesCocina = {
   aereos: true,
   color: 'blanco',
   cubierta: 'postformada',
+  tirador: 'barra-acero',
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -88,8 +90,30 @@ describe('cotizarCocina', () => {
     expect(r.min).toBeGreaterThanOrEqual(precios.cocina.minimo);
   });
 
+  it('los espacios del refrigerador y la cocina no se cobran como muebles', () => {
+    // Muro de 300 cm con 70 + 60 cm libres: se cobran 170 cm de muebles.
+    expect(cotizarCocina(cocinaBase, 130)).toEqual(cotizarCocina({ ...cocinaBase, muroACm: 170 }));
+    expect(cotizarCocina(cocinaBase, 130).min).toBeLessThan(cotizarCocina(cocinaBase).min);
+  });
+
   it('una cubierta que no existe cuenta como postformada', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(cotizarCocina({ ...cocinaBase, cubierta: 'marmol' })).toEqual(cotizarCocina(cocinaBase));
+  });
+});
+
+describe('tiradores', () => {
+  it('cada tirador del configurador tiene su factor en precios.json', () => {
+    for (const clave of ['barra-acero', 'barra-negra', 'sin-tirador']) {
+      expect(precios.tiradores).toHaveProperty(clave);
+    }
+  });
+
+  it('un tirador que no existe cuenta como factor 1 y avisa', () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(cotizarCloset({ ...closetBase, tirador: 'oro' })).toEqual(
+      cotizarCloset({ ...closetBase, tirador: 'barra-acero' }),
+    );
+    expect(aviso).toHaveBeenCalled();
   });
 });

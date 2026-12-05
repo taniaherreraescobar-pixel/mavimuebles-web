@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cotizarCloset, cotizarCocina } from '../../lib/precios';
+import { cotizar } from '../../lib/consulta';
+import { cotizarCloset } from '../../lib/precios';
 import { ajustarMedida, datosConsulta, ESTADO_INICIAL, rangoDe, textoRango } from './estado';
 
 describe('ajustarMedida', () => {
@@ -29,7 +30,13 @@ describe('rango del estado', () => {
   it('cotiza el clóset o la cocina según el mueble elegido', () => {
     expect(rangoDe(ESTADO_INICIAL)).toEqual(cotizarCloset(ESTADO_INICIAL.closet));
     const cocina = { ...ESTADO_INICIAL, mueble: 'cocina' as const };
-    expect(rangoDe(cocina)).toEqual(cotizarCocina(cocina.cocina));
+    expect(rangoDe(cocina)).toEqual(cotizar('cocina', { ...cocina.cocina, espacios: cocina.espacios }));
+  });
+
+  it('en la cocina, quitar los espacios del refrigerador y la cocina sube el precio (son más muebles)', () => {
+    const conEspacios = { ...ESTADO_INICIAL, mueble: 'cocina' as const };
+    const sinEspacios = { ...conEspacios, espacios: { refrigerador: false, cocina: false } };
+    expect(rangoDe(sinEspacios).min).toBeGreaterThan(rangoDe(conEspacios).min);
   });
 
   it('muestra el rango en pesos chilenos', () => {
@@ -52,5 +59,16 @@ describe('datos de la consulta', () => {
       opciones: ESTADO_INICIAL.closet,
       rango: cotizarCloset(ESTADO_INICIAL.closet),
     });
+  });
+
+  it('la consulta de una cocina lleva los espacios elegidos', () => {
+    const e = { ...ESTADO_INICIAL, mueble: 'cocina' as const, espacios: { refrigerador: true, cocina: false } };
+    const d = datosConsulta(e, { nombre: 'Ana', comuna: 'Maipú', telefono: '9 1234 5678' }, {
+      codigo: 'MV-261205-ABCD',
+      fecha: '2026-12-05T12:00:00.000Z',
+      origen: 'directo',
+    });
+    expect(d.opciones).toEqual({ ...e.cocina, espacios: { refrigerador: true, cocina: false } });
+    expect(d.rango).toEqual(rangoDe(e));
   });
 });

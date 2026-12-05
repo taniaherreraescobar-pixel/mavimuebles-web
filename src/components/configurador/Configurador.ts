@@ -47,11 +47,12 @@ export function iniciarConfigurador(raiz: HTMLElement) {
 
   const modelo = (): Modelo =>
     estado.mueble === 'closet'
-      ? { piezas: piezasCloset(estado.closet), color: estado.closet.color, muros: 'atras' }
+      ? { piezas: piezasCloset(estado.closet), color: estado.closet.color, tirador: estado.closet.tirador, muros: 'atras' }
       : {
           piezas: piezasCocina(estado.cocina, estado.espacios),
           color: estado.cocina.color,
           cubierta: estado.cocina.cubierta,
+          tirador: estado.cocina.tirador,
           muros: estado.cocina.forma === 'L' ? 'L' : 'atras',
           huecos: huecosCocina(estado.cocina, estado.espacios),
         };
@@ -115,6 +116,8 @@ export function iniciarConfigurador(raiz: HTMLElement) {
   enlazarCasilla(raiz, 'cocinaPie', (si) => ((estado.espacios.cocina = si), actualizar()));
   enlazarOpcion(raiz, 'colorCocina', (v) => ((k.color = v), actualizar()));
   enlazarOpcion(raiz, 'cubierta', (v) => ((k.cubierta = v), actualizar()));
+  // Los tiradores son los mismos para el clóset y la cocina.
+  enlazarOpcion(raiz, 'tirador', (v) => ((c.tirador = v), (k.tirador = v), actualizar()));
 
   // --- Visor 3D ----------------------------------------------------------------
   const sinVisor = () => {
@@ -195,6 +198,21 @@ export function iniciarConfigurador(raiz: HTMLElement) {
     location.href = waLink(mensajeWhatsApp(r.consulta));
   });
 
-  actualizar();
+  // Al volver con "Atrás" (o al recargar en Firefox) el navegador repone lo que la persona había elegido
+  // en el panel, pero este script parte de nuevo, y Chrome lo repone recién después de que el script
+  // corre. Se lee lo que se ve al iniciar y otra vez al mostrarse la página, para que el precio y el
+  // mensaje correspondan a lo que está marcado y no a los valores iniciales. Leer no cuenta como uso.
+  const leerPanel = () => {
+    const antes = iniciando;
+    iniciando = true;
+    const campos = raiz.querySelectorAll<HTMLInputElement>(
+      '[data-medida] input[type="number"], input[type="radio"]:checked, input[type="checkbox"]',
+    );
+    for (const campo of campos) campo.dispatchEvent(new Event('change'));
+    actualizar();
+    iniciando = antes;
+  };
+  leerPanel();
   iniciando = false;
+  addEventListener('pageshow', leerPanel);
 }

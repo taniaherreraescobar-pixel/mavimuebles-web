@@ -1,10 +1,12 @@
-import { mensajeWhatsApp, nombreOpcion, validarConsulta, type Consulta } from './consulta';
+import { mensajeWhatsApp, nombreOpcion, textoEspacios, validarConsulta, type Consulta } from './consulta';
 import type { OpcionesCloset, OpcionesCocina } from './precios';
 
 type Dependencias = {
   /** URL de la app web de Google Apps Script (variable CONSULTAS_WEBHOOK_URL). */
   webhook: string | undefined;
   fetch?: typeof fetch;
+  /** Reloj del servidor: la fecha de la planilla no depende de la hora del celular. */
+  ahora?: () => Date;
 };
 
 const json = (cuerpo: unknown, status: number) =>
@@ -13,14 +15,25 @@ const json = (cuerpo: unknown, status: number) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 
+/** "tiradores barra acero" o "sin tirador". */
+const tiradores = (clave: string) => (clave === 'sin-tirador' ? 'sin tirador' : `tiradores ${nombreOpcion(clave).toLowerCase()}`);
+
 function medidas(c: Consulta): string {
   if (c.mueble === 'closet') {
     const o = c.opciones as OpcionesCloset;
-    return `${o.anchoCm} × ${o.altoCm} × ${o.fondoCm} cm, ${o.puertas}, ${o.cajones} ${o.cajones === 1 ? 'cajón' : 'cajones'}, ${o.espesor} mm`;
+    return `${o.anchoCm} × ${o.altoCm} × ${o.fondoCm} cm, ${o.puertas}, ${o.cajones} ${o.cajones === 1 ? 'cajón' : 'cajones'}, ${o.espesor} mm, ${tiradores(o.tirador)}`;
   }
   const o = c.opciones as OpcionesCocina;
   const muros = o.forma === 'L' ? `en L ${o.muroACm} + ${o.muroBCm} cm` : `lineal ${o.muroACm} cm`;
-  return `${muros}, ${o.aereos ? 'con' : 'sin'} aéreos, cubierta ${nombreOpcion(o.cubierta).toLowerCase()}`;
+  return [
+    muros,
+    `${o.aereos ? 'con' : 'sin'} aéreos`,
+    `cubierta ${nombreOpcion(o.cubierta).toLowerCase()}`,
+    textoEspacios(o),
+    tiradores(o.tirador),
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 /** Fila de la planilla "Consultas MaviMuebles", en el orden de sus columnas. */
@@ -69,7 +82,7 @@ export async function registrarConsulta(request: Request, deps: Dependencias): P
 
   const r = validarConsulta(cuerpo);
   if (!r.ok) return json({ ok: false, error: r.error }, 400);
-  const c = r.consulta;
+  const c: Consulta = { ...r.consulta, fecha: (deps.ahora ?? (() => new Date()))().toISOString() };
 
   if (!deps.webhook) {
     console.error(`[consulta] Falta CONSULTAS_WEBHOOK_URL; ${c.codigo} no quedó en la planilla.`);

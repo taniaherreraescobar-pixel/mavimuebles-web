@@ -1,5 +1,15 @@
-import type { OpcionesCloset, OpcionesCocina, Rango } from './precios';
+import precios from '../data/precios.json';
+import { huecosCocina } from './configurador/cocina';
 import { AVISO_PRECIO } from './contacto';
+import {
+  ajustar,
+  cotizarCloset,
+  cotizarCocina,
+  LIMITES,
+  type OpcionesCloset,
+  type OpcionesCocina,
+  type Rango,
+} from './precios';
 
 export type Consulta = {
   codigo: string;
@@ -49,6 +59,76 @@ export function origenDesdeUrl(url: URL): string {
 const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
+/** Espacios libres que de verdad caben en el muro (los que no caben no se dibujan ni se descuentan). */
+function espaciosQueCaben(o: OpcionesCocina): ('refrigerador' | 'cocina')[] {
+  const tipos = huecosCocina(o, o.espacios ?? {}).map((h) => h.tipo);
+  return (['refrigerador', 'cocina'] as const).filter((t) => tipos.includes(t));
+}
+
+/** "con espacio para refrigerador y cocina", o '' si no deja espacios. */
+export function textoEspacios(o: OpcionesCocina): string {
+  const e = espaciosQueCaben(o);
+  return e.length ? `con espacio para ${e.join(' y ')}` : '';
+}
+
+/** Rango de precio del mueble. En la cocina no se cobran los espacios del refrigerador y la cocina. */
+export function cotizar(mueble: 'closet' | 'cocina', opciones: OpcionesCloset | OpcionesCocina): Rango {
+  if (mueble === 'closet') return cotizarCloset(opciones as OpcionesCloset);
+  const o = opciones as OpcionesCocina;
+  const libres = huecosCocina(o, o.espacios ?? {}).reduce((suma, h) => suma + h.w, 0);
+  return cotizarCocina(o, libres);
+}
+
+const esClave = (tabla: Record<string, number>, v: unknown): v is string =>
+  typeof v === 'string' && Object.hasOwn(tabla, v);
+
+/**
+ * Arma las opciones solo con los campos conocidos y valores permitidos: lo que llega a la planilla y
+ * al correo de Tania no puede traer texto suelto. Las medidas se llevan a sus límites.
+ */
+function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesCloset | OpcionesCocina | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const descartados: string[] = [];
+  if (!esClave(precios.colores, o.color) || !esClave(precios.tiradores, o.tirador)) return null;
+
+  if (mueble === 'closet') {
+    const { ancho, alto, fondo, cajones } = LIMITES.closet;
+    if (![o.anchoCm, o.altoCm, o.fondoCm, o.cajones].every(esNumero)) return null;
+    if (o.puertas !== 'batientes' && o.puertas !== 'correderas') return null;
+    if (o.espesor !== 15 && o.espesor !== 18) return null;
+    return {
+      anchoCm: ajustar(o.anchoCm, ancho, 'ancho', descartados),
+      altoCm: ajustar(o.altoCm, alto, 'alto', descartados),
+      fondoCm: ajustar(o.fondoCm, fondo, 'fondo', descartados),
+      puertas: o.puertas,
+      cajones: Math.round(ajustar(o.cajones, cajones, 'cajones', descartados, '')),
+      color: o.color,
+      espesor: o.espesor,
+      tirador: o.tirador,
+    };
+  }
+
+  const { muro } = LIMITES.cocina;
+  if (![o.muroACm, o.muroBCm].every(esNumero) || typeof o.aereos !== 'boolean') return null;
+  if (o.forma !== 'lineal' && o.forma !== 'L') return null;
+  if (!esClave(precios.cubiertas, o.cubierta)) return null;
+  const e = (o.espacios ?? {}) as Record<string, unknown>;
+  if (typeof e !== 'object' || ![e.refrigerador, e.cocina].every((x) => x === undefined || typeof x === 'boolean')) {
+    return null;
+  }
+  return {
+    forma: o.forma,
+    muroACm: ajustar(o.muroACm, muro, 'muro A', descartados),
+    muroBCm: ajustar(o.muroBCm, muro, 'muro B', descartados),
+    aereos: o.aereos,
+    color: o.color,
+    cubierta: o.cubierta,
+    tirador: o.tirador,
+    espacios: { refrigerador: e.refrigerador === true, cocina: e.cocina === true },
+  };
+}
+
 export function validarConsulta(
   c: unknown,
 ): { ok: true; consulta: Consulta } | { ok: false; error: string } {
@@ -65,11 +145,8 @@ export function validarConsulta(
 
   if (o.mueble !== 'closet' && o.mueble !== 'cocina')
     return { ok: false, error: 'Elige si es un clóset o una cocina.' };
-  if (!o.opciones || typeof o.opciones !== 'object')
-    return { ok: false, error: 'Faltan las medidas del mueble.' };
-  const rango = o.rango as Rango | undefined;
-  if (!rango || !esNumero(rango.min) || !esNumero(rango.max) || rango.min <= 0)
-    return { ok: false, error: 'Falta el rango de precio.' };
+  const opciones = limpiarOpciones(o.mueble, o.opciones);
+  if (!opciones) return { ok: false, error: 'Faltan las medidas o las terminaciones del mueble.' };
 
   const codigo = texto(o.codigo, 20);
   if (!/^MV-\d{6}-[A-Z0-9]{4}$/.test(codigo))
@@ -86,12 +163,9 @@ export function validarConsulta(
       telefono,
       comuna,
       mueble: o.mueble,
-      opciones: o.opciones as OpcionesCloset | OpcionesCocina,
-      rango: {
-        min: rango.min,
-        max: rango.max,
-        ajustes: Array.isArray(rango.ajustes) ? rango.ajustes : [],
-      },
+      opciones,
+      // El rango se recalcula con precios.json: no se confía en el que manda el navegador.
+      rango: cotizar(o.mueble, opciones),
     },
   };
 }
@@ -115,6 +189,7 @@ export function mensajeWhatsApp(c: Consulta): string {
       `Clóset: ${o.anchoCm} × ${o.altoCm} × ${o.fondoCm} cm (ancho × alto × fondo)`,
       `Puertas ${o.puertas}, ${o.cajones} ${o.cajones === 1 ? 'cajón' : 'cajones'}, melamina de ${o.espesor} mm`,
       `Color: ${nombreOpcion(o.color)}`,
+      `Tiradores: ${nombreOpcion(o.tirador)}`,
     );
   } else {
     const o = c.opciones as OpcionesCocina;
@@ -124,8 +199,10 @@ export function mensajeWhatsApp(c: Consulta): string {
       '',
       `Cocina ${o.forma === 'L' ? 'en L' : 'lineal'}: ${medidas}`,
       o.aereos ? 'Con muebles aéreos' : 'Sin muebles aéreos',
+      ...(textoEspacios(o) ? [nombreOpcion(textoEspacios(o))] : []),
       `Color: ${nombreOpcion(o.color)}`,
       `Cubierta: ${nombreOpcion(o.cubierta)}`,
+      `Tiradores: ${nombreOpcion(o.tirador)}`,
     );
   }
   lineas.push(
