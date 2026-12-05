@@ -129,9 +129,9 @@
 - Produces: `POST /api/consulta` con cuerpo `Consulta` en JSON → `200 {ok:true, codigo}` o `400 {ok:false, error}`. Reenvía a `import.meta.env.CONSULTAS_WEBHOOK_URL`. Si la variable falta o el reenvío falla, responde igual `200` y deja un `console.error` (la consulta ya va por WhatsApp).
 - Apps Script `doPost(e)`: agrega la fila `[fecha, codigo, origen, nombre, telefono, comuna, mueble, medidas, color, min, max, 'nueva']` y envía `MailApp.sendEmail('mavimuebleschile@gmail.com', 'Nueva consulta ' + codigo, resumen)`.
 
-- [ ] **Step 1:** Tests con `fetch` simulado: cuerpo válido → 200 y se llama al webhook una vez; cuerpo inválido → 400; webhook caído → 200.
-- [ ] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat: registro de consultas`.
+- [x] **Step 1:** Tests con `fetch` simulado: cuerpo válido → 200 y se llama al webhook una vez; cuerpo inválido → 400; webhook caído → 200.
+- [x] **Step 2:** FAIL → **Step 3:** implementar → **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat: registro de consultas`.
 
 ### Task 6: Fotos y datos de proyectos
 
