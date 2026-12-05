@@ -1,0 +1,207 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-texto);
+  font-size: var(--t-s);
+  line-height: 1.6;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 64rem) {
+  body {
+    font-size: var(--t-m);
+  }
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+  color: var(--negro);
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* Títulos principales: mayúsculas espaciadas, como el logo. */
+h1 {
+  font-size: var(--t-xxl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-h1);
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: var(--t-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-h2);
+  text-transform: uppercase;
+}
+
+/* Subtítulos: sin mayúsculas, para que se lean rápido. */
+h3 {
+  font-size: var(--t-l);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0;
+  max-width: var(--medida);
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--celeste);
+  outline-offset: 3px;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho);
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: absolute;
+  left: var(--margen);
+  top: -100%;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.saltar:focus {
+  top: 0.5rem;
+}
+
+/* Botones. El celeste es el color de acción; el texto va en negro para que se lea. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.4rem;
+  border: 2px solid transparent;
+  border-radius: var(--radio);
+  font-family: var(--font-titulo);
+  font-size: var(--t-s);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.boton svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.boton-principal {
+  background: var(--celeste);
+  color: var(--negro);
+}
+
+.boton-principal:hover {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.boton-secundario {
+  border-color: var(--negro);
+  color: var(--negro);
+  background: transparent;
+}
+
+.boton-secundario:hover {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+/* Sobre fondo negro. */
+.oscuro {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.oscuro h1,
+.oscuro h2,
+.oscuro h3 {
+  color: var(--blanco);
+}
+
+.oscuro .boton-principal:hover {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.oscuro .boton-secundario {
+  border-color: var(--blanco);
+  color: var(--blanco);
+}
+
+.oscuro .boton-secundario:hover {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

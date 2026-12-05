@@ -44,11 +44,11 @@
 - Produces: `WHATSAPP = '56933889061'`, `CORREO = 'mavimuebleschile@gmail.com'`, `waLink(texto: string): string`
 - Produces: `Base.astro` props `{ title: string; description: string; noindex?: boolean; ogImage?: string }`
 
-- [ ] **Step 1:** Test: `waLink('Hola, quiero cotizar')` === `'https://wa.me/56933889061?text=Hola%2C%20quiero%20cotizar'`; `waLink('')` === `'https://wa.me/56933889061'`.
-- [ ] **Step 2:** `npx vitest run src/lib/contacto.test.ts` → FAIL.
-- [ ] **Step 3:** Implementar `contacto.ts`, el layout, el header (logo + Cocinas · Clósets · Proyectos · Diseña tu mueble · Contacto) y el footer (WhatsApp, correo, cobertura y "Instagram @mavimuebless"; sin dirección).
-- [ ] **Step 4:** `npx vitest run` → PASS; `npm run build` → sin errores.
-- [ ] **Step 5:** Commit `feat: base Astro, marca y layout`.
+- [x] **Step 1:** Test: `waLink('Hola, quiero cotizar')` === `'https://wa.me/56933889061?text=Hola%2C%20quiero%20cotizar'`; `waLink('')` === `'https://wa.me/56933889061'`.
+- [x] **Step 2:** `npx vitest run src/lib/contacto.test.ts` → FAIL.
+- [x] **Step 3:** Implementar `contacto.ts`, el layout, el header (logo + Cocinas · Clósets · Proyectos · Diseña tu mueble · Contacto) y el footer (WhatsApp, correo, cobertura y "Instagram @mavimuebless"; sin dirección).
+- [x] **Step 4:** `npx vitest run` → PASS; `npm run build` → sin errores.
+- [x] **Step 5:** Commit `feat: base Astro, marca y layout`.
 
 ### Task 2: Logo en SVG
 
