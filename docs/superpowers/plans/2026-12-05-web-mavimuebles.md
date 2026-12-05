@@ -83,17 +83,17 @@
 }
 ```
 
-- [ ] **Step 1:** Tests:
+- [x] **Step 1:** Tests:
   - `cotizarCloset({anchoCm:200, altoCm:240, fondoCm:55, puertas:'batientes', cajones:0, color:'blanco', espesor:15})` → `{min: 540000, max: 660000}` (590.000 × 0,92 y × 1,12, redondeado a 10.000).
   - Con `color:'grafito'` → `min` > el de blanco.
   - Con `anchoCm: 500` → `ajustes` incluye "ancho ajustado a 300 cm" y no hay `NaN`.
   - Con `color:'desconocido'` → igual que blanco y no hay `NaN`.
   - Ningún `min` es menor que `minimo`.
   - Cocina: `{forma:'L', muroACm:300, muroBCm:200, aereos:true, color:'blanco', cubierta:'postformada'}` → `min` > el de `forma:'lineal'` con los mismos muros.
-- [ ] **Step 2:** `npx vitest run src/lib/precios.test.ts` → FAIL.
-- [ ] **Step 3:** Implementar. Clóset: `base = porMetroAncho × ancho/100`, recargo por alto sobre `altoBaseCm`, factor por correderas, factor por espesor, más cajones, todo por el factor de color. Cocina: `(bajo + aereo?) × metros totales` + `esquinaL` si es en L, por color y por cubierta. Recortar a `LIMITES` antes de calcular.
-- [ ] **Step 4:** Tests → PASS.
-- [ ] **Step 5:** Commit `feat: motor de precios con rangos`.
+- [x] **Step 2:** `npx vitest run src/lib/precios.test.ts` → FAIL.
+- [x] **Step 3:** Implementar. Clóset: `base = porMetroAncho × ancho/100`, recargo por alto sobre `altoBaseCm`, factor por correderas, factor por espesor, más cajones, todo por el factor de color. Cocina: `(bajo + aereo?) × metros totales` + `esquinaL` si es en L, por color y por cubierta. Recortar a `LIMITES` antes de calcular.
+- [x] **Step 4:** Tests → PASS.
+- [x] **Step 5:** Commit `feat: motor de precios con rangos`.
 
 ### Task 4: Consulta: validación, código y mensaje de WhatsApp
 
