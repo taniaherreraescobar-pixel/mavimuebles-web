@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OpcionesCloset, OpcionesCocina } from '../precios';
 import { ALTO_CAJON, anchosCuerpos, piezasCloset, TRASLAPE_CORREDERAS, ZOCALO } from './closet';
-import { ALTO_BASE, ALTO_SUPERIOR_AEREO, anchosModulos, piezasCocina } from './cocina';
+import { ALTO_BASE, ALTO_SUPERIOR_AEREO, anchosModulos, huecosCocina, piezasCocina } from './cocina';
 import type { Pieza } from './pieza';
 
 const EPS = 1e-6;
@@ -265,6 +265,40 @@ describe('cocina: espacio para refrigerador y cocina', () => {
   it('si el muro es muy corto, no deja huecos', () => {
     const piezas = piezasCocina({ ...cocina, muroACm: 120 }, { refrigerador: true, cocina: true });
     expect(de(piezas, 'cubierta')[0].w).toBeCloseTo(120);
+  });
+});
+
+describe('cocina: huecos para mostrar', () => {
+  it('ubica el refrigerador y la cocina donde quedaron libres', () => {
+    const huecos = huecosCocina(cocina, { refrigerador: true, cocina: true });
+    expect(huecos.map((h) => [h.tipo, h.x, h.w])).toEqual([
+      ['cocina', 60, 60],
+      ['refrigerador', 230, 70],
+    ]);
+    for (const h of huecos) {
+      expect(h.z).toBe(0);
+      expect(h.d).toBe(60);
+    }
+  });
+
+  it('no hay huecos si no se piden o si el muro es corto', () => {
+    expect(huecosCocina(cocina)).toEqual([]);
+    expect(huecosCocina({ ...cocina, muroACm: 120 }, { refrigerador: true, cocina: true })).toEqual([]);
+  });
+
+  it('ningún mueble se cruza con un hueco', () => {
+    for (const forma of ['lineal', 'L'] as const) {
+      for (const muroACm of [185, 300, 450]) {
+        const o = { ...cocina, forma, muroACm };
+        const espacios = { refrigerador: true, cocina: true };
+        const piezas = piezasCocina(o, espacios);
+        for (const h of huecosCocina(o, espacios)) {
+          const { tipo, ...medidas } = h;
+          const caja: Pieza = { ...medidas, id: tipo, tipo: 'casco' };
+          expect(piezas.filter((p) => seCruzan(p, caja)).map((p) => p.id)).toEqual([]);
+        }
+      }
+    }
   });
 });
 

@@ -24,6 +24,58 @@ export type Espacios = { refrigerador?: boolean; cocina?: boolean };
 type Brazo = 'a' | 'b';
 type Tramo = [number, number];
 
+/** Hueco libre en el muro A, en las mismas coordenadas que las piezas. */
+export type Hueco = { tipo: 'refrigerador' | 'cocina'; x: number; y: number; z: number; w: number; h: number; d: number };
+
+const ALTO_HUECO = { refrigerador: 180, cocina: ALTO_BASE };
+
+function medidas(o: OpcionesCocina) {
+  const avisos: string[] = [];
+  const enL = o.forma === 'L';
+  const largoA = ajustar(o.muroACm, LIMITES.cocina.muro, 'muro A', avisos);
+  const largoB = enL ? ajustar(o.muroBCm, LIMITES.cocina.muro, 'muro B', avisos) : 0;
+  return { enL, largoA, largoB, zMuroA: enL ? largoB : FONDO_BAJO };
+}
+
+/**
+ * Reparte el muro A: tramos con muebles y huecos para equipos de pie. El refrigerador va al final
+ * del muro si quedan al menos 60 cm de muebles; la cocina, al centro, si quedan al menos 120 cm.
+ */
+function repartirMuroA(largoA: number, enL: boolean, espacios: Espacios) {
+  const inicio = enL ? ESQUINA : 0;
+  let fin = largoA;
+  const huecos: { tipo: Hueco['tipo']; tramo: Tramo }[] = [];
+  if (espacios.refrigerador && fin - inicio - ANCHO_REFRIGERADOR >= MODULO) {
+    huecos.push({ tipo: 'refrigerador', tramo: [fin - ANCHO_REFRIGERADOR, fin] });
+    fin -= ANCHO_REFRIGERADOR;
+  }
+  let tramos: Tramo[] = [[inicio, fin]];
+  if (espacios.cocina && fin - inicio - ANCHO_COCINA >= 2 * MODULO) {
+    const izquierda = MODULO * Math.floor((fin - inicio - ANCHO_COCINA) / 2 / MODULO);
+    const desde = inicio + izquierda;
+    huecos.unshift({ tipo: 'cocina', tramo: [desde, desde + ANCHO_COCINA] });
+    tramos = [
+      [inicio, desde],
+      [desde + ANCHO_COCINA, fin],
+    ];
+  }
+  return { tramos: tramos.filter(([a, b]) => b - a > 1e-9), huecos };
+}
+
+/** Dónde quedan el refrigerador y la cocina, para dibujarlos como referencia. */
+export function huecosCocina(o: OpcionesCocina, espacios: Espacios = {}): Hueco[] {
+  const { enL, largoA, zMuroA } = medidas(o);
+  return repartirMuroA(largoA, enL, espacios).huecos.map(({ tipo, tramo: [desde, hasta] }) => ({
+    tipo,
+    x: desde,
+    y: 0,
+    z: zMuroA - FONDO_BAJO,
+    w: hasta - desde,
+    h: ALTO_HUECO[tipo],
+    d: FONDO_BAJO,
+  }));
+}
+
 /** Reparte un largo en módulos de 60; el sobrante va en un módulo de relleno de 15 cm o más. */
 export function anchosModulos(largo: number): number[] {
   let n = Math.floor(largo / MODULO + 1e-9);
@@ -42,11 +94,7 @@ export function anchosModulos(largo: number): number[] {
  * hueco del refrigerador (al final del muro A) y el de la cocina de pie.
  */
 export function piezasCocina(o: OpcionesCocina, espacios: Espacios = {}): Pieza[] {
-  const avisos: string[] = [];
-  const enL = o.forma === 'L';
-  const largoA = ajustar(o.muroACm, LIMITES.cocina.muro, 'muro A', avisos);
-  const largoB = enL ? ajustar(o.muroBCm, LIMITES.cocina.muro, 'muro B', avisos) : 0;
-  const zMuroA = enL ? largoB : FONDO_BAJO;
+  const { enL, largoA, largoB, zMuroA } = medidas(o);
   const e = ESPESOR;
   const piezas: Pieza[] = [];
 
@@ -101,18 +149,7 @@ export function piezasCocina(o: OpcionesCocina, espacios: Espacios = {}): Pieza[
   }
 
   // Tramos del muro A con muebles, descontando la esquina y los huecos.
-  const inicio = enL ? ESQUINA : 0;
-  let fin = largoA;
-  if (espacios.refrigerador && fin - inicio - ANCHO_REFRIGERADOR >= MODULO) fin -= ANCHO_REFRIGERADOR;
-  let tramos: Tramo[] = [[inicio, fin]];
-  if (espacios.cocina && fin - inicio - ANCHO_COCINA >= 2 * MODULO) {
-    const izquierda = MODULO * Math.floor((fin - inicio - ANCHO_COCINA) / 2 / MODULO);
-    tramos = [
-      [inicio, inicio + izquierda],
-      [inicio + izquierda + ANCHO_COCINA, fin],
-    ];
-  }
-  tramos = tramos.filter(([a, b]) => b - a > 1e-9);
+  const { tramos } = repartirMuroA(largoA, enL, espacios);
 
   /** En L, la cubierta y los aéreos del muro A también pasan sobre la esquina. */
   const conEsquina = (lista: Tramo[]): Tramo[] => {

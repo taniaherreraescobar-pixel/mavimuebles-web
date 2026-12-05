@@ -180,11 +180,11 @@
 **Interfaces:**
 - Consumes: `piezasCloset`, `piezasCocina` (Task 8); `cotizarCloset`, `cotizarCocina`, `LIMITES` (Task 3); `codigoConsulta`, `normalizarTelefono`, `validarConsulta`, `mensajeWhatsApp`, `origenDesdeUrl` (Task 4); `waLink` (Task 1); `POST /api/consulta` (Task 5)
 
-- [ ] **Step 1:** Panel: selector Clóset/Cocina; deslizadores con campo numérico para las medidas (respetando `LIMITES`); puertas, cajones y forma; muestras de color (claves de `precios.json` → colores en pantalla); botones "Abrir puertas", "Cotas" y vistas Frente, Lateral y Aérea. Al cambiar algo se reconstruyen las piezas y se actualiza el rango en vivo, con el aviso de Global Constraints.
-- [ ] **Step 2:** Formulario "Recibe tu cotización": nombre, comuna y teléfono. Al enviar (en el mismo gesto): validar → `navigator.sendBeacon('/api/consulta', json)` → `location.href = waLink(mensajeWhatsApp(c))`.
-- [ ] **Step 3:** Sin WebGL (`!canvas.getContext('webgl2') && !canvas.getContext('webgl')`) → mostrar la imagen de respaldo; el panel y el formulario siguen funcionando.
-- [ ] **Step 4:** Verificar con Playwright (viewport 390×844): cargar la página, poner el ancho en 500 → el campo muestra 300 y aparece el aviso; enviar el formulario con un teléfono válido → se navega a `https://wa.me/56933889061?text=` con el código MV-; repetir con WebGL desactivado (`--disable-webgl`) → se ve la imagen de respaldo y el rango.
-- [ ] **Step 5:** Commit `feat: configurador 3D con cotización por WhatsApp`.
+- [x] **Step 1:** Panel: selector Clóset/Cocina; deslizadores con campo numérico para las medidas (respetando `LIMITES`); puertas, cajones y forma; muestras de color (claves de `precios.json` → colores en pantalla); botones "Abrir puertas", "Cotas" y vistas Frente, Lateral y Aérea. Al cambiar algo se reconstruyen las piezas y se actualiza el rango en vivo, con el aviso de Global Constraints.
+- [x] **Step 2:** Formulario "Recibe tu cotización": nombre, comuna y teléfono. Al enviar (en el mismo gesto): validar → `navigator.sendBeacon('/api/consulta', json)` → `location.href = waLink(mensajeWhatsApp(c))`.
+- [x] **Step 3:** Sin WebGL (`!canvas.getContext('webgl2') && !canvas.getContext('webgl')`) → mostrar la imagen de respaldo; el panel y el formulario siguen funcionando.
+- [x] **Step 4:** Verificar con Playwright (viewport 390×844): cargar la página, poner el ancho en 500 → el campo muestra 300 y aparece el aviso; enviar el formulario con un teléfono válido → se navega a `https://wa.me/56933889061?text=` con el código MV-; repetir con WebGL desactivado (`--disable-webgl`) → se ve la imagen de respaldo y el rango.
+- [x] **Step 5:** Commit `feat: configurador 3D con cotización por WhatsApp`.
 
 ### Task 10: Plantilla de propuesta por cliente
 
