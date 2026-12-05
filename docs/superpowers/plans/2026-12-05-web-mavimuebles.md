@@ -141,10 +141,10 @@
 **Interfaces:**
 - Produces: `type Proyecto = { slug: string; titulo: string; tipo: 'cocina' | 'closet' | 'otro'; comuna?: string; fotos: string[]; antes?: string; destacado: boolean }`
 
-- [ ] **Step 1:** Descargar desde Drive las carpetas "Mavimuebless" (`1HP8W9M-wSftiC9RHD4eXxMerhGY5PTcI`) y "MAVI página productos" (`1TZXUrpBp69YyHtdfJd_cZ3UxKbzC6cCq`). Revisar cada foto y elegir las nítidas y bien iluminadas que muestren el mueble terminado. Descartar las que muestren caras, patentes, direcciones o datos personales.
-- [ ] **Step 2:** Agrupar por proyecto, correr `node scripts/optimizar-fotos.mjs` y completar `proyectos.json` (6 destacados como mínimo: 3 cocinas y 3 clósets).
-- [ ] **Step 3:** Verificar: `exiftool src/assets/proyectos -gps:all` sin resultados; ningún archivo > 400 KB.
-- [ ] **Step 4:** Commit `feat: fotos de proyectos`.
+- [x] **Step 1:** Descargar desde Drive las carpetas "Mavimuebless" (`1HP8W9M-wSftiC9RHD4eXxMerhGY5PTcI`) y "MAVI página productos" (`1TZXUrpBp69YyHtdfJd_cZ3UxKbzC6cCq`). Revisar cada foto y elegir las nítidas y bien iluminadas que muestren el mueble terminado. Descartar las que muestren caras, patentes, direcciones o datos personales.
+- [x] **Step 2:** Agrupar por proyecto, correr `node scripts/optimizar-fotos.mjs` y completar `proyectos.json` (6 destacados como mínimo: 3 cocinas y 3 clósets).
+- [x] **Step 3:** Verificar: `exiftool src/assets/proyectos -gps:all` sin resultados; ningún archivo > 400 KB.
+- [x] **Step 4:** Commit `feat: fotos de proyectos`.
 
 ### Task 7: Páginas de contenido y SEO local
 
