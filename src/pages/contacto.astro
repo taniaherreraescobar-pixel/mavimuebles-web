@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+import IconoWhatsApp from '../components/iconos/IconoWhatsApp.astro';
+import SchemaNegocio from '../components/SchemaNegocio.astro';
+import { COBERTURA, CORREO, INSTAGRAM, INSTAGRAM_URL, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
+---
+<Base
+  title="Contacto | MaviMuebles"
+  description={`Escríbenos por WhatsApp al ${WHATSAPP_VISIBLE} o a ${CORREO}. Vamos a tu casa en todo Santiago y alrededores, incluidos Chicureo y Melipilla.`}
+>
+  <SchemaNegocio slot="head" />
+
+  <section class="contenedor encabezado" aria-labelledby="titulo-contacto">
+    <h1 id="titulo-contacto">Contacto</h1>
+    <p class="entradilla">La forma más rápida de cotizar es WhatsApp.</p>
+    <div>
+      <a
+        class="boton boton-principal"
+        href={waLink('Hola, quiero cotizar un mueble a medida.')}
+        target="_blank"
+        rel="noopener"
+        data-evento="clic_whatsapp"
+        data-origen="contacto"
+      >
+        <IconoWhatsApp />
+        Escríbenos por WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <section class="seccion seccion--primera">
+    <div class="contenedor datos">
+      <div class="dato">
+        <h2 class="dato__titulo">WhatsApp</h2>
+        <p>
+          <a
+            href={waLink('Hola, quiero cotizar un mueble a medida.')}
+            target="_blank"
+            rel="noopener"
+            data-evento="clic_whatsapp"
+            data-origen="contacto-dato">{WHATSAPP_VISIBLE}</a
+          >
+        </p>
+      </div>
+      <div class="dato">
+        <h2 class="dato__titulo">Correo</h2>
+        <p><a href={`mailto:${CORREO}`}>{CORREO}</a></p>
+      </div>
+      <div class="dato">
+        <h2 class="dato__titulo">Instagram</h2>
+        <p><a href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a></p>
+      </div>
+      <div class="dato">
+        <h2 class="dato__titulo">Dónde trabajamos</h2>
+        <p>{COBERTURA}. Vamos a tu casa a medir y a instalar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-preparar">
+    <div class="contenedor cabeza">
+      <h2 id="titulo-preparar">Para cotizar más rápido</h2>
+      <p>Si nos mandas esto en tu primer mensaje, te podemos dar un rango de precio antes de la visita:</p>
+      <ul class="lista">
+        <li>Qué mueble necesitas: cocina, clóset u otro.</li>
+        <li>Medidas aproximadas: ancho y alto del muro, o largo de cada muro si es una cocina.</li>
+        <li>Una foto del espacio.</li>
+        <li>Tu comuna.</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .seccion--primera {
+    padding-top: 0;
+  }
+
+  .datos {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .datos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Las tres primeras columnas miden lo que su dato, para que el correo no se corte. */
+  @media (min-width: 64rem) {
+    .datos {
+      grid-template-columns: auto auto auto minmax(12rem, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  .dato {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--linea);
+  }
+
+  /* Rótulos de los datos: en tamaño de texto, sin las mayúsculas de los títulos grandes. */
+  .dato__titulo {
+    font-size: var(--t-s);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--texto-suave);
+  }
+
+  .dato a {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    font-size: var(--t-m);
+    color: var(--negro);
+    overflow-wrap: anywhere;
+  }
+</style>

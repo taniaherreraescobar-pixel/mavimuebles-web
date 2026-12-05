@@ -1,0 +1,73 @@
+---
+/** El mismo espacio antes y después del mueble. */
+import { Image } from 'astro:assets';
+import type { Proyecto } from '../lib/proyectos';
+import { fotoProyecto } from '../lib/imagenes';
+
+interface Props {
+  proyecto: Proyecto;
+  /** Cuál de las fotos del proyecto se usa como "después". */
+  despues?: number;
+}
+
+const { proyecto, despues = 0 } = Astro.props;
+if (!proyecto.antes) throw new Error(`${proyecto.slug} no tiene foto de antes`);
+const fotos = [
+  { src: fotoProyecto(proyecto.antes), texto: 'Antes', alt: `${proyecto.titulo}: el espacio antes` },
+  {
+    src: fotoProyecto(proyecto.fotos[despues]),
+    texto: 'Después',
+    alt: `${proyecto.titulo}: el mueble instalado`,
+  },
+];
+---
+<div class="antes-despues">
+  {
+    fotos.map((f) => (
+      <figure class="antes-despues__foto">
+        <Image
+          src={f.src}
+          alt={f.alt}
+          widths={[360, 540, 720, 960]}
+          sizes="(min-width: 76rem) 36rem, 50vw"
+          format="webp"
+          quality={75}
+          loading="lazy"
+        />
+        <figcaption>{f.texto}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .antes-despues {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .antes-despues {
+      gap: 1.25rem;
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figure :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: var(--niebla);
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    color: var(--negro);
+  }
+</style>

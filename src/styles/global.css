@@ -206,3 +206,80 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Secciones de página. */
+.seccion {
+  padding-block: var(--seccion);
+}
+
+.seccion--tinte {
+  background: var(--niebla);
+}
+
+/* Título de sección con su bajada. */
+.cabeza {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+}
+
+/* Encabezado de las páginas interiores. */
+.encabezado {
+  display: grid;
+  gap: 1.1rem;
+  padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+/* Encabezado que va solo, sin secciones debajo antes del cierre. */
+.encabezado--solo {
+  padding-bottom: var(--seccion);
+}
+
+.entradilla {
+  font-size: var(--t-m);
+}
+
+@media (min-width: 64rem) {
+  .entradilla {
+    font-size: var(--t-l);
+  }
+}
+
+/* Enlace destacado: subrayado celeste, como el marco del logo. */
+.enlace {
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  color: var(--negro);
+  text-decoration-color: var(--celeste);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
+.enlace:hover {
+  text-decoration-color: var(--negro);
+}
+
+/* Listas con viñeta cuadrada celeste. */
+.lista {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--medida);
+}
+
+.lista li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+.lista li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--celeste);
+}

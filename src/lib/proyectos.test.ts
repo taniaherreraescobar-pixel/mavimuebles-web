@@ -1,7 +1,38 @@
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PROYECTOS, destacados, porTipo } from './proyectos';
+import { PROYECTOS, altFoto, destacados, filtrosDisponibles, porTipo, type Proyecto } from './proyectos';
+
+const proyecto = (p: Partial<Proyecto>): Proyecto => ({
+  slug: 'x',
+  titulo: 'Clóset blanco',
+  tipo: 'closet',
+  fotos: ['x/1.jpg'],
+  destacado: false,
+  ...p,
+});
+
+describe('altFoto', () => {
+  it('con una sola foto usa el título', () => {
+    expect(altFoto(proyecto({}), 0)).toBe('Clóset blanco');
+  });
+  it('con varias fotos dice cuál es', () => {
+    expect(altFoto(proyecto({ fotos: ['x/1.jpg', 'x/2.jpg', 'x/3.jpg'] }), 1)).toBe('Clóset blanco, foto 2 de 3');
+  });
+});
+
+describe('filtrosDisponibles', () => {
+  it('muestra solo los tipos que tienen proyectos, en orden fijo', () => {
+    const lista = [proyecto({ tipo: 'otro' }), proyecto({ tipo: 'closet' }), proyecto({ tipo: 'closet' })];
+    expect(filtrosDisponibles(lista)).toEqual([
+      { tipo: 'closet', texto: 'Clósets' },
+      { tipo: 'otro', texto: 'Otros' },
+    ]);
+  });
+  it('con un solo tipo no hay nada que filtrar', () => {
+    expect(filtrosDisponibles([proyecto({}), proyecto({})])).toEqual([]);
+  });
+});
 
 const ASSETS = join(process.cwd(), 'src/assets/proyectos');
 

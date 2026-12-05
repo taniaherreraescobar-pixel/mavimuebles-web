@@ -153,9 +153,9 @@
 - Create: `src/components/Galeria.astro` (filtros cocina, clóset y otros, con lightbox), `src/components/Pasos.astro`, `src/components/Testimonios.astro`, `src/data/testimonios.json` (`{nombre, comuna, texto, foto?}`), `src/components/SchemaNegocio.astro` (JSON-LD `HomeAndConstructionBusiness` con `areaServed`, sin `address`)
 - Create: `public/robots.txt`, sitemap (`@astrojs/sitemap`, excluye `/propuesta/`)
 
-- [ ] **Step 1:** Escribir los textos con la voz de la spec §4. Inicio, en este orden: hero con foto real + "Cocinas y clósets a medida en Santiago" + botones "Diseña tu mueble" y "Cotiza por WhatsApp"; proyectos destacados; 4 pasos (visita y medición → diseño 3D → fabricación → instalación en 7 días desde la confirmación); testimonios; cobertura; CTA final. Testimonios: dejar el JSON vacío con 1 ejemplo comentado hasta recibir las capturas; la sección se oculta si está vacío.
-- [ ] **Step 2:** Verificar: `npm run build`; `grep -ri "dirección\|taller en\|costo\|margen" dist/ --include=*.html` no muestra datos internos; cada página tiene un `<title>` y una descripción propios.
-- [ ] **Step 3:** Commit `feat: páginas y SEO local`.
+- [x] **Step 1:** Escribir los textos con la voz de la spec §4. Inicio, en este orden: hero con foto real + "Cocinas y clósets a medida en Santiago" + botones "Diseña tu mueble" y "Cotiza por WhatsApp"; proyectos destacados; 4 pasos (visita y medición → diseño 3D → fabricación → instalación en 7 días desde la confirmación); testimonios; cobertura; CTA final. Testimonios: dejar el JSON vacío con 1 ejemplo comentado hasta recibir las capturas; la sección se oculta si está vacío.
+- [x] **Step 2:** Verificar: `npm run build`; `grep -ri "dirección\|taller en\|costo\|margen" dist/ --include=*.html` no muestra datos internos; cada página tiene un `<title>` y una descripción propios.
+- [x] **Step 3:** Commit `feat: páginas y SEO local`.
 
 ### Task 8: Geometría del configurador
 

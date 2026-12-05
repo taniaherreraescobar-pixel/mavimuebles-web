@@ -1,0 +1,38 @@
+---
+/** Franja negra de cierre con las dos acciones principales. */
+import Acciones from './Acciones.astro';
+
+interface Props {
+  titulo: string;
+  texto: string;
+  origen: string;
+  mensaje?: string;
+}
+
+const { titulo, texto, origen, mensaje } = Astro.props;
+---
+<section class="llamado oscuro" aria-labelledby={`llamado-${origen}`}>
+  <div class="contenedor llamado__interior">
+    <h2 id={`llamado-${origen}`}>{titulo}</h2>
+    <p>{texto}</p>
+    <Acciones origen={origen} mensaje={mensaje} />
+  </div>
+</section>
+
+<style>
+  /* Grafito y no negro, para que no se funda con el pie de página. */
+  .llamado {
+    padding-block: var(--seccion);
+    background: var(--grafito);
+  }
+
+  .llamado__interior {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  p {
+    color: #d5d8dc;
+  }
+</style>

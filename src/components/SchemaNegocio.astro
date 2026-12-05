@@ -1,0 +1,36 @@
+---
+/**
+ * Datos estructurados para Google: negocio de servicio a domicilio.
+ * Sin dirección: MaviMuebles va a la casa del cliente.
+ */
+import { CORREO, INSTAGRAM_URL, WHATSAPP } from '../lib/contacto';
+
+interface Props {
+  imagen?: string;
+}
+
+const sitio = Astro.site ?? new URL(Astro.url.origin);
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: 'MaviMuebles',
+  description:
+    'Cocinas y clósets de melamina a medida. Fabricación en taller propio e instalación a domicilio en Santiago y alrededores.',
+  url: new URL('/', sitio).href,
+  logo: new URL('/logo/mavimuebles-claro-vertical.svg', sitio).href,
+  ...(Astro.props.imagen ? { image: new URL(Astro.props.imagen, sitio).href } : {}),
+  telephone: `+${WHATSAPP}`,
+  email: CORREO,
+  areaServed: [
+    { '@type': 'AdministrativeArea', name: 'Región Metropolitana de Santiago' },
+    { '@type': 'City', name: 'Santiago' },
+    { '@type': 'Place', name: 'Chicureo' },
+    { '@type': 'City', name: 'Melipilla' },
+  ],
+  sameAs: [INSTAGRAM_URL],
+  knowsAbout: ['Cocinas a medida', 'Clósets a medida', 'Muebles de melamina'],
+};
+// Evita que un "<" dentro de los datos cierre la etiqueta script.
+const json = JSON.stringify(datos).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" set:html={json} />

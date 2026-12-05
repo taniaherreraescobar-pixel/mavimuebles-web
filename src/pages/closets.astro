@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Acciones from '../components/Acciones.astro';
+import Colores from '../components/Colores.astro';
+import Galeria from '../components/Galeria.astro';
+import Llamado from '../components/Llamado.astro';
+import Preguntas from '../components/Preguntas.astro';
+import { AVISO_PRECIO, COBERTURA, PLAZO } from '../lib/contacto';
+import { porTipo } from '../lib/proyectos';
+
+const closets = porTipo('closet');
+const mensaje = 'Hola, quiero cotizar un clóset a medida.';
+
+const preguntas = [
+  {
+    pregunta: '¿Cuánto cuesta un clóset a medida?',
+    respuesta: `Depende del ancho y el alto, del tipo de puertas, de los cajones y del color. En "Diseña tu mueble" ves un rango con tus medidas. ${AVISO_PRECIO}`,
+  },
+  {
+    pregunta: '¿Puertas batientes o correderas?',
+    respuesta:
+      'Las correderas no necesitan espacio para abrir, así que sirven en piezas chicas o pasillos. Las batientes dejan ver todo el interior a la vez. En la visita te recomendamos la mejor para tu espacio.',
+  },
+  {
+    pregunta: '¿Qué espesor de melamina usan?',
+    respuesta: 'Trabajamos con melamina de 15 mm y de 18 mm. La de 18 mm es más firme para repisas largas.',
+  },
+  {
+    pregunta: '¿Cuánto se demoran?',
+    respuesta: `El plazo es de ${PLAZO} del pedido. Antes de eso vamos a medir y te mostramos el diseño en 3D.`,
+  },
+  {
+    pregunta: '¿Qué garantía tiene?',
+    respuesta: 'Tienes 1 año de garantía en los accesorios, como bisagras, correderas de cajones y rieles.',
+  },
+  {
+    pregunta: '¿En qué comunas trabajan?',
+    respuesta: `${COBERTURA}. Vamos a tu casa a medir y a instalar.`,
+  },
+];
+---
+<Base
+  title="Clósets a medida en Santiago | MaviMuebles"
+  description="Clósets de melamina a medida con puertas batientes o correderas, cajones, barras y repisas. Medimos en tu casa e instalamos en todo Santiago, Chicureo y Melipilla."
+>
+  <section class="contenedor encabezado" aria-labelledby="titulo-closets">
+    <h1 id="titulo-closets">Clósets a medida</h1>
+    <p class="entradilla">
+      Clósets de melamina hechos para tu espacio, de muro a muro y de piso a cielo. Tú eliges las puertas, los cajones,
+      las barras y las repisas. Los instalamos en {PLAZO}.
+    </p>
+    <Acciones origen="closets" mensaje={mensaje} />
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-incluye">
+    <div class="contenedor dos-columnas">
+      <div class="cabeza">
+        <h2 id="titulo-incluye">Qué incluye</h2>
+      </div>
+      <ul class="lista">
+        <li>Visita a tu casa para medir.</li>
+        <li>Diseño en 3D con tus medidas y colores, antes de fabricar.</li>
+        <li>Puertas batientes o correderas.</li>
+        <li>Cajones, barras para colgar y repisas, repartidos según lo que guardas.</li>
+        <li>Altillos y repisas con luz LED, si los necesitas.</li>
+        <li>Melamina de 15 o 18 mm, en el color que elijas.</li>
+        <li>Instalación en tu casa.</li>
+      </ul>
+    </div>
+  </section>
+
+  {
+    closets.length > 0 && (
+      <section class="seccion seccion--tinte" aria-labelledby="titulo-galeria">
+        <div class="contenedor">
+          <div class="cabeza">
+            <h2 id="titulo-galeria">Clósets instalados</h2>
+            <p>Fotos reales de clósets que fabricamos e instalamos.</p>
+          </div>
+          <Galeria proyectos={closets} />
+          <p class="mas">
+            <a class="enlace" href="/proyectos">Ver todos los proyectos</a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="seccion" aria-labelledby="titulo-materiales">
+    <div class="contenedor dos-columnas">
+      <div class="cabeza">
+        <h2 id="titulo-materiales">Materiales y colores</h2>
+      </div>
+      <div class="bloque">
+        <p>
+          Trabajamos con melamina Masisa y otras marcas, y con herrajes Kutz y Ducasse. Estos son los colores más
+          pedidos:
+        </p>
+        <Colores />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-preguntas">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+      </div>
+      <Preguntas preguntas={preguntas} />
+    </div>
+  </section>
+
+  <Llamado
+    titulo="Arma tu clóset"
+    texto="Pon el ancho y el alto, elige puertas y cajones, y ve un rango de precio al instante."
+    origen="cierre-closets"
+    mensaje={mensaje}
+  />
+</Base>
+
+<style>
+  .dos-columnas {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .dos-columnas {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 3rem;
+    }
+  }
+
+  .bloque {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .mas {
+    margin-top: 2.25rem;
+  }
+</style>

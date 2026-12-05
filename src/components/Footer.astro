@@ -7,6 +7,7 @@ import {
   WHATSAPP_VISIBLE,
   waLink,
 } from '../lib/contacto';
+import { hayTestimonios } from '../lib/testimonios';
 
 const paginas = [
   { href: '/cocinas', texto: 'Cocinas' },
@@ -14,7 +15,8 @@ const paginas = [
   { href: '/proyectos', texto: 'Proyectos' },
   { href: '/disena-tu-mueble', texto: 'Diseña tu mueble' },
   { href: '/como-trabajamos', texto: 'Cómo trabajamos y garantía' },
-  { href: '/opiniones', texto: 'Opiniones' },
+  // Opiniones aparece cuando haya testimonios publicados.
+  ...(hayTestimonios ? [{ href: '/opiniones', texto: 'Opiniones' }] : []),
   { href: '/contacto', texto: 'Contacto' },
 ];
 const anio = new Date().getFullYear();

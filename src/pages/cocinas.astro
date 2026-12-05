@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import Acciones from '../components/Acciones.astro';
+import Colores from '../components/Colores.astro';
+import Galeria from '../components/Galeria.astro';
+import Llamado from '../components/Llamado.astro';
+import Preguntas from '../components/Preguntas.astro';
+import { AVISO_PRECIO, COBERTURA, PLAZO } from '../lib/contacto';
+import { porTipo } from '../lib/proyectos';
+
+const cocinas = porTipo('cocina');
+const mensaje = 'Hola, quiero cotizar una cocina a medida.';
+
+const preguntas = [
+  {
+    pregunta: '¿Cuánto cuesta una cocina a medida?',
+    respuesta: `Depende del largo de los muros, de si lleva muebles aéreos, del color y de la cubierta. En "Diseña tu mueble" ves un rango con tus medidas. ${AVISO_PRECIO}`,
+  },
+  {
+    pregunta: '¿Cuánto se demoran?',
+    respuesta: `El plazo es de ${PLAZO} del pedido. Antes de eso vamos a medir y te mostramos el diseño en 3D.`,
+  },
+  {
+    pregunta: '¿Hacen cocinas en L?',
+    respuesta: 'Sí. Hacemos cocinas lineales y en L, con muebles base, muebles aéreos o ambos.',
+  },
+  {
+    pregunta: '¿Tengo que tener las medidas exactas para cotizar?',
+    respuesta:
+      'No. Con medidas aproximadas te damos un rango. Las medidas exactas las tomamos nosotros en la visita, antes de fabricar.',
+  },
+  {
+    pregunta: '¿Qué garantía tiene?',
+    respuesta: 'Tienes 1 año de garantía en los accesorios, como bisagras y correderas de cajones.',
+  },
+  {
+    pregunta: '¿En qué comunas trabajan?',
+    respuesta: `${COBERTURA}. Vamos a tu casa a medir y a instalar.`,
+  },
+];
+---
+<Base
+  title="Cocinas a medida en Santiago | MaviMuebles"
+  description="Cocinas de melamina a medida, lineales o en L, con muebles base y aéreos. Medimos en tu casa, diseñamos en 3D e instalamos en todo Santiago, Chicureo y Melipilla."
+>
+  <section class="contenedor encabezado" aria-labelledby="titulo-cocinas">
+    <h1 id="titulo-cocinas">Cocinas a medida</h1>
+    <p class="entradilla">
+      Diseñamos tu cocina con las medidas reales de tu casa: muebles base, muebles aéreos y el espacio justo para tus
+      electrodomésticos. La fabricamos en nuestro taller y la instalamos en {PLAZO}.
+    </p>
+    <Acciones origen="cocinas" mensaje={mensaje} />
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-incluye">
+    <div class="contenedor dos-columnas">
+      <div class="cabeza">
+        <h2 id="titulo-incluye">Qué incluye</h2>
+      </div>
+      <ul class="lista">
+        <li>Visita a tu casa para medir.</li>
+        <li>Diseño en 3D con tus medidas y colores, antes de fabricar.</li>
+        <li>Muebles base y aéreos de melamina, en el color que elijas.</li>
+        <li>Cubierta postformada u otras opciones, según tu presupuesto.</li>
+        <li>Espacio medido para tu refrigerador y tu cocina.</li>
+        <li>Instalación de los muebles en tu casa.</li>
+      </ul>
+    </div>
+  </section>
+
+  {
+    cocinas.length > 0 && (
+      <section class="seccion seccion--tinte" aria-labelledby="titulo-galeria">
+        <div class="contenedor">
+          <div class="cabeza">
+            <h2 id="titulo-galeria">Cocinas instaladas</h2>
+            <p>Fotos reales de cocinas que fabricamos e instalamos.</p>
+          </div>
+          <Galeria proyectos={cocinas} />
+          <p class="mas">
+            <a class="enlace" href="/proyectos">Ver todos los proyectos</a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="seccion" aria-labelledby="titulo-materiales">
+    <div class="contenedor dos-columnas">
+      <div class="cabeza">
+        <h2 id="titulo-materiales">Materiales y colores</h2>
+      </div>
+      <div class="bloque">
+        <p>
+          Trabajamos con melamina Masisa y otras marcas, y con herrajes Kutz y Ducasse. Estos son los colores más
+          pedidos:
+        </p>
+        <Colores />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-preguntas">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+      </div>
+      <Preguntas preguntas={preguntas} />
+    </div>
+  </section>
+
+  <Llamado
+    titulo="Arma tu cocina"
+    texto="Elige si es lineal o en L, pon el largo de cada muro y ve un rango de precio al instante."
+    origen="cierre-cocinas"
+    mensaje={mensaje}
+  />
+</Base>
+
+<style>
+  .dos-columnas {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .dos-columnas {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 3rem;
+    }
+  }
+
+  .bloque {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .mas {
+    margin-top: 2.25rem;
+  }
+</style>
