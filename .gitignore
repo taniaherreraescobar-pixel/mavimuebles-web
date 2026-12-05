@@ -6,3 +6,5 @@ dist/
 .env.*
 fotos-originales/
 .DS_Store
+test-results/
+playwright-report/

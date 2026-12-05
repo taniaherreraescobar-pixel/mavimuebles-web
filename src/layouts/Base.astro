@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BotonWhatsApp from '../components/BotonWhatsApp.astro';
 import Logo from '../components/Logo.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -17,6 +18,9 @@ interface Props {
 const { title, description, noindex = false, ogImage } = Astro.props;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const imagen = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+// Píxel de Meta: solo si Tania cargó el ID en Vercel, y nunca en páginas privadas (propuestas de clientes).
+const pixelMeta = String(import.meta.env.PUBLIC_META_PIXEL_ID ?? '').trim();
+const conPixel = /^\d{6,20}$/.test(pixelMeta) && !noindex;
 ---
 <!doctype html>
 <html lang="es-CL">
@@ -36,6 +40,17 @@ const imagen = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <meta property="og:url" content={canonica.href} />
     {imagen && <meta property="og:image" content={imagen} />}
     <slot name="head" />
+    {conPixel && (
+      <script is:inline define:vars={{ pixelMeta }}>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', pixelMeta);
+        fbq('track', 'PageView');
+      </script>
+    )}
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -49,6 +64,16 @@ const imagen = ogImage ? new URL(ogImage, Astro.site).href : undefined;
       <Logo slot="logo" variante="oscuro" />
     </Footer>
     <BotonWhatsApp />
+    <Analytics />
+    <script>
+      import { enlazarEventos, guardarOrigen } from '../lib/eventos';
+      try {
+        guardarOrigen(new URL(location.href), sessionStorage);
+      } catch {
+        // El navegador bloquea sessionStorage: la consulta usa el utm de la URL actual.
+      }
+      enlazarEventos(document);
+    </script>
   </body>
 </html>
 

@@ -2,6 +2,7 @@ import { piezasCloset } from '../../lib/configurador/closet';
 import { huecosCocina, piezasCocina } from '../../lib/configurador/cocina';
 import { codigoConsulta, mensajeWhatsApp, origenDesdeUrl, validarConsulta } from '../../lib/consulta';
 import { waLink } from '../../lib/contacto';
+import { evento } from '../../lib/eventos';
 import { LIMITES } from '../../lib/precios';
 import type { Escena, Modelo } from './escena';
 import { datosConsulta, ESTADO_INICIAL, type Estado, type Mueble, rangoDe, textoRango, type Vista } from './estado';
@@ -37,6 +38,10 @@ export function iniciarConfigurador(raiz: HTMLElement) {
   const rangos = raiz.querySelectorAll<HTMLElement>('[data-rango]');
   let escena: Escena | null = null;
   let pendiente = false;
+  let usado = false;
+  // Durante el arranque los controles se sincronizan solos (el contador de cajones avisa su valor):
+  // eso no cuenta como uso.
+  let iniciando = true;
 
   const avisosEspacio = raiz.querySelectorAll<HTMLElement>('[data-aviso-espacio]');
 
@@ -60,8 +65,15 @@ export function iniciarConfigurador(raiz: HTMLElement) {
     }
   };
 
-  /** Junta los cambios de un mismo cuadro: el deslizador dispara muchos eventos. */
+  /**
+   * Junta los cambios de un mismo cuadro: el deslizador dispara muchos eventos.
+   * El primer cambio hecho por la persona cuenta como "configurador_usado" (una vez por visita a la página).
+   */
   const actualizar = () => {
+    if (!iniciando && !usado) {
+      usado = true;
+      evento('configurador_usado', { mueble: estado.mueble });
+    }
     if (pendiente) return;
     pendiente = true;
     requestAnimationFrame(() => {
@@ -70,7 +82,6 @@ export function iniciarConfigurador(raiz: HTMLElement) {
       for (const r of rangos) r.textContent = texto;
       revisarEspacios();
       escena?.mostrar(modelo());
-      raiz.dispatchEvent(new CustomEvent('configurador:cambio', { bubbles: true }));
     });
   };
 
@@ -180,9 +191,10 @@ export function iniciarConfigurador(raiz: HTMLElement) {
     } catch {
       // Si el registro falla, igual se abre WhatsApp: la consulta llega a Tania por ahí.
     }
-    raiz.dispatchEvent(new CustomEvent('configurador:consulta', { bubbles: true, detail: { mueble: estado.mueble } }));
+    evento('consulta_enviada', { mueble: estado.mueble, origen: r.consulta.origen });
     location.href = waLink(mensajeWhatsApp(r.consulta));
   });
 
   actualizar();
+  iniciando = false;
 }
