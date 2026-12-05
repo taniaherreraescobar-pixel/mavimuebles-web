@@ -53,9 +53,9 @@
 ### Task 2: Logo en SVG
 
 **Files:**
-- Create: `src/components/Logo.astro` (props `{ variante: 'oscuro' | 'claro' | 'icono'; class?: string }`), `public/favicon.svg`, `public/logo/` (copia de las 4 imágenes originales: `logo-negro-gris.jpg`, `logo-negro-blanco.jpg`, `logo-negro-grafito.jpg`, `logo-blanco.jpg`)
+- Create: `src/components/Logo.astro` (props `{ variante: 'oscuro' | 'claro' | 'icono'; class?: string }`), `public/favicon.svg`, `public/logo/` (ya contiene las originales: `logo-negro-blanco.jpg`, `logo-negro-gris.jpg`, `logo-negro-grafito.jpg`, `logo-blanco-para-fondo-oscuro.jpg`, `logo-fondo-claro-perfil-ig.jpg`)
 
-- [ ] **Step 1:** Redibujar en un `viewBox` de 1000×1000 la geometría de `/mnt/user-data/uploads/518a1ea8-image.jpg`: marco superior celeste en forma de "U" invertida; casa con techo a dos aguas y "M/H" interior de trazo grueso y uniforme; texto "MAVIMUEBLES" (Montserrat 600, espaciado 0.35em) con la M celeste. Variante `oscuro` = casa y texto blancos; `claro` = casa y texto `#333840`; `icono` = sin texto.
+- [ ] **Step 1:** Redibujar en un `viewBox` de 1000×1000 la geometría de `public/logo/logo-negro-blanco.jpg` (y `logo-fondo-claro-perfil-ig.jpg` para la versión clara): marco superior celeste en forma de "U" invertida; casa con techo a dos aguas y "M/H" interior de trazo grueso y uniforme; texto "MAVIMUEBLES" (Montserrat 600, espaciado 0.35em) con la M celeste. Variante `oscuro` = casa y texto blancos; `claro` = casa y texto `#333840`; `icono` = sin texto.
 - [ ] **Step 2:** Verificar: renderizar las 3 variantes a PNG (`npx playwright screenshot` sobre una página `/_logo` temporal) y compararlas visualmente con el original. Ajustar las proporciones hasta que coincidan.
 - [ ] **Step 3:** Commit `feat: logo SVG y favicon`.
 
@@ -189,10 +189,10 @@
 ### Task 10: Plantilla de propuesta por cliente
 
 **Files:**
-- Create: `src/pages/propuesta/[codigo].astro` (rutas estáticas desde `src/data/propuestas/*.json`), `src/data/propuestas/ejemplo-cocina-160x200.json`, `public/propuestas/ejemplo-cocina-160x200/` (archivos del artifact `def58a12-3bb6-44af-b9cd-32ca6164f0a3`: `cocina-glb.txt` e `img/*.jpg`)
+- Create: `src/pages/propuesta/[codigo].astro` (rutas estáticas desde `src/data/propuestas/*.json`), `src/data/propuestas/ejemplo-cocina-160x200.json`, `public/propuestas/ejemplo-cocina-160x200/` (copiar desde `referencias/propuesta-cocina-160x200/`: `cocina-glb.txt` e `img/*.jpg`)
 - Create: `src/components/propuesta/VisorPropuesta.ts` (adaptación del visor del artifact: carga del GLB, cámaras, terminaciones, abrir puertas, cotas y selección de módulos), `PlanosPropuesta.astro`
 
-- [ ] **Step 1:** Leer los archivos del artifact con `mcp__claude-artifacts__read_file` y copiarlos. Llevar los datos de la página (cajetín, MODS, SHOTS, medidas del recinto) al JSON de la propuesta; la página solo lee el JSON. Aplicar la marca MaviMuebles (logo, colores y botón "Confirmar por WhatsApp" con `waLink` y el código de la propuesta). Las imágenes IA mantienen la etiqueta "Imagen IA · referencial".
+- [ ] **Step 1:** Partir de `referencias/propuesta-cocina-160x200/index.html` (visor original, three.js r128) y copiar sus recursos. Llevar los datos de la página (cajetín, MODS, SHOTS, medidas del recinto) al JSON de la propuesta; la página solo lee el JSON. Aplicar la marca MaviMuebles (logo, colores y botón "Confirmar por WhatsApp" con `waLink` y el código de la propuesta). Las imágenes IA mantienen la etiqueta "Imagen IA · referencial".
 - [ ] **Step 2:** Verificar: `/propuesta/ejemplo-cocina-160x200` carga el modelo, las vistas y las terminaciones; el HTML tiene `<meta name="robots" content="noindex">`; el sitemap no la incluye.
 - [ ] **Step 3:** Commit `feat: plantilla de propuesta 3D por cliente`.
 

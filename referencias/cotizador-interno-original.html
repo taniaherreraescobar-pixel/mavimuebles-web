@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<!-- ARCHIVO GENERADO: no editar a mano. Editar index.html, css/ y js/ y luego ejecutar: node mavimuebles/generar-cotizador.js -->
+<!-- ============================================================
+     MAVIMUEBLES — Cotizador de muebles a medida (uso interno)
+     ============================================================
+     CÓMO FUNCIONA (resumen rápido):
+     - Precios, herrajes y plantillas por defecto  →  js/datos.js
+     - Fórmula, despiece, herrajes y horas          →  js/calculo.js
+     - Dibujo del mueble                            →  js/dibujo.js
+     - La aplicación (pantallas y botones)          →  js/app.js
+     - Colores y estilos                            →  css/estilos.css
+     Todo lo que se edita dentro de la app se guarda en el navegador.
+     "cotizador.html" es esta misma app en UN solo archivo: se
+     regenera con  node mavimuebles/generar-cotizador.js
+     ============================================================ -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cotizador interno de muebles a medida — Mavimuebles.">
+  <meta name="robots" content="noindex">
+  <title>Mavimuebles · Cotizador</title>
+  <style>
+/* ============================================================
+   MAVIMUEBLES — Cotizador · Estilos
+   ------------------------------------------------------------
+   Para cambiar COLORES o tipografía, edita las variables de
+   :root. El resto casi nunca necesita tocarse.
+   ============================================================ */
+:root {
+  --marca:      #8a5a2b;   /* café madera */
+  --marca-osc:  #6b4421;
+  --marca-clara:#f3e9dd;
+  --acento:     #c8862c;   /* ámbar */
+  --verde:      #2f7d52;
+  --verde-claro:#e3f2e9;
+  --rojo:       #b3372b;
+  --rojo-claro: #fbe7e4;
+  --amarillo-claro: #fdf3d8;
+  --gris-900:   #1f2429;
+  --gris-700:   #3a4149;
+  --gris-500:   #626b76;
+  --gris-300:   #d4dae1;
+  --gris-100:   #f2f4f6;
+  --fondo:      #f7f4ef;
+  --blanco:     #ffffff;
+  --sombra:     0 2px 10px rgba(0,0,0,.07);
+  --radio:      12px;
+  --fuente: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* que "hidden" gane siempre a display:flex */
+html, body { margin: 0; padding: 0; }
+body { font-family: var(--fuente); color: var(--gris-900); background: var(--fondo); line-height: 1.5; }
+h1 { font-size: 1.55rem; margin: 0 0 .3rem; }
+h3 { margin: 0 0 .7rem; }
+.sub { color: var(--gris-500); margin: 0 0 1.2rem; }
+.ayuda { color: var(--gris-500); font-size: .84rem; margin: .2rem 0 .8rem; }
+.acento { color: var(--acento); }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* ===== Encabezado ===== */
+.cab {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem;
+  background: var(--marca); color: #fff; padding: .6rem 1.2rem; box-shadow: var(--sombra);
+  position: sticky; top: 0; z-index: 20;
+}
+.cab__marca { display: flex; align-items: center; gap: .6rem; }
+.cab__logo { font-size: 1.7rem; }
+.cab__nombre { display: block; font-size: 1.15rem; line-height: 1.1; }
+.cab__eslogan { font-size: .75rem; opacity: .85; }
+.cab__nav { display: flex; gap: .25rem; flex-wrap: wrap; }
+.tab { background: transparent; border: 0; color: #fff; padding: .5rem .9rem; border-radius: 999px; cursor: pointer; font-size: .92rem; opacity: .88; }
+.tab:hover { background: rgba(255,255,255,.15); opacity: 1; }
+.tab--activa { background: #fff; color: var(--marca-osc); opacity: 1; font-weight: 600; }
+
+/* ===== Layout ===== */
+.app { max-width: 1280px; margin: 0 auto; padding: 1.2rem 1.2rem 5rem; }
+.vista { animation: aparecer .2s ease; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ===== Botones ===== */
+.btn { background: var(--blanco); color: var(--gris-900); border: 1px solid var(--gris-300); border-radius: 10px;
+       padding: .6rem 1rem; cursor: pointer; font-size: .92rem; transition: .15s; }
+.btn:hover { border-color: var(--marca); }
+.btn--primario { background: var(--marca); color: #fff; border-color: var(--marca); }
+.btn--primario:hover { background: var(--marca-osc); }
+.btn--bloque { display: block; width: 100%; margin-bottom: .5rem; }
+.btn--mini { padding: .4rem .75rem; font-size: .85rem; }
+.btn--ligero { background: var(--gris-100); }
+.btn--peligro { color: var(--rojo); border-color: #e3b5ae; }
+.btn--peligro:hover { background: var(--rojo); color: #fff; }
+
+/* ===== Tarjetas / paneles ===== */
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1rem 0 1.4rem; }
+.tarjeta { background: #fff; border-radius: var(--radio); padding: 1rem; box-shadow: var(--sombra); border-left: 5px solid var(--marca); }
+.tarjeta__num { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tarjeta__lbl { color: var(--gris-500); font-size: .84rem; }
+.acciones-rapidas { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0 1.4rem; }
+.panel { background: #fff; border-radius: var(--radio); padding: 1.2rem; box-shadow: var(--sombra); margin-bottom: 1.3rem; }
+
+/* ===== Cotizar ===== */
+.cotizar-cabecera { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.sin-guardar { color: var(--acento); font-size: .85rem; font-weight: 600; }
+.banner { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; background: var(--amarillo-claro);
+          border: 1px solid #efd9a0; border-radius: 10px; padding: .6rem .9rem; margin-bottom: 1rem; font-size: .9rem; }
+.grid-cotizar { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.3rem; align-items: start; }
+
+.bloque { border: 1px solid var(--gris-300); border-radius: var(--radio); padding: 1rem 1.1rem 1.1rem; margin-bottom: 1rem; background: #fff; }
+.bloque__titulo, .bloque > summary { font-size: 1rem; font-weight: 700; color: var(--marca-osc); margin: 0 0 .8rem; }
+.bloque__titulo small { font-weight: 400; color: var(--gris-500); }
+.bloque > summary { cursor: pointer; margin: 0; list-style-position: inside; }
+details.bloque[open] > summary { margin-bottom: .8rem; }
+.bloque--mueble { border: 2px solid var(--marca); }
+.resumen-cliente { font-weight: 400; color: var(--gris-500); font-size: .88rem; margin-left: .4rem; }
+.sub-titulo { font-size: .88rem; text-transform: uppercase; letter-spacing: .4px; color: var(--gris-500); margin: 1rem 0 .5rem; }
+
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.campos--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.campos label { display: flex; flex-direction: column; font-size: .82rem; color: var(--gris-700); gap: .25rem; }
+.campos .ancho-total { grid-column: 1 / -1; }
+.campos input, .campos select, .campos textarea, .lineas select, .lineas input, .paso select, .paso > input,
+.fila-acciones select, .filtros input {
+  font-size: .95rem; padding: .5rem .6rem; border: 1px solid var(--gris-300); border-radius: 8px; background: #fff; color: var(--gris-900); min-width: 0;
+}
+.campos input:focus, .campos select:focus, .campos textarea:focus { border-color: var(--marca); }
+.campos .check { flex-direction: row; align-items: center; gap: .5rem; font-size: .9rem; }
+.campos .check input { width: 1.1rem; height: 1.1rem; }
+
+/* Modo constructor / manual */
+.segmentado { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .9rem; }
+.segmentado label { flex: 1; min-width: 180px; border: 1px solid var(--gris-300); border-radius: 10px; padding: .55rem .8rem; cursor: pointer; font-size: .92rem; }
+.segmentado label:has(input:checked) { border-color: var(--marca); background: var(--marca-clara); font-weight: 600; }
+.segmentado small { font-weight: 400; color: var(--gris-500); }
+
+/* Chips de muebles */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+.chip { border: 1px solid var(--gris-300); background: var(--gris-100); border-radius: 12px; padding: .5rem .8rem; cursor: pointer; text-align: left; font-size: .88rem; }
+.chip strong { display: block; font-size: .92rem; }
+.chip span { color: var(--gris-500); font-variant-numeric: tabular-nums; }
+.chip--activo { background: var(--marca); border-color: var(--marca); color: #fff; }
+.chip--activo span { color: #f3e2cf; }
+.chip--alerta::after { content: " ⚠️"; }
+.fila-acciones { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+
+/* Constructor */
+.constructor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .9rem; }
+.paso { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-bottom: 1px dashed var(--gris-100); font-size: .9rem; }
+.paso > input { width: 5.5rem; }
+.paso select { max-width: 60%; }
+.paso--check { grid-column: 1 / -1; }
+.paso--check label { display: flex; align-items: center; gap: .45rem; }
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--gris-300); border-radius: 9px; overflow: hidden; }
+.stepper button { width: 2.2rem; border: 0; background: var(--marca-clara); color: var(--marca-osc); font-size: 1.15rem; cursor: pointer; }
+.stepper button:hover { background: #ead8c2; }
+.stepper input { width: 3rem; border: 0; text-align: center; font-size: 1rem; padding: .35rem 0; -moz-appearance: textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.dibujo-movil { display: none; }
+
+/* Despiece */
+.despiece { margin-top: 1rem; }
+.despiece summary { cursor: pointer; font-weight: 600; color: var(--marca-osc); }
+.tabla-scroll { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: .86rem; margin: .5rem 0 .8rem; }
+.tabla th, .tabla td { text-align: left; padding: .38rem .45rem; border-bottom: 1px solid var(--gris-100); vertical-align: middle; }
+.tabla th { color: var(--gris-500); font-weight: 600; font-size: .74rem; text-transform: uppercase; }
+.tabla td.num, .tabla th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla input, .tabla select { width: 100%; min-width: 4.5rem; padding: .35rem; border: 1px solid var(--gris-300); border-radius: 6px; font-size: .88rem; }
+.tabla input:disabled { background: var(--gris-100); color: var(--gris-500); }
+.tabla .col-acc { width: 36px; text-align: center; }
+.tabla tfoot td { font-weight: 700; }
+
+/* Herrajes automáticos */
+.auto-lista { list-style: none; padding: 0; margin: 0 0 .5rem; }
+.auto-lista li { display: flex; justify-content: space-between; gap: .8rem; padding: .35rem 0; border-bottom: 1px dashed var(--gris-100); font-size: .9rem; }
+.auto-lista small { color: var(--gris-500); }
+.auto-lista .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.etiqueta-auto { display: inline-block; font-size: .7rem; background: var(--verde-claro); color: var(--verde); border-radius: 6px; padding: 0 .4rem; margin-right: .3rem; font-weight: 700; }
+
+/* Líneas manuales */
+.lineas { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .7rem; }
+.linea { display: grid; grid-template-columns: minmax(0, 1fr) 90px 100px 30px; gap: .5rem; align-items: center; }
+.linea__total { text-align: right; font-variant-numeric: tabular-nums; color: var(--gris-700); font-size: .9rem; }
+.linea__quitar { background: none; border: 0; color: var(--rojo); cursor: pointer; font-size: 1.2rem; line-height: 1; }
+.vacio { color: var(--gris-500); font-size: .88rem; font-style: italic; padding: .2rem 0; margin: 0; }
+
+/* Columna derecha */
+.col-resultado { position: sticky; top: 72px; max-height: calc(100vh - 84px); overflow-y: auto; padding-bottom: .5rem; }
+.panel-dibujo { background: #fff; border-radius: var(--radio); padding: .8rem; box-shadow: var(--sombra); margin-bottom: .8rem; }
+.panel-dibujo__cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; font-size: .9rem; }
+.check-mini { font-size: .82rem; color: var(--gris-500); display: flex; gap: .3rem; align-items: center; cursor: pointer; }
+.dibujo-caja .dibujo, .dibujo-movil .dibujo { display: block; width: 100%; height: 280px; }
+
+.alertas { display: flex; flex-direction: column; gap: .45rem; margin-bottom: .8rem; }
+.alerta { border-radius: 10px; padding: .55rem .75rem; font-size: .84rem; line-height: 1.35; }
+.alerta--aviso { background: var(--amarillo-claro); border: 1px solid #efd9a0; }
+.alerta--error { background: var(--rojo-claro); border: 1px solid #efc2bb; color: #7d231a; }
+.alerta--ok { background: var(--verde-claro); border: 1px solid #bfe0cc; color: var(--verde); }
+
+.resultado { background: #fff; border-radius: var(--radio); padding: 1rem 1.1rem; box-shadow: var(--sombra); border-top: 5px solid var(--acento); }
+.resultado h3 { margin-bottom: .6rem; font-size: 1rem; }
+.fila { display: flex; justify-content: space-between; gap: .6rem; padding: .22rem 0; font-size: .88rem; border-bottom: 1px dashed var(--gris-100); }
+.fila span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fila small { color: var(--gris-500); }
+.fila--sub { font-weight: 700; border-top: 1px solid var(--gris-300); margin-top: .25rem; }
+.fila--costo { color: var(--gris-700); }
+.fila--ganancia { color: var(--verde); font-weight: 600; }
+.fila--mala { color: var(--rojo); }
+.precio-cliente { background: var(--marca-clara); border-radius: 10px; padding: .85rem 1rem; margin-top: .9rem; text-align: center; }
+.precio-cliente__lbl { font-size: .78rem; color: var(--marca-osc); text-transform: uppercase; letter-spacing: .5px; }
+.precio-cliente__num { font-size: 1.9rem; font-weight: 800; color: var(--marca-osc); font-variant-numeric: tabular-nums; }
+.precio-cliente small { color: var(--marca-osc); }
+.por-mueble { margin-top: .7rem; font-size: .84rem; }
+.resultado-acciones { margin-top: .9rem; }
+
+.barra-total { display: none; }
+
+/* ===== Pills / estados ===== */
+.pill { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .76rem; font-weight: 600; }
+.pill--pendiente { background: #fdf0d5; color: #8a5f00; }
+.pill--aceptado  { background: #d8f0e2; color: #1d6b41; }
+.pill--rechazado { background: #f7d9d6; color: #a02e22; }
+.pill--terminado { background: #d9e6f5; color: #1d4e82; }
+
+/* ===== Historial ===== */
+.filtros { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+.filtros input { max-width: 460px; }
+.filtros__estados { display: flex; gap: .4rem; flex-wrap: wrap; }
+.filtros .btn--mini.activo { background: var(--marca); color: #fff; border-color: var(--marca); }
+.hist { background: #fff; border-radius: var(--radio); padding: .9rem 1.1rem; box-shadow: var(--sombra); margin-bottom: .7rem;
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.hist__info { flex: 1; min-width: 220px; }
+.hist__cliente { font-weight: 700; }
+.hist__meta { font-size: .83rem; color: var(--gris-500); }
+.hist__precio { font-size: 1.15rem; font-weight: 800; color: var(--marca-osc); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hist__acciones { display: flex; gap: .35rem; flex-wrap: wrap; }
+.hist__acciones select { padding: .35rem; border-radius: 8px; border: 1px solid var(--gris-300); }
+
+.resultado-gg { margin-top: .9rem; background: var(--marca-clara); border-radius: 10px; padding: .8rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+/* ===== Toast ===== */
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--gris-900); color: #fff;
+         padding: .7rem 1.2rem; border-radius: 10px; box-shadow: var(--sombra); z-index: 50; font-size: .9rem; max-width: calc(100% - 32px); }
+.toast--ok { background: var(--verde); }
+.toast--error { background: var(--rojo); }
+
+/* ===== Responsivo ===== */
+@media (max-width: 1000px) {
+  .grid-cotizar { grid-template-columns: minmax(0, 1fr); }
+  .col-resultado { position: static; max-height: none; overflow: visible; }
+  .panel-dibujo { display: none; }
+  .dibujo-movil { display: block; background: var(--gris-100); border-radius: 10px; padding: .4rem; margin-bottom: .6rem; }
+  .dibujo-movil .dibujo { height: 230px; }
+  .barra-total { display: none; }
+  body[data-vista="cotizar"] .barra-total {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: space-between; align-items: center;
+    background: var(--marca-osc); color: #fff; padding: .6rem 16px; box-shadow: 0 -2px 10px rgba(0,0,0,.15);
+  }
+  .barra-total small { display: block; opacity: .85; font-size: .72rem; }
+  .barra-total strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+}
+@media (max-width: 640px) {
+  .app { padding: 1rem 16px 5.5rem; }
+  .cab { padding: .5rem 16px; }
+  .tab { padding: .4rem .6rem; font-size: .85rem; }
+  .campos, .campos--3, .constructor { grid-template-columns: minmax(0, 1fr); }
+  .segmentado label { min-width: 0; }
+  .linea { grid-template-columns: minmax(0, 1fr) 70px 30px; }
+  .linea__total { grid-column: 1 / 2; text-align: left; font-size: .8rem; }
+  .linea .linea__quitar { grid-row: 1; grid-column: 3; }
+}
+
+/* ============================================================
+   DOCUMENTO DE COTIZACIÓN (impresión / PDF)
+   ============================================================ */
+.documento { display: none; }
+.doc { color: #1f2429; font-size: 10.5pt; }
+.doc-cab { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid var(--marca); padding-bottom: 10px; margin-bottom: 14px; }
+.doc-marca { font-size: 22pt; font-weight: 800; color: var(--marca); line-height: 1.1; }
+.doc-marca small { display: block; font-size: 9pt; font-weight: 400; color: #555; }
+.doc-meta { text-align: right; font-size: 9.5pt; color: #444; }
+.doc-meta strong { font-size: 12pt; color: var(--marca-osc); }
+.doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.doc-caja { border: 1px solid #ddd; border-radius: 8px; padding: 8px 11px; }
+.doc-caja h4, .doc-cond h4 { margin: 0 0 4px; font-size: 8.5pt; text-transform: uppercase; color: var(--marca-osc); letter-spacing: .5px; }
+.doc-caja p { margin: 1px 0; }
+.doc-item { display: grid; grid-template-columns: 170px 1fr auto; gap: 14px; border: 1px solid #e3d8cb; border-radius: 8px; padding: 10px; margin-bottom: 10px; break-inside: avoid; }
+.doc-item--sin-dibujo { grid-template-columns: 1fr auto; }
+.doc-item .dibujo { width: 170px; height: 150px; }
+.doc-item h3 { margin: 0 0 3px; font-size: 12pt; }
+.doc-item p { margin: 2px 0; }
+.doc-item ul { margin: 4px 0 0; padding-left: 16px; }
+.doc-item__precio { font-weight: 800; font-size: 12pt; white-space: nowrap; color: var(--marca-osc); }
+.doc-totales { margin: 6px 0 14px auto; width: 290px; border-collapse: collapse; }
+.doc-totales td { padding: 4px 6px; }
+.doc-totales td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.doc-totales .doc-total td { border-top: 2px solid var(--marca); font-size: 14pt; font-weight: 800; color: var(--marca-osc); }
+.doc-cond { font-size: 9.5pt; color: #333; border-top: 1px solid #ddd; padding-top: 8px; break-inside: avoid; }
+.doc-cond p { margin: 2px 0; }
+.doc-firma { margin-top: 30px; display: flex; justify-content: space-between; font-size: 9pt; break-inside: avoid; }
+.doc-firma div { text-align: center; border-top: 1px solid #999; padding-top: 5px; width: 44%; }
+
+@media print {
+  .cab, .app, .toast, .barra-total { display: none !important; }
+  .documento { display: block !important; }
+  @page { margin: 13mm; }
+  body { background: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪑</text></svg>">
+</head>
+<body data-vista="cotizar">
+
+  <!-- ===== ENCABEZADO ===== -->
+  <header class="cab">
+    <div class="cab__marca">
+      <span class="cab__logo" aria-hidden="true">🪑</span>
+      <div>
+        <strong class="cab__nombre" id="cabNombre">Mavimuebles</strong>
+        <span class="cab__eslogan" id="cabEslogan">Muebles a medida</span>
+      </div>
+    </div>
+    <nav class="cab__nav" aria-label="Secciones">
+      <button class="tab" data-vista="inicio">Inicio</button>
+      <button class="tab tab--activa" data-vista="cotizar">Cotizar</button>
+      <button class="tab" data-vista="historial">Historial</button>
+      <button class="tab" data-vista="bases">Bases</button>
+      <button class="tab" data-vista="ajustes">Ajustes</button>
+    </nav>
+  </header>
+
+  <main class="app">
+
+    <!-- ============ VISTA: INICIO / PANEL ============ -->
+    <section class="vista" id="vista-inicio" hidden>
+      <h1>Panel de <span class="acento" id="inicioNombre">Mavimuebles</span></h1>
+      <p class="sub">Arma el mueble pieza por pieza y obtén un precio que no pierde plata.</p>
+      <div class="tarjetas" id="panelResumen"></div>
+      <div class="acciones-rapidas">
+        <button class="btn btn--primario" id="btnInicioNueva" type="button">+ Nueva cotización</button>
+        <button class="btn" data-vista="historial" type="button">Ver historial</button>
+      </div>
+      <div class="panel">
+        <h3>Cotizaciones recientes</h3>
+        <div id="panelRecientes"></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: COTIZAR ============ -->
+    <section class="vista" id="vista-cotizar">
+      <div class="cotizar-cabecera">
+        <h1 id="tituloCotizar">Nueva cotización</h1>
+        <span class="pill" id="estadoActual" hidden></span>
+        <span class="sin-guardar" id="sinGuardar" hidden>● Cambios sin guardar</span>
+      </div>
+      <div class="banner" id="bannerPrecios" hidden>
+        <span id="bannerTexto"></span>
+        <button class="btn btn--mini" id="btnActualizarPrecios" type="button">Actualizar a precios actuales</button>
+      </div>
+
+      <div class="grid-cotizar">
+        <div class="col-form">
+
+          <!-- 1. Cliente -->
+          <details class="bloque" id="bloqueCliente" open>
+            <summary>1 · Cliente <span class="resumen-cliente" id="resumenCliente"></span></summary>
+            <div class="campos">
+              <label>Nombre<input id="cliNombre" data-c="nombre" placeholder="Nombre del cliente" autocomplete="off"></label>
+              <label>Teléfono<input id="cliTelefono" data-c="telefono" placeholder="+56 9 ..." inputmode="tel" autocomplete="off"></label>
+              <label>Correo<input id="cliCorreo" data-c="correo" placeholder="correo@ejemplo.cl" inputmode="email" autocomplete="off"></label>
+              <label>Dirección<input id="cliDireccion" data-c="direccion" placeholder="Dirección / comuna" autocomplete="off"></label>
+              <label class="ancho-total">Observaciones (salen en la cotización)
+                <textarea id="cliObs" data-c="observaciones" rows="2" placeholder="Notas, referencias, acuerdos..."></textarea>
+              </label>
+            </div>
+          </details>
+
+          <!-- 2. Muebles de la cotización -->
+          <section class="bloque">
+            <h2 class="bloque__titulo">2 · Muebles de esta cotización</h2>
+            <div class="chips" id="chipsMuebles" role="tablist" aria-label="Muebles"></div>
+            <div class="fila-acciones">
+              <select id="nuevoTipo" aria-label="Tipo del mueble nuevo"></select>
+              <button class="btn btn--mini btn--primario" id="btnAddMueble" type="button">+ Agregar mueble</button>
+              <button class="btn btn--mini" id="btnDuplicarMueble" type="button">⧉ Duplicar</button>
+              <button class="btn btn--mini btn--peligro" id="btnEliminarMueble" type="button">Quitar</button>
+            </div>
+          </section>
+
+          <!-- 3. Mueble seleccionado -->
+          <section class="bloque bloque--mueble">
+            <h2 class="bloque__titulo">3 · <span id="tituloMueble">Mueble</span></h2>
+            <div class="segmentado" role="radiogroup" aria-label="Forma de cotizar este mueble">
+              <label><input type="radio" name="modo" value="constructor" data-m="modo"> 🧱 Constructor <small>(pieza por pieza)</small></label>
+              <label><input type="radio" name="modo" value="manual" data-m="modo"> ✍️ Manual <small>(materiales a mano)</small></label>
+            </div>
+            <div class="campos">
+              <label>Tipo de mueble<select id="mTipo" data-m="tipo"></select></label>
+              <label>Cantidad (unidades iguales)<input id="mCantidad" data-m="cantidad" type="number" min="1" step="1"></label>
+              <label class="ancho-total">Descripción para el cliente
+                <textarea id="mDescripcion" data-m="descripcion" rows="2" placeholder="Ej: Clóset 2 puertas correderas con cajonera y barra de colgar"></textarea>
+              </label>
+              <label>Alto (cm)<input id="mAlto" data-m="alto" type="number" min="0" step="0.5"></label>
+              <label>Ancho (cm)<input id="mAncho" data-m="ancho" type="number" min="0" step="0.5"></label>
+              <label>Profundidad (cm)<input id="mProf" data-m="prof" type="number" min="0" step="0.5"></label>
+              <label>Color / terminación<input id="mColor" data-m="color" placeholder="Ej: Blanco / Roble" list="listaColores"></label>
+              <label>Dificultad<select id="mDificultad" data-m="dificultad"></select></label>
+            </div>
+            <datalist id="listaColores">
+              <option value="Blanco"><option value="Blanco / Roble"><option value="Roble"><option value="Nogal">
+              <option value="Grafito"><option value="Gris / Blanco"><option value="Wengue"><option value="Negro / Roble">
+            </datalist>
+            <p class="ayuda">💡 Escribe "Blanco / Roble" y el dibujo usa blanco para el cuerpo y roble para las puertas.</p>
+          </section>
+
+          <!-- 4. Construcción (solo modo constructor) -->
+          <section class="bloque" id="bloqueConstructor">
+            <h2 class="bloque__titulo">4 · Construcción del mueble</h2>
+            <div class="dibujo-movil" id="dibujoMovil" aria-hidden="true"></div>
+
+            <h3 class="sub-titulo">Materiales</h3>
+            <div class="campos">
+              <label>Cuerpo (laterales, repisas)<select id="mMatCuerpo" data-m="matCuerpo"></select></label>
+              <label>Espesor del cuerpo (mm)<input id="mEspesor" data-m="espesor" type="number" min="3" max="40" step="1"></label>
+              <label>Frentes (puertas y cajones)<select id="mMatFrentes" data-m="matFrentes"></select></label>
+              <label>Fondo<select id="mMatFondo" data-m="matFondo"></select></label>
+            </div>
+
+            <h3 class="sub-titulo">Estructura</h3>
+            <div class="constructor">
+              <div class="paso"><span>Módulos (divisiones)</span>
+                <div class="stepper"><button type="button" data-step="modulos" data-d="-1" aria-label="Menos módulos">−</button><input id="mModulos" data-m="modulos" type="number" min="1" step="1" aria-label="Módulos"><button type="button" data-step="modulos" data-d="1" aria-label="Más módulos">+</button></div></div>
+              <div class="paso"><span>Repisas</span>
+                <div class="stepper"><button type="button" data-step="repisas" data-d="-1" aria-label="Menos repisas">−</button><input id="mRepisas" data-m="repisas" type="number" min="0" step="1" aria-label="Repisas"><button type="button" data-step="repisas" data-d="1" aria-label="Más repisas">+</button></div></div>
+              <div class="paso"><span>Cajones</span>
+                <div class="stepper"><button type="button" data-step="cajones" data-d="-1" aria-label="Menos cajones">−</button><input id="mCajones" data-m="cajones" type="number" min="0" step="1" aria-label="Cajones"><button type="button" data-step="cajones" data-d="1" aria-label="Más cajones">+</button></div></div>
+              <div class="paso"><span>Alto de cada cajón (cm)</span><input id="mAltoCajon" data-m="altoCajon" type="number" min="8" step="1"></div>
+              <div class="paso"><span>Puertas</span>
+                <div class="stepper"><button type="button" data-step="puertas" data-d="-1" aria-label="Menos puertas">−</button><input id="mPuertas" data-m="puertas" type="number" min="0" step="1" aria-label="Puertas"><button type="button" data-step="puertas" data-d="1" aria-label="Más puertas">+</button></div></div>
+              <div class="paso"><span>Tipo de puerta</span>
+                <select id="mTipoPuerta" data-m="tipoPuerta">
+                  <option value="ninguna">Sin puertas</option>
+                  <option value="batiente">Batientes (con bisagras)</option>
+                  <option value="corredera">Correderas (con riel)</option>
+                </select></div>
+              <div class="paso"><span>Barras de colgar</span>
+                <div class="stepper"><button type="button" data-step="barras" data-d="-1" aria-label="Menos barras">−</button><input id="mBarras" data-m="barras" type="number" min="0" step="1" aria-label="Barras"><button type="button" data-step="barras" data-d="1" aria-label="Más barras">+</button></div></div>
+              <div class="paso"><span>Base</span>
+                <select id="mBase" data-m="base">
+                  <option value="ninguna">Sin base</option>
+                  <option value="zocalo">Zócalo</option>
+                  <option value="patas">Patas regulables</option>
+                </select></div>
+              <div class="paso"><span>Bisagras</span><select id="mTipoBisagra" data-m="tipoBisagra"></select></div>
+              <div class="paso"><span>Correderas de cajón</span><select id="mTipoCorredera" data-m="tipoCorredera"></select></div>
+              <div class="paso paso--check"><label><input id="mCubierta" data-m="cubierta" type="checkbox"> Lleva cubierta</label>
+                <select id="mMatCubierta" data-m="matCubierta" aria-label="Material de la cubierta"></select></div>
+            </div>
+
+            <details class="despiece" id="detDespiece">
+              <summary>📋 Ver despiece (piezas a cortar) y consumo de material</summary>
+              <div id="tablaDespiece"></div>
+            </details>
+          </section>
+
+          <!-- 5. Herrajes -->
+          <section class="bloque">
+            <h2 class="bloque__titulo">5 · Herrajes y accesorios</h2>
+            <div id="herrajesAuto"></div>
+            <h3 class="sub-titulo">Agregados a mano</h3>
+            <div class="lineas" id="lineasHerrajes"></div>
+            <button class="btn btn--mini" id="btnAddHerraje" type="button">+ Agregar herraje</button>
+          </section>
+
+          <!-- 6. Materiales adicionales -->
+          <section class="bloque">
+            <h2 class="bloque__titulo">6 · Materiales adicionales</h2>
+            <p class="ayuda" id="ayudaExtras">Espejos, vidrios, iluminación LED, piezas de madera maciza... La cantidad va en la unidad del material (planchas, m², metros o unidades). No se les suma merma.</p>
+            <div class="lineas" id="lineasMateriales"></div>
+            <button class="btn btn--mini" id="btnAddMaterial" type="button">+ Agregar material</button>
+          </section>
+
+          <!-- 7. Mano de obra del mueble -->
+          <section class="bloque">
+            <h2 class="bloque__titulo">7 · Horas de trabajo de este mueble</h2>
+            <p class="ayuda" id="horasHint"></p>
+            <div class="campos campos--3">
+              <label>Diseño (h)<input id="mHDiseno" data-m="horas.diseno" type="number" min="0" step="0.25"></label>
+              <label>Fabricación (h)<input id="mHFab" data-m="horas.fab" type="number" min="0" step="0.25"></label>
+              <label>Instalación (h)<input id="mHInst" data-m="horas.inst" type="number" min="0" step="0.25"></label>
+            </div>
+            <button class="btn btn--mini" id="btnHorasSugeridas" type="button" hidden>↺ Volver a las horas sugeridas</button>
+          </section>
+
+          <!-- 8. Instalación, despacho y otros (toda la cotización) -->
+          <section class="bloque">
+            <h2 class="bloque__titulo">8 · Instalación, despacho y otros <small>(toda la cotización)</small></h2>
+            <div class="campos">
+              <label class="check"><input id="qInstalacion" data-q="requiereInstalacion" type="checkbox"> Requiere instalación</label>
+              <label class="check"><input id="qDespacho" data-q="requiereDespacho" type="checkbox"> Requiere despacho</label>
+              <label>Valor hora de trabajo<input id="pValorHora" data-p="valorHora" type="number" min="0" step="500"></label>
+              <label>Despacho / traslado<input id="qCostoDespacho" data-q="despacho" type="number" min="0" step="1000"></label>
+              <label class="ancho-total">Otros costos (estacionamiento, peajes, arriendo de andamio...)<input id="qOtros" data-q="otros" type="number" min="0" step="1000"></label>
+            </div>
+          </section>
+
+          <!-- 9. Parámetros -->
+          <details class="bloque" id="bloqueParametros">
+            <summary>9 · Parámetros del presupuesto <span class="resumen-cliente" id="resumenParametros"></span></summary>
+            <div class="campos">
+              <label>Merma %<input id="pMerma" data-p="mermaPct" type="number" min="0" step="1"></label>
+              <label>Gastos generales %<input id="pIndirectos" data-p="indirectosPct" type="number" min="0" step="1"></label>
+              <label>Imprevistos %<input id="pImprevistos" data-p="imprevistosPct" type="number" min="0" step="1"></label>
+              <label>Margen de ganancia %<input id="pMargen" data-p="margenPct" type="number" min="0" max="95" step="1"></label>
+              <label>Descuento %<input id="pDescuento" data-p="descuentoPct" type="number" min="0" max="100" step="1"></label>
+              <label class="check"><input id="pIva" data-p="ivaActivo" type="checkbox"> Aplicar IVA</label>
+              <label class="check ancho-total"><input id="pPlanchas" data-p="planchasCompletas" type="checkbox"> Cobrar planchas completas (lo que realmente se compra)</label>
+            </div>
+          </details>
+        </div>
+
+        <!-- Columna derecha: dibujo + precio en vivo -->
+        <aside class="col-resultado" id="colResultado">
+          <div class="panel-dibujo">
+            <div class="panel-dibujo__cab">
+              <strong id="dibujoTitulo">Vista frontal</strong>
+              <label class="check-mini"><input type="checkbox" id="verPuertas" checked> Ver puertas</label>
+            </div>
+            <div id="dibujo" class="dibujo-caja"></div>
+          </div>
+          <div id="alertas" class="alertas" aria-live="polite"></div>
+          <div class="resultado" id="desglose"></div>
+          <div class="resultado-acciones">
+            <button class="btn btn--primario btn--bloque" id="btnGuardar" type="button">💾 Guardar cotización</button>
+            <button class="btn btn--bloque" id="btnImprimir" type="button">🖨️ Ver / Descargar PDF</button>
+            <button class="btn btn--bloque btn--ligero" id="btnGuardarPlantilla" type="button">☆ Guardar este mueble como plantilla</button>
+            <button class="btn btn--bloque btn--ligero" id="btnNueva" type="button">＋ Nueva cotización</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Barra fija con el total (solo en celular) -->
+      <div class="barra-total" id="barraTotal">
+        <div><small>Precio sugerido</small><strong id="barraTotalNum">$0</strong></div>
+        <button class="btn btn--mini" id="btnVerDetalle" type="button">Ver detalle ↓</button>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: HISTORIAL ============ -->
+    <section class="vista" id="vista-historial" hidden>
+      <h1>Historial de cotizaciones</h1>
+      <div class="filtros">
+        <input id="busqueda" type="search" placeholder="Buscar por cliente, teléfono, mueble o N°" aria-label="Buscar cotización">
+        <div id="filtrosEstado" class="filtros__estados"></div>
+      </div>
+      <div id="listaHistorial"></div>
+    </section>
+
+    <!-- ============ VISTA: BASES ============ -->
+    <section class="vista" id="vista-bases" hidden>
+      <h1>Bases de datos</h1>
+      <p class="sub">Tus precios reales. Los cambios se guardan solos y se usan en las cotizaciones nuevas (las ya guardadas conservan sus precios).</p>
+
+      <div class="panel">
+        <h3>📦 Materiales</h3>
+        <p class="ayuda">Para planchas, ingresa el precio de la plancha y su tamaño: la app calcula el valor del m² y cuántas planchas comprar.</p>
+        <div class="tabla-scroll" id="tablaMateriales"></div>
+        <button class="btn btn--mini" id="btnAddBaseMaterial" type="button">+ Agregar material</button>
+      </div>
+
+      <div class="panel">
+        <h3>🔩 Herrajes y accesorios</h3>
+        <div class="tabla-scroll" id="tablaHerrajes"></div>
+        <button class="btn btn--mini" id="btnAddBaseHerraje" type="button">+ Agregar herraje</button>
+      </div>
+
+      <div class="panel">
+        <h3>📐 Plantillas de muebles</h3>
+        <p class="ayuda">Cada plantilla es un mueble típico que se carga de una vez al elegir el tipo. Para crear una nueva, arma el mueble en "Cotizar" y usa "☆ Guardar este mueble como plantilla".</p>
+        <div class="tabla-scroll" id="tablaPlantillas"></div>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: AJUSTES ============ -->
+    <section class="vista" id="vista-ajustes" hidden>
+      <h1>Ajustes</h1>
+
+      <div class="panel">
+        <h3>🏷️ Datos del negocio (salen en la cotización)</h3>
+        <div class="campos">
+          <label>Nombre<input data-cfg="empresa.nombre"></label>
+          <label>Eslogan<input data-cfg="empresa.eslogan"></label>
+          <label>Teléfono<input data-cfg="empresa.telefono"></label>
+          <label>Correo<input data-cfg="empresa.correo"></label>
+          <label>Dirección<input data-cfg="empresa.direccion"></label>
+          <label>Web / Instagram<input data-cfg="empresa.web"></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🧮 Fórmula por defecto (cotizaciones nuevas)</h3>
+        <div class="campos">
+          <label>Símbolo moneda<input data-cfg="monedaSimbolo"></label>
+          <label>Valor hora de trabajo<input data-cfg="valorHora" type="number"></label>
+          <label>Merma %<input data-cfg="mermaPct" type="number"></label>
+          <label>Gastos generales %<input data-cfg="indirectosPct" type="number" id="cfgIndirectos"></label>
+          <label>Imprevistos %<input data-cfg="imprevistosPct" type="number"></label>
+          <label>Margen %<input data-cfg="margenPct" type="number"></label>
+          <label>Margen mínimo % (avisa si bajas de aquí)<input data-cfg="margenMinimoPct" type="number"></label>
+          <label>Despacho base (se propone al marcar despacho)<input data-cfg="despachoBase" type="number"></label>
+          <label>Insumos y desgaste de herramientas, por plancha<input data-cfg="insumosPorPlancha" type="number"></label>
+          <label>IVA %<input data-cfg="ivaPct" type="number"></label>
+          <label class="check"><input data-cfg="ivaActivo" type="checkbox"> Aplicar IVA por defecto</label>
+          <label class="check"><input data-cfg="planchasCompletas" type="checkbox"> Cobrar planchas completas por defecto</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🔧 Calculadora de gastos generales (¿qué % poner?)</h3>
+        <p class="ayuda">Suma lo que el taller gasta cada mes aunque no fabrique nada, incluido el desgaste de las herramientas. Se divide por el costo directo de lo que se fabrica en un mes normal (materiales + mano de obra).</p>
+        <div class="campos campos--3" id="calcGastos">
+          <label>Arriendo del taller<input data-gg="arriendo" type="number" min="0"></label>
+          <label>Luz, agua, gas<input data-gg="servicios" type="number" min="0"></label>
+          <label>Teléfono e internet<input data-gg="telefono" type="number" min="0"></label>
+          <label>Vehículo y combustible<input data-gg="vehiculo" type="number" min="0"></label>
+          <label>Contador, patente, otros<input data-gg="otros" type="number" min="0"></label>
+          <label>Valor total de tus herramientas<input data-gg="herramientasValor" type="number" min="0"></label>
+          <label>Vida útil de las herramientas (meses)<input data-gg="herramientasMeses" type="number" min="1"></label>
+          <label class="ancho-total">Costo directo de un mes normal (materiales + mano de obra)<input data-gg="costoDirectoMes" type="number" min="0"></label>
+        </div>
+        <div class="resultado-gg" id="resultadoGastos"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🧱 Constructor: tapacantos y tiempos estándar</h3>
+        <div class="campos">
+          <label>Tapacanto del cuerpo<select data-cfg="tapacantoCuerpoId" id="cfgTapaCuerpo"></select></label>
+          <label>Tapacanto de puertas y frentes<select data-cfg="tapacantoFrenteId" id="cfgTapaFrente"></select></label>
+          <label>Altura del zócalo (cm)<input data-cfg="alturaZocalo" type="number"></label>
+        </div>
+        <p class="ayuda">Horas estándar (se multiplican por la dificultad y la cantidad). Ajústalas según lo que realmente demoran en el taller.</p>
+        <div class="campos campos--3">
+          <label>Diseño base por mueble (h)<input data-cfg="tiempos.disenoBase" type="number" step="0.25"></label>
+          <label>Diseño por módulo (h)<input data-cfg="tiempos.disenoPorModulo" type="number" step="0.25"></label>
+          <label>Fabricación base por mueble (h)<input data-cfg="tiempos.fabBase" type="number" step="0.25"></label>
+          <label>Minutos por pieza del cuerpo<input data-cfg="tiempos.minPorPieza" type="number" step="1"></label>
+          <label>Horas por cajón<input data-cfg="tiempos.porCajon" type="number" step="0.25"></label>
+          <label>Horas por puerta batiente<input data-cfg="tiempos.porPuerta" type="number" step="0.25"></label>
+          <label>Horas sistema corredera<input data-cfg="tiempos.correderas" type="number" step="0.25"></label>
+          <label>Instalación base por mueble (h)<input data-cfg="tiempos.instBase" type="number" step="0.25"></label>
+          <label>Instalación por módulo (h)<input data-cfg="tiempos.instPorModulo" type="number" step="0.25"></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>📄 Condiciones comerciales</h3>
+        <div class="campos">
+          <label>Validez (días)<input data-cfg="validezDias" type="number"></label>
+          <label>Tiempo de fabricación (días hábiles)<input data-cfg="tiempoFabricacionDias" type="number"></label>
+          <label class="ancho-total">Forma de pago<textarea data-cfg="formaPago" rows="2"></textarea></label>
+          <label class="ancho-total">Condiciones<textarea data-cfg="condiciones" rows="2"></textarea></label>
+        </div>
+      </div>
+
+      <div class="acciones-rapidas">
+        <button class="btn btn--primario" id="btnGuardarAjustes" type="button">💾 Guardar ajustes</button>
+        <button class="btn btn--ligero" id="btnExportar" type="button">⬇️ Descargar respaldo</button>
+        <button class="btn btn--ligero" id="btnImportar" type="button">⬆️ Cargar respaldo</button>
+        <input type="file" id="fileImportar" accept="application/json" hidden>
+        <button class="btn btn--peligro" id="btnReset" type="button">↺ Borrar todo y volver a fábrica</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <!-- Documento para imprimir / PDF (oculto en pantalla) -->
+  <div id="documento" class="documento"></div>
+
+  <script>
+/* ============================================================
+   MAVIMUEBLES — Cotizador de muebles a medida
+   Archivo: js/datos.js
+   ------------------------------------------------------------
+   AQUÍ ESTÁN LOS VALORES POR DEFECTO (precios, herrajes,
+   plantillas y la configuración de la fórmula).
+
+   👉 Son solo el punto de partida. TODO esto también se puede
+      editar DENTRO de la aplicación (pestañas "Bases" y "Ajustes")
+      y queda guardado en el navegador.
+
+   ¡Importante! Ajusta estos precios con TUS costos reales.
+   ============================================================ */
+
+/* Versión de los datos guardados. Si cambia, la app actualiza
+   automáticamente lo que ya estaba guardado en el navegador. */
+const VERSION_DATOS = 2;
+
+/* ----- Datos del negocio (salen en la cotización) ----- */
+const EMPRESA_DEFECTO = {
+  nombre: "Mavimuebles",
+  eslogan: "Muebles a medida — fabricación e instalación",
+  telefono: "+56 9 0000 0000",
+  correo: "contacto@mavimuebles.cl",
+  direccion: "Tu dirección / comuna",
+  web: ""
+};
+
+/* ----- Configuración de la fórmula de cotización -----
+   Los porcentajes van en número entero (12 = 12%). */
+const CONFIG_DEFECTO = {
+  // Moneda
+  monedaSimbolo: "$",
+  monedaSeparadorMiles: ".",
+  monedaDecimales: 0,
+
+  // Porcentajes de la fórmula
+  mermaPct: 12,          // pérdida de material por cortes/despuntes
+  indirectosPct: 10,     // gastos generales del taller (arriendo, luz, vehículo...)
+  imprevistosPct: 5,     // colchón de seguridad
+  margenPct: 35,         // ganancia (se aplica por división, no multiplicación)
+  margenMinimoPct: 25,   // si el margen real baja de esto, la app avisa
+  descuentoPct: 0,
+
+  // Planchas: cobrar planchas completas (lo que realmente se compra)
+  planchasCompletas: true,
+
+  // Impuesto
+  ivaActivo: false,
+  ivaPct: 19,
+
+  // Mano de obra
+  valorHora: 8000,
+
+  // Insumos y desgaste de herramientas, por plancha usada
+  // (hojas de sierra, brocas, cola, lijas, tarugos, tornillería menor)
+  insumosPorPlancha: 3000,
+
+  // Despacho: se propone este valor al marcar "Requiere despacho"
+  despachoBase: 15000,
+
+  // Tapacantos que usa el constructor para cantos visibles
+  tapacantoCuerpoId: "tapacanto",  // cantos del cuerpo (0,45 mm)
+  tapacantoFrenteId: "tapa2",      // puertas y frentes de cajón (2 mm)
+
+  // Medidas estándar del constructor (cm)
+  alturaZocalo: 8,
+
+  // Tiempos estándar para estimar horas (se multiplican por la dificultad)
+  tiempos: {
+    disenoBase: 0.5,      // h por mueble
+    disenoPorModulo: 0.25,// h por cada módulo
+    fabBase: 1,           // h por mueble (preparación, armado final)
+    minPorPieza: 20,      // minutos por pieza de cuerpo (corte + canto + perforado)
+    porCajon: 1,          // h por cajón (armado + correderas + regulación)
+    porPuerta: 0.5,       // h por puerta batiente (bisagras, regulación)
+    correderas: 1,        // h por sistema de puertas correderas
+    instBase: 1,          // h de instalación por mueble
+    instPorModulo: 0.5    // h de instalación por módulo
+  },
+
+  // Condiciones comerciales (salen en el documento al cliente)
+  validezDias: 15,
+  tiempoFabricacionDias: 15,
+  formaPago: "50% de anticipo para iniciar la fabricación y 50% contra entrega.",
+  condiciones: "Los precios pueden variar si cambian las medidas, materiales o el alcance del proyecto una vez aceptada la cotización."
+};
+
+/* ----- Factor según la dificultad del proyecto (multiplica las horas) ----- */
+const DIFICULTAD = {
+  baja:     { etiqueta: "Baja",     factor: 0.9 },
+  media:    { etiqueta: "Media",    factor: 1.0 },
+  alta:     { etiqueta: "Alta",     factor: 1.25 },
+  muy_alta: { etiqueta: "Muy alta", factor: 1.5 }
+};
+
+/* ----- Base de materiales -----
+   unidad:
+     "plancha" → precio por plancha; largo y ancho en cm (tamaño de la plancha)
+     "m2"      → precio por metro cuadrado
+     "ml"      → precio por metro lineal (cubiertas, tapacantos)
+     "un"      → precio por unidad */
+const MATERIALES_DEFECTO = [
+  { id: "mel18",     nombre: "Melamina 18 mm",           unidad: "plancha", largo: 250, ancho: 183, precio: 45000 },
+  { id: "mel15",     nombre: "Melamina 15 mm",           unidad: "plancha", largo: 250, ancho: 183, precio: 39000 },
+  { id: "mdf18",     nombre: "MDF 18 mm (para pintar)",  unidad: "plancha", largo: 250, ancho: 183, precio: 42000 },
+  { id: "mdf15",     nombre: "MDF 15 mm (para pintar)",  unidad: "plancha", largo: 250, ancho: 183, precio: 36000 },
+  { id: "ter15",     nombre: "Terciado 15 mm",           unidad: "plancha", largo: 244, ancho: 122, precio: 36000 },
+  { id: "hdf3",      nombre: "HDF / Trupán 3 mm (fondos)",unidad: "plancha", largo: 244, ancho: 152, precio: 9500 },
+  { id: "pino",      nombre: "Madera sólida (pino)",     unidad: "m2", precio: 18000 },
+  { id: "cubierta",  nombre: "Cubierta postformada",     unidad: "ml", precio: 25000 },
+  { id: "tapacanto", nombre: "Tapacanto PVC 0,45 mm",    unidad: "ml", precio: 300 },
+  { id: "tapa2",     nombre: "Tapacanto PVC 2 mm",       unidad: "ml", precio: 700 }
+];
+
+/* ----- Base de herrajes y accesorios (precio por unidad) ----- */
+const HERRAJES_DEFECTO = [
+  { id: "bis_rec",   nombre: "Bisagra codo recto",           precio: 900 },
+  { id: "bis_suave", nombre: "Bisagra cierre suave",         precio: 1800 },
+  { id: "corr_tel",  nombre: "Corredera telescópica 45 cm (par)", precio: 3500 },
+  { id: "corr_push", nombre: "Corredera push 45 cm (par)",   precio: 6000 },
+  { id: "tirador",   nombre: "Tirador metálico",             precio: 1500 },
+  { id: "pata",      nombre: "Pata regulable",               precio: 700 },
+  { id: "riel_corr", nombre: "Riel puerta corredera (set)",  precio: 18000 },
+  { id: "barra",     nombre: "Barra de colgar con soportes", precio: 5500 },
+  { id: "tornillos", nombre: "Tornillos y tarugos (pack)",   precio: 2500 },
+  { id: "soporte",   nombre: "Soporte repisa (par)",         precio: 1200 }
+];
+
+/* ----- Plantillas por tipo de mueble -----
+   Cada plantilla es un mueble "típico" que el constructor carga
+   de una vez: medidas, módulos, repisas, cajones, puertas, etc.
+   Después se ajusta todo a mano. Editables en "Bases". */
+const PLANTILLAS_DEFECTO = [
+  { tipo: "Clóset",              alto: 240, ancho: 180, prof: 55, modulos: 2, repisas: 2, cajones: 3, altoCajon: 18, puertas: 2, tipoPuerta: "corredera", barras: 1, base: "zocalo", fondo: true,  cubierta: false, dificultad: "media" },
+  { tipo: "Mueble cocina base",  alto: 86,  ancho: 120, prof: 58, modulos: 2, repisas: 1, cajones: 3, altoCajon: 18, puertas: 2, tipoPuerta: "batiente",  barras: 0, base: "patas",  fondo: true,  cubierta: true,  dificultad: "alta" },
+  { tipo: "Mueble cocina aéreo", alto: 70,  ancho: 120, prof: 33, modulos: 2, repisas: 2, cajones: 0, altoCajon: 18, puertas: 2, tipoPuerta: "batiente",  barras: 0, base: "ninguna",fondo: true,  cubierta: false, dificultad: "media" },
+  { tipo: "Escritorio",          alto: 75,  ancho: 120, prof: 60, modulos: 2, repisas: 0, cajones: 2, altoCajon: 15, puertas: 0, tipoPuerta: "ninguna",   barras: 0, base: "ninguna",fondo: true,  cubierta: false, dificultad: "baja" },
+  { tipo: "Repisa / Estante",    alto: 180, ancho: 80,  prof: 30, modulos: 1, repisas: 4, cajones: 0, altoCajon: 18, puertas: 0, tipoPuerta: "ninguna",   barras: 0, base: "zocalo", fondo: true,  cubierta: false, dificultad: "baja" },
+  { tipo: "Vanitorio",           alto: 60,  ancho: 80,  prof: 45, modulos: 1, repisas: 1, cajones: 0, altoCajon: 18, puertas: 2, tipoPuerta: "batiente",  barras: 0, base: "patas",  fondo: true,  cubierta: false, dificultad: "media" },
+  { tipo: "Mueble TV",           alto: 50,  ancho: 180, prof: 40, modulos: 3, repisas: 0, cajones: 2, altoCajon: 15, puertas: 2, tipoPuerta: "batiente",  barras: 0, base: "zocalo", fondo: true,  cubierta: false, dificultad: "media" },
+  { tipo: "Velador",             alto: 55,  ancho: 45,  prof: 40, modulos: 1, repisas: 0, cajones: 2, altoCajon: 18, puertas: 0, tipoPuerta: "ninguna",   barras: 0, base: "zocalo", fondo: true,  cubierta: false, dificultad: "baja" },
+  { tipo: "Cómoda",              alto: 90,  ancho: 100, prof: 45, modulos: 1, repisas: 0, cajones: 4, altoCajon: 19, puertas: 0, tipoPuerta: "ninguna",   barras: 0, base: "zocalo", fondo: true,  cubierta: false, dificultad: "media" },
+  { tipo: "Otro",                alto: 100, ancho: 100, prof: 50, modulos: 1, repisas: 2, cajones: 0, altoCajon: 18, puertas: 2, tipoPuerta: "batiente",  barras: 0, base: "ninguna",fondo: true,  cubierta: false, dificultad: "media" }
+];
+
+/* ----- Estados posibles de una cotización ----- */
+const ESTADOS = [
+  { id: "pendiente", etiqueta: "Pendiente" },
+  { id: "aceptado",  etiqueta: "Aceptado" },
+  { id: "rechazado", etiqueta: "Rechazado" },
+  { id: "terminado", etiqueta: "Terminado" }
+];
+
+</script>
+  <script>
+/* ============================================================
+   MAVIMUEBLES — Cotizador
+   Archivo: js/calculo.js
+   ------------------------------------------------------------
+   EL "CEREBRO" DE PRECIOS. Aquí viven:
+     1. La geometría del mueble (módulos, cajones, puertas...)
+     2. El despiece (lista de piezas a cortar)
+     3. Herrajes y horas calculados automáticamente
+     4. La fórmula de cotización y el reparto del precio por mueble
+
+   No usa la pantalla (DOM): solo recibe datos y devuelve números.
+   Así se puede probar solo y reutilizar en la futura página pública.
+   Los números (margen, merma, valor hora...) se editan en la app.
+   ============================================================ */
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+
+/* Usa "valor" si es un número válido; si no, "porDefecto". */
+function num(valor, porDefecto) {
+  const n = Number(valor);
+  return (valor !== "" && valor !== null && valor !== undefined && !isNaN(n)) ? n : (Number(porDefecto) || 0);
+}
+function r1(x) { return Math.round(x * 10) / 10; }
+function redondearHoras(h) { return Math.ceil(h * 4 - 1e-9) / 4; } // al cuarto de hora hacia arriba
+
+/* Convierte 125000 en "$125.000" según la moneda configurada. */
+function formatearDinero(valor, config) {
+  config = config || CONFIG_DEFECTO;
+  const n = Number(valor) || 0;
+  const signo = n < 0 ? "−" : "";
+  const partes = Math.abs(n).toFixed(config.monedaDecimales || 0).split(".");
+  partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, config.monedaSeparadorMiles || ".");
+  return signo + (config.monedaSimbolo || "$") + partes.join(",");
+}
+
+function unidadTexto(u) {
+  return { plancha: "plancha", m2: "m²", ml: "m lineal", un: "unidad" }[u] || u || "";
+}
+function areaPlanchaM2(mat) { return (num(mat && mat.largo, 0) * num(mat && mat.ancho, 0)) / 10000; }
+
+/* Precio por m² de un material (planchas o m²). */
+function precioPorM2(mat) {
+  if (!mat) return 0;
+  if (mat.unidad === "plancha") {
+    const a = areaPlanchaM2(mat);
+    return a > 0 ? num(mat.precio, 0) / a : 0;
+  }
+  return num(mat.precio, 0);
+}
+
+/* Número de bisagras según el alto de la puerta (regla práctica de taller). */
+function bisagrasPorPuerta(altoCm) {
+  if (altoCm <= 90) return 2;
+  if (altoCm <= 160) return 3;
+  if (altoCm <= 220) return 4;
+  return 5;
+}
+
+/* Une la configuración general con la parte "congelada" de una cotización guardada. */
+function configEfectiva(config, cot) {
+  const base = Object.assign({}, CONFIG_DEFECTO, config || {});
+  const cong = (cot && cot.configCongelada) || {};
+  const out = Object.assign({}, base, cong);
+  out.tiempos = Object.assign({}, CONFIG_DEFECTO.tiempos, base.tiempos || {}, cong.tiempos || {});
+  return out;
+}
+
+/* Partes de la configuración que afectan el precio y se congelan al guardar. */
+function extraerConfigCongelable(config) {
+  const c = configEfectiva(config, null);
+  return {
+    tiempos: Object.assign({}, c.tiempos),
+    insumosPorPlancha: c.insumosPorPlancha,
+    alturaZocalo: c.alturaZocalo,
+    tapacantoCuerpoId: c.tapacantoCuerpoId,
+    tapacantoFrenteId: c.tapacantoFrenteId
+  };
+}
+
+/* ============================================================
+   CATÁLOGO DE PRECIOS
+   Busca materiales y herrajes por id. Si la cotización tiene
+   precios "congelados" (guardados el día que se cotizó), usa
+   esos primero; así una cotización antigua no cambia sola
+   cuando actualizas los precios.
+   ============================================================ */
+function crearCatalogo(materiales, herrajes, congelados) {
+  const snapM = (congelados && congelados.materiales) || {};
+  const snapH = (congelados && congelados.herrajes) || {};
+  const mapM = {}; (materiales || []).forEach(m => { mapM[m.id] = m; });
+  const mapH = {}; (herrajes || []).forEach(h => { mapH[h.id] = h; });
+  const lista = (base, mapa, snap) => {
+    const out = base.map(x => snap[x.id] || x);
+    Object.keys(snap).forEach(id => { if (!mapa[id]) out.push(snap[id]); });
+    return out;
+  };
+  return {
+    mat: id => snapM[id] || mapM[id] || null,
+    her: id => snapH[id] || mapH[id] || null,
+    listaMateriales: () => lista(materiales || [], mapM, snapM),
+    listaHerrajes: () => lista(herrajes || [], mapH, snapH),
+    congelado: !!congelados
+  };
+}
+
+/* Guarda una copia de los precios usados por la cotización. */
+function congelarPrecios(resultado, catalogo) {
+  const out = { materiales: {}, herrajes: {} };
+  resultado.lineasMat.forEach(l => { const m = catalogo.mat(l.materialId); if (m) out.materiales[l.materialId] = JSON.parse(JSON.stringify(m)); });
+  resultado.lineasHer.forEach(l => { const h = catalogo.her(l.herrajeId); if (h) out.herrajes[l.herrajeId] = JSON.parse(JSON.stringify(h)); });
+  return out;
+}
+
+/* ¿Algún precio congelado es distinto al precio actual de las Bases? */
+function preciosCambiaron(cot, materiales, herrajes, config) {
+  if (!cot || !cot.precios) return false;
+  const igual = (a, b) => b && num(a.precio) === num(b.precio) && a.unidad === b.unidad &&
+    num(a.largo) === num(b.largo) && num(a.ancho) === num(b.ancho);
+  const bm = {}; materiales.forEach(m => { bm[m.id] = m; });
+  const bh = {}; herrajes.forEach(h => { bh[h.id] = h; });
+  for (const id in cot.precios.materiales) if (!igual(cot.precios.materiales[id], bm[id])) return true;
+  for (const id in cot.precios.herrajes) if (!bh[id] || num(cot.precios.herrajes[id].precio) !== num(bh[id].precio)) return true;
+  if (cot.configCongelada && JSON.stringify(cot.configCongelada) !== JSON.stringify(extraerConfigCongelable(config))) return true;
+  return false;
+}
+
+/* ============================================================
+   MUEBLES Y COTIZACIONES NUEVAS
+   ============================================================ */
+function idCorto(prefijo) {
+  return prefijo + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/* Crea un mueble a partir de una plantilla. Si se pasa "actual",
+   conserva sus datos propios (id, color, materiales, extras...). */
+function muebleDesdePlantilla(p, actual) {
+  const base = {
+    id: idCorto("M"),
+    modo: "constructor",
+    descripcion: "", cantidad: 1, color: "",
+    matCuerpo: "mel18", matFrentes: "mel18", matFondo: "hdf3", espesor: 18,
+    matCubierta: "cubierta", tipoBisagra: "bis_suave", tipoCorredera: "corr_tel",
+    extrasMat: [], extrasHer: [],
+    horasManual: false, horas: { diseno: 0, fab: 0, inst: 0 }
+  };
+  const m = Object.assign(base, actual ? JSON.parse(JSON.stringify(actual)) : {});
+  Object.assign(m, {
+    tipo: p.tipo, alto: p.alto, ancho: p.ancho, prof: p.prof,
+    modulos: p.modulos, repisas: p.repisas, cajones: p.cajones, altoCajon: p.altoCajon,
+    puertas: p.puertas, tipoPuerta: p.tipoPuerta, barras: p.barras, base: p.base,
+    cubierta: !!p.cubierta, dificultad: p.dificultad || "media",
+    horasManual: false, modo: "constructor"
+  });
+  if (p.fondo === false) m.matFondo = "";
+  else if (!m.matFondo) m.matFondo = "hdf3";
+  return m;
+}
+
+function nuevaCotizacionVacia(config, plantillas) {
+  const c = configEfectiva(config, null);
+  const ahora = new Date().toISOString();
+  return {
+    id: idCorto("COT-"), numero: null, estado: "pendiente", version: 2,
+    creada: ahora, actualizada: ahora,
+    cliente: { nombre: "", telefono: "", correo: "", direccion: "", observaciones: "" },
+    muebles: [muebleDesdePlantilla((plantillas && plantillas[0]) || PLANTILLAS_DEFECTO[0])],
+    requiereInstalacion: true, requiereDespacho: false, despacho: 0, otros: 0,
+    parametros: {
+      mermaPct: c.mermaPct, indirectosPct: c.indirectosPct, imprevistosPct: c.imprevistosPct,
+      margenPct: c.margenPct, descuentoPct: c.descuentoPct, valorHora: c.valorHora,
+      ivaActivo: !!c.ivaActivo, planchasCompletas: !!c.planchasCompletas
+    },
+    precios: null, configCongelada: null, preciosFecha: null
+  };
+}
+
+/* ============================================================
+   1. GEOMETRÍA DEL MUEBLE
+   Todas las medidas en cm, con origen abajo a la izquierda.
+   La usan el despiece y el dibujo, así siempre coinciden.
+   ============================================================ */
+function geometria(m, config) {
+  const H = num(m.alto, 0), W = num(m.ancho, 0), D = num(m.prof, 0);
+  const e = (num(m.espesor, 18) || 18) / 10;
+  const N = Math.max(1, Math.round(num(m.modulos, 1)));
+  const R = Math.max(0, Math.round(num(m.repisas, 0)));
+  const C = Math.max(0, Math.round(num(m.cajones, 0)));
+  const hc = Math.max(5, num(m.altoCajon, 18));
+  const tipoPuerta = m.tipoPuerta || "ninguna";
+  const P = tipoPuerta === "ninguna" ? 0 : Math.max(0, Math.round(num(m.puertas, 0)));
+  const B = Math.max(0, Math.round(num(m.barras, 0)));
+  const z = m.base === "zocalo" ? num(config && config.alturaZocalo, 8) : 0;
+  const Wi = W - 2 * e;              // ancho interior
+  const Hi = H - 2 * e - z;          // alto interior
+  const Wm = (Wi - (N - 1) * e) / N; // ancho de cada módulo
+  const ok = H > 0 && W > 0 && D > 0 && Wi > 0 && Hi > 0 && Wm > 0;
+
+  const modulos = [];
+  for (let i = 0; i < N; i++) { const x0 = e + i * (Wm + e); modulos.push({ x0, x1: x0 + Wm }); }
+  const modCajones = C > 0 ? 0 : -1;  // los cajones van en el primer módulo
+  const pisoY = z + e, techoY = H - e;
+
+  // Puertas: zona que cubren
+  let puertas = null;
+  if (P > 0 && ok) {
+    let zona;
+    if (tipoPuerta === "corredera") zona = { x0: e, x1: W - e, y0: pisoY, y1: techoY };
+    else if (C > 0 && N > 1) zona = { x0: modulos[1].x0 - e / 2, x1: W, y0: z, y1: H }; // cajonera a la vista
+    else if (C > 0) zona = { x0: 0, x1: W, y0: Math.min(H, pisoY + C * hc), y1: H };     // cajones abajo, puerta arriba
+    else zona = { x0: 0, x1: W, y0: z, y1: H };
+    const anchoZona = zona.x1 - zona.x0, altoZona = zona.y1 - zona.y0;
+    puertas = tipoPuerta === "corredera"
+      ? { tipo: tipoPuerta, n: P, zona, ancho: anchoZona / P + 2, alto: altoZona - 1 }
+      : { tipo: tipoPuerta, n: P, zona, ancho: anchoZona / P - 0.3, alto: altoZona - 0.3 };
+  }
+
+  // Barras de colgar: desde el último módulo, evitando la cajonera
+  const barras = new Array(N).fill(0);
+  const candB = [];
+  for (let i = N - 1; i >= 0; i--) if (!(i === modCajones && N > 1)) candB.push(i);
+  if (!candB.length) candB.push(0);
+  for (let k = 0; k < B; k++) barras[candB[k % candB.length]]++;
+
+  // Repisas: primero en módulos sin barra
+  const repisas = new Array(N).fill(0);
+  let candR = [];
+  for (let i = 0; i < N; i++) if (!barras[i]) candR.push(i);
+  if (!candR.length) candR = modulos.map((_, i) => i);
+  candR.sort((a, b) => (a === modCajones) - (b === modCajones));
+  for (let k = 0; k < R; k++) repisas[candR[k % candR.length]]++;
+
+  return { ok, H, W, D, e, N, R, C, hc, P, B, z, Wi, Hi, Wm, modulos, modCajones,
+           pisoY, techoY, puertas, tipoPuerta, barras, repisas };
+}
+
+/* ============================================================
+   2. DESPIECE (lista de corte) — por UNA unidad del mueble
+   ============================================================ */
+function generarDespiece(m, g, catalogo) {
+  if (!g.ok) return [];
+  const piezas = [];
+  const cuerpo = m.matCuerpo, frente = m.matFrentes || m.matCuerpo, fondo = m.matFondo;
+  const add = (grupo, nombre, cant, largo, ancho, materialId, cantoCm, tipoCanto) => {
+    if (cant > 0 && largo > 0 && ancho > 0 && materialId) {
+      piezas.push({ grupo, nombre, cant, largo: r1(largo), ancho: r1(ancho), materialId, cantoCm: r1(cantoCm), tipoCanto });
+    }
+  };
+  const { H, W, D, e, N, R, C, hc, z, Wi, Hi, Wm } = g;
+
+  add("Cuerpo", "Lateral", 2, H, D, cuerpo, H, "cuerpo");
+  add("Cuerpo", "Techo", 1, Wi, D, cuerpo, Wi, "cuerpo");
+  add("Cuerpo", "Piso", 1, Wi, D, cuerpo, Wi, "cuerpo");
+  if (z) add("Cuerpo", "Zócalo", 1, Wi, z, cuerpo, Wi, "cuerpo");
+  if (N > 1) add("Cuerpo", "División", N - 1, Hi, D, cuerpo, Hi, "cuerpo");
+  if (R) add("Cuerpo", "Repisa", R, Wm - 0.2, D - 2, cuerpo, Wm - 0.2, "cuerpo");
+  if (fondo) {
+    // Si el fondo no cabe en una plancha, se hace en varias partes (práctica normal de taller)
+    const matF = catalogo && catalogo.mat(fondo);
+    let partes = 1;
+    if (matF && matF.unidad === "plancha") {
+      const L = num(matF.largo), A = num(matF.ancho);
+      const cabe = (l, a) => (l <= L && a <= A) || (l <= A && a <= L);
+      while (partes < 6 && !cabe(H - 0.5, (W - 0.5) / partes)) partes++;
+    }
+    add("Cuerpo", partes > 1 ? `Fondo (en ${partes} partes)` : "Fondo", partes, H - 0.5, (W - 0.5) / partes, fondo, 0, "");
+  }
+
+  if (C) {
+    const anchoCaja = Wm - 2.6;   // 1,3 cm por lado para las correderas
+    const largoCaja = D - 5;
+    add("Cajones", "Frente de cajón", C, Wm - 0.4, hc - 0.3, frente, 2 * ((Wm - 0.4) + (hc - 0.3)), "frente");
+    add("Cajones", "Costado de cajón", 2 * C, largoCaja, hc - 5, cuerpo, largoCaja, "cuerpo");
+    add("Cajones", "Contrafrente / trasera", 2 * C, anchoCaja - 2 * e, hc - 6, cuerpo, anchoCaja - 2 * e, "cuerpo");
+    add("Cajones", "Piso de cajón", C, anchoCaja, largoCaja, fondo || cuerpo, 0, "");
+  }
+
+  if (g.puertas) {
+    const p = g.puertas;
+    const nombre = p.tipo === "corredera" ? "Puerta corredera" : "Puerta batiente";
+    add("Puertas", nombre, p.n, p.alto, p.ancho, frente, 2 * (p.alto + p.ancho), "frente");
+  }
+  return piezas;
+}
+
+/* ============================================================
+   3a. CONSUMO DE MATERIAL de un mueble (ya × cantidad)
+   Devuelve { materialId: cantidad } en m² (tableros) o
+   m lineales (tapacantos y cubiertas).
+   ============================================================ */
+function consumoMueble(m, g, despiece, config) {
+  const q = Math.max(1, Math.round(num(m.cantidad, 1)));
+  const c = {};
+  const sumar = (id, v) => { if (id && v > 0) c[id] = (c[id] || 0) + v; };
+  despiece.forEach(p => {
+    sumar(p.materialId, p.cant * p.largo * p.ancho / 10000 * q);
+    if (p.cantoCm > 0) {
+      const idCanto = p.tipoCanto === "frente" ? config.tapacantoFrenteId : config.tapacantoCuerpoId;
+      sumar(idCanto, p.cant * p.cantoCm / 100 * q);
+    }
+  });
+  if (m.cubierta && m.matCubierta && g.ok) sumar(m.matCubierta, (g.W / 100) * q);
+  return c;
+}
+
+/* ============================================================
+   3b. HERRAJES AUTOMÁTICOS (ya × cantidad)
+   ============================================================ */
+function herrajesAuto(m, g, despiece) {
+  const q = Math.max(1, Math.round(num(m.cantidad, 1)));
+  const lista = [];
+  const add = (id, cant, motivo) => { if (id && cant > 0) lista.push({ herrajeId: id, cantidad: cant, motivo }); };
+  const p = g.puertas;
+  if (p && p.tipo === "batiente") {
+    const nb = bisagrasPorPuerta(p.alto);
+    add(m.tipoBisagra || "bis_suave", p.n * nb * q, `${p.n} puerta(s) × ${nb} bisagras`);
+    add("tirador", p.n * q, "1 por puerta");
+  }
+  if (p && p.tipo === "corredera") {
+    add("riel_corr", q, "sistema de correderas");
+    add("tirador", p.n * q, "1 por hoja");
+  }
+  if (g.C) {
+    add(m.tipoCorredera || "corr_tel", g.C * q, `1 par por cajón`);
+    add("tirador", g.C * q, "1 por cajón");
+  }
+  if (g.B) add("barra", g.B * q, "barra de colgar");
+  if (g.R) add("soporte", g.R * 2 * q, "2 pares por repisa");
+  if (m.base === "patas") add("pata", (4 + 2 * (g.N - 1)) * q, "patas regulables");
+  const piezas = despiece.reduce((s, x) => s + x.cant, 0);
+  if (piezas) add("tornillos", Math.max(1, Math.ceil(piezas / 30)) * q, `${piezas} piezas`);
+
+  // Agrupar por herraje
+  const agrupado = {};
+  lista.forEach(x => {
+    if (!agrupado[x.herrajeId]) agrupado[x.herrajeId] = { herrajeId: x.herrajeId, cantidad: 0, motivos: [] };
+    agrupado[x.herrajeId].cantidad += x.cantidad;
+    agrupado[x.herrajeId].motivos.push(x.motivo);
+  });
+  return Object.keys(agrupado).map(id => ({
+    herrajeId: id, cantidad: agrupado[id].cantidad, motivo: agrupado[id].motivos.join(" + ")
+  }));
+}
+
+/* ============================================================
+   3c. HORAS SUGERIDAS (ya × dificultad y × cantidad)
+   ============================================================ */
+function horasSugeridas(m, g, despiece, config) {
+  if (!g.ok) return { diseno: 0, fab: 0, inst: 0 };
+  const t = Object.assign({}, CONFIG_DEFECTO.tiempos, config.tiempos || {});
+  const f = (DIFICULTAD[m.dificultad] || DIFICULTAD.media).factor;
+  const q = Math.max(1, Math.round(num(m.cantidad, 1)));
+  const piezasCuerpo = despiece.filter(p => p.grupo === "Cuerpo").reduce((s, p) => s + p.cant, 0);
+  const bat = g.puertas && g.puertas.tipo === "batiente";
+  const corr = g.puertas && g.puertas.tipo === "corredera";
+  const diseno = (t.disenoBase + g.N * t.disenoPorModulo) * f;
+  const fab = (t.fabBase + piezasCuerpo * t.minPorPieza / 60 + g.C * t.porCajon +
+               (bat ? g.P * t.porPuerta : 0) + (corr ? t.correderas : 0) + (m.cubierta ? 0.5 : 0)) * f * q;
+  const inst = (t.instBase + g.N * t.instPorModulo + (corr ? 0.5 : 0) + (m.cubierta ? 0.5 : 0)) * f * q;
+  return { diseno: redondearHoras(diseno), fab: redondearHoras(fab), inst: redondearHoras(inst) };
+}
+
+/* ============================================================
+   3d. ALERTAS DE FABRICACIÓN (errores comunes que cuestan plata)
+   ============================================================ */
+function alertasMueble(m, g, despiece, catalogo) {
+  const a = [];
+  const nombre = m.tipo || "Mueble";
+  if (m.modo === "manual") return a;
+  if (!(num(m.alto) > 0 && num(m.ancho) > 0 && num(m.prof) > 0)) {
+    a.push({ nivel: "error", texto: `${nombre}: faltan medidas (alto, ancho y profundidad).` });
+    return a;
+  }
+  if (!g.ok) {
+    a.push({ nivel: "error", texto: `${nombre}: las medidas son muy pequeñas para tantos módulos o tanto zócalo.` });
+    return a;
+  }
+  if (g.C && g.C * g.hc > g.Hi + 0.01) {
+    a.push({ nivel: "error", texto: `${nombre}: no caben ${g.C} cajones de ${g.hc} cm (alto interior ${r1(g.Hi)} cm; caben ${Math.floor(g.Hi / g.hc)}).` });
+  }
+  if (g.C) {
+    const corr = catalogo.her(m.tipoCorredera || "corr_tel");
+    const largo = corr && /(\d+)\s*cm/.exec(corr.nombre);
+    if (largo && Number(largo[1]) > g.D - 5) {
+      const sugerido = Math.floor((g.D - 5) / 5) * 5;
+      a.push({ nivel: "aviso", texto: `${nombre}: con ${g.D} cm de profundidad no caben correderas de ${largo[1]} cm. Usa correderas de ${sugerido} cm (agrega ese herraje en Bases y selecciónalo).` });
+    }
+  }
+  if ((g.R || g.B) && g.Wm > 90) {
+    a.push({ nivel: "aviso", texto: `${nombre}: módulos de ${r1(g.Wm)} cm. Repisas o barras de más de 90 cm se pandean: agrega un módulo más.` });
+  }
+  if (g.puertas && g.puertas.tipo === "batiente" && g.puertas.ancho > 60) {
+    a.push({ nivel: "aviso", texto: `${nombre}: puertas de ${Math.round(g.puertas.ancho)} cm de ancho. Sobre 60 cm pesan y se descuadran: usa más puertas.` });
+  }
+  if (g.puertas && g.puertas.tipo === "corredera" && g.P < 2) {
+    a.push({ nivel: "aviso", texto: `${nombre}: las puertas correderas necesitan al menos 2 hojas.` });
+  }
+  const vistos = {};
+  despiece.forEach(p => {
+    const mat = catalogo.mat(p.materialId);
+    if (!mat) {
+      if (!vistos["x" + p.materialId]) a.push({ nivel: "error", texto: `${nombre}: el material "${p.materialId}" ya no existe en Bases.` });
+      vistos["x" + p.materialId] = 1;
+      return;
+    }
+    if (mat.unidad !== "plancha" || vistos[p.nombre]) return;
+    const L = num(mat.largo), A = num(mat.ancho);
+    const cabe = (p.largo <= L && p.ancho <= A) || (p.largo <= A && p.ancho <= L);
+    if (!cabe) {
+      vistos[p.nombre] = 1;
+      a.push({ nivel: "aviso", texto: `${nombre}: la pieza "${p.nombre}" (${p.largo} × ${p.ancho} cm) no cabe en una plancha de ${L} × ${A} cm. Necesita unión o material especial.` });
+    }
+  });
+  return a;
+}
+
+/* ============================================================
+   3e. "QUÉ INCLUYE" — texto para el cliente
+   ============================================================ */
+function textoIncluye(m, g, catalogo) {
+  if (m.modo === "manual" || !g.ok) return [];
+  // Nombre para usar dentro de una frase: sin notas entre paréntesis y sin
+  // pasar a minúsculas las siglas (MDF, HDF, PVC)
+  const nom = id => {
+    const x = catalogo.her(id) || catalogo.mat(id);
+    if (!x) return "";
+    const n = x.nombre.replace(/\s*\([^)]*\)/g, "").trim();
+    return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n;
+  };
+  const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const out = [];
+  if (g.N > 1) out.push(pl(g.N, "módulo", "módulos"));
+  if (g.R) out.push(pl(g.R, "repisa", "repisas"));
+  if (g.C) out.push(`${pl(g.C, "cajón", "cajones")} con ${nom(m.tipoCorredera || "corr_tel").replace(/\s*\(par\)/, "") || "correderas"}`);
+  if (g.puertas && g.puertas.tipo === "batiente") out.push(`${pl(g.P, "puerta", "puertas")} con ${nom(m.tipoBisagra || "bis_suave") || "bisagras"}`);
+  if (g.puertas && g.puertas.tipo === "corredera") out.push(`${pl(g.P, "puerta corredera", "puertas correderas")} con riel`);
+  if (g.B) out.push(pl(g.B, "barra de colgar", "barras de colgar"));
+  if (m.base === "zocalo") out.push("zócalo");
+  if (m.base === "patas") out.push("patas regulables");
+  if (m.matFondo) out.push(`fondo en ${nom(m.matFondo)}`);
+  if (m.cubierta && m.matCubierta) out.push(nom(m.matCubierta));
+  out.push("cantos sellados con tapacanto PVC");
+  return out;
+}
+
+/* ============================================================
+   4. COSTEO DE MATERIALES
+   Con "planchas completas" se cobran las planchas enteras que se
+   compran (la diferencia aparece como merma/sobrante).
+   ============================================================ */
+function costearMateriales(consumo, catalogo, p) {
+  const merma = num(p.mermaPct, 0) / 100;
+  return Object.keys(consumo).map(id => {
+    const cantidad = consumo[id];
+    const mat = catalogo.mat(id);
+    if (!mat) return { materialId: id, nombre: "(material no encontrado)", unidad: "", cantidad, planchas: 0, neto: 0, compra: 0, precio: 0 };
+    let neto, compra, planchas = 0;
+    const precio = num(mat.precio, 0);
+    if (mat.unidad === "plancha") {
+      const a = areaPlanchaM2(mat);
+      neto = a > 0 ? cantidad / a * precio : 0;
+      const necesarias = a > 0 ? cantidad * (1 + merma) / a : 0;
+      if (p.planchasCompletas) { planchas = Math.ceil(necesarias - 1e-9); compra = planchas * precio; }
+      else { planchas = necesarias; compra = neto * (1 + merma); }
+    } else if (mat.unidad === "un") {
+      neto = compra = cantidad * precio;
+    } else {
+      neto = cantidad * precio;
+      compra = neto * (1 + merma);
+    }
+    return { materialId: id, nombre: mat.nombre, unidad: mat.unidad, cantidad, planchas, neto, compra, precio };
+  });
+}
+
+/* ============================================================
+   5. LA FÓRMULA DE COTIZACIÓN
+   ------------------------------------------------------------
+   Materiales (neto) + Merma/sobrante + Herrajes + Insumos
+   + Mano de obra (diseño + fabricación) + Instalación
+   + Despacho + Otros                       = Subtotal de costos
+   + Gastos generales % + Imprevistos %     = Costo total
+   Precio neto = Costo total / (1 − Margen%)   ← margen REAL
+   − Descuento %  + IVA % (si está activo)  = PRECIO AL CLIENTE
+   ============================================================ */
+function calcularCotizacion(cot, config, catalogo) {
+  const cfg = configEfectiva(config, cot);
+  const pr = cot.parametros || {};
+  const p = {
+    mermaPct: num(pr.mermaPct, cfg.mermaPct),
+    indirectosPct: num(pr.indirectosPct, cfg.indirectosPct),
+    imprevistosPct: num(pr.imprevistosPct, cfg.imprevistosPct),
+    margenPct: Math.min(95, num(pr.margenPct, cfg.margenPct)),
+    descuentoPct: num(pr.descuentoPct, cfg.descuentoPct),
+    valorHora: num(pr.valorHora, cfg.valorHora),
+    ivaActivo: pr.ivaActivo !== undefined ? !!pr.ivaActivo : !!cfg.ivaActivo,
+    ivaPct: num(pr.ivaPct, cfg.ivaPct),
+    planchasCompletas: pr.planchasCompletas !== undefined ? !!pr.planchasCompletas : !!cfg.planchasCompletas
+  };
+
+  const consumoTotal = {};
+  const extras = [];
+  const herMap = {};
+  const horas = { diseno: 0, fab: 0, inst: 0 };
+  const alertas = [];
+
+  const muebles = (cot.muebles || []).map(m => {
+    const constructor = m.modo !== "manual";
+    const g = geometria(m, cfg);
+    const despiece = constructor ? generarDespiece(m, g, catalogo) : [];
+    const consumo = constructor ? consumoMueble(m, g, despiece, cfg) : {};
+    const herAuto = constructor ? herrajesAuto(m, g, despiece) : [];
+    const sug = constructor ? horasSugeridas(m, g, despiece, cfg) : { diseno: 0, fab: 0, inst: 0 };
+    const hs = m.horas || {};
+    const h = (m.horasManual || !constructor)
+      ? { diseno: num(hs.diseno, 0), fab: num(hs.fab, 0), inst: num(hs.inst, 0) }
+      : sug;
+
+    const herExtras = (m.extrasHer || []).map(l => ({ herrajeId: l.herrajeId, cantidad: num(l.cantidad, 0), motivo: "agregado a mano", extra: true }));
+    const herrajes = herAuto.concat(herExtras);
+    const extrasMat = (m.extrasMat || []).map(l => {
+      const mat = catalogo.mat(l.materialId);
+      const cant = num(l.cantidad, 0);
+      const precio = mat ? num(mat.precio, 0) : 0;
+      return { materialId: l.materialId, nombre: mat ? mat.nombre : "(material no encontrado)", unidad: mat ? mat.unidad : "",
+               cantidad: cant, planchas: mat && mat.unidad === "plancha" ? cant : 0, neto: cant * precio, compra: cant * precio, precio, extra: true };
+    });
+
+    Object.keys(consumo).forEach(id => { consumoTotal[id] = (consumoTotal[id] || 0) + consumo[id]; });
+    extras.push.apply(extras, extrasMat);
+    herrajes.forEach(x => { herMap[x.herrajeId] = (herMap[x.herrajeId] || 0) + x.cantidad; });
+    horas.diseno += h.diseno; horas.fab += h.fab; horas.inst += h.inst;
+    const al = alertasMueble(m, g, despiece, catalogo);
+    alertas.push.apply(alertas, al);
+
+    return { id: m.id, mueble: m, g, despiece, consumo, herrajes, horas: h, horasSugeridas: sug,
+             alertas: al, extrasMat, incluye: textoIncluye(m, g, catalogo) };
+  });
+
+  // Materiales
+  const lineasAuto = costearMateriales(consumoTotal, catalogo, p);
+  const lineasMat = lineasAuto.concat(extras);
+  const costoMateriales = lineasMat.reduce((s, l) => s + l.neto, 0);
+  const merma = lineasMat.reduce((s, l) => s + (l.compra - l.neto), 0);
+  const planchas = lineasMat.reduce((s, l) => s + (l.planchas || 0), 0);
+  const insumos = planchas * num(cfg.insumosPorPlancha, 0);
+
+  // Herrajes
+  const lineasHer = Object.keys(herMap).map(id => {
+    const h = catalogo.her(id);
+    const precio = h ? num(h.precio, 0) : 0;
+    return { herrajeId: id, nombre: h ? h.nombre : "(herraje no encontrado)", precio, cantidad: herMap[id], total: precio * herMap[id] };
+  });
+  const costoHerrajes = lineasHer.reduce((s, l) => s + l.total, 0);
+
+  // Mano de obra, instalación, despacho
+  const manoObra = (horas.diseno + horas.fab) * p.valorHora;
+  const instalacion = cot.requiereInstalacion ? horas.inst * p.valorHora : 0;
+  const despacho = cot.requiereDespacho ? num(cot.despacho, 0) : 0;
+  const otros = num(cot.otros, 0);
+
+  const subtotalCosto = costoMateriales + merma + costoHerrajes + insumos + manoObra + instalacion + despacho + otros;
+  const indirectos = subtotalCosto * p.indirectosPct / 100;
+  const imprevistos = (subtotalCosto + indirectos) * p.imprevistosPct / 100;
+  const costoTotal = subtotalCosto + indirectos + imprevistos;
+  const divisor = 1 - p.margenPct / 100;
+  const precioNeto = divisor > 0 ? costoTotal / divisor : costoTotal;
+  const descuento = precioNeto * p.descuentoPct / 100;
+  const netoFinal = precioNeto - descuento;
+  const iva = p.ivaActivo ? netoFinal * p.ivaPct / 100 : 0;
+  const total = netoFinal + iva;
+  const ganancia = netoFinal - costoTotal;
+  const gananciaPct = netoFinal > 0 ? ganancia / netoFinal * 100 : 0;
+
+  // Montos redondeados para mostrar: siempre suman exacto en el documento
+  const rSub = Math.round(precioNeto), rDesc = Math.round(descuento), rNeto = rSub - rDesc;
+  const rIva = p.ivaActivo ? Math.round(rNeto * p.ivaPct / 100) : 0;
+  const redondeado = { subtotal: rSub, descuento: rDesc, neto: rNeto, iva: rIva, total: rNeto + rIva };
+
+  // Reparto del precio (antes de descuento) entre los muebles, proporcional a su costo directo
+  const lineaPorId = {}; lineasAuto.forEach(l => { lineaPorId[l.materialId] = l; });
+  const directos = muebles.map(info => {
+    let mat = 0, mer = 0;
+    Object.keys(info.consumo).forEach(id => {
+      const l = lineaPorId[id];
+      if (l && consumoTotal[id] > 0) {
+        const parte = info.consumo[id] / consumoTotal[id];
+        mat += l.neto * parte; mer += (l.compra - l.neto) * parte;
+      }
+    });
+    info.extrasMat.forEach(l => { mat += l.neto; });
+    const her = info.herrajes.reduce((s, x) => { const hh = catalogo.her(x.herrajeId); return s + (hh ? num(hh.precio, 0) : 0) * x.cantidad; }, 0);
+    const lab = (info.horas.diseno + info.horas.fab + (cot.requiereInstalacion ? info.horas.inst : 0)) * p.valorHora;
+    const ins = (costoMateriales + merma) > 0 ? insumos * (mat + mer) / (costoMateriales + merma) : 0;
+    return mat + mer + her + lab + ins;
+  });
+  const sumaDirectos = directos.reduce((s, x) => s + x, 0);
+  let acumulado = 0;
+  muebles.forEach((info, i) => {
+    const parte = sumaDirectos > 0 ? directos[i] / sumaDirectos : 1 / muebles.length;
+    info.costoDirecto = directos[i];
+    info.precio = i === muebles.length - 1 ? rSub - acumulado : Math.round(rSub * parte);
+    acumulado += info.precio;
+  });
+
+  // Alertas generales
+  if (!muebles.length) alertas.push({ nivel: "error", texto: "La cotización no tiene muebles." });
+  if (lineasMat.some(l => l.cantidad > 0 && l.precio === 0)) alertas.push({ nivel: "aviso", texto: "Hay materiales con precio $0. Revisa la pestaña Bases." });
+  if (lineasHer.some(l => l.cantidad > 0 && l.precio === 0)) alertas.push({ nivel: "aviso", texto: "Hay herrajes con precio $0. Revisa la pestaña Bases." });
+  if (p.valorHora <= 0) alertas.push({ nivel: "aviso", texto: "El valor hora está en $0: la mano de obra no se está cobrando." });
+  const minimo = num(cfg.margenMinimoPct, 0);
+  if (netoFinal > 0 && gananciaPct < minimo) {
+    alertas.push({ nivel: "error", texto: `Margen real de ${Math.round(gananciaPct)}%: está bajo tu mínimo de ${minimo}%. Revisa el descuento o el margen.` });
+  }
+
+  return {
+    muebles, lineasMat, lineasHer, horas, planchas,
+    costoMateriales, merma, costoHerrajes, insumos, manoObra, instalacion, despacho, otros,
+    subtotalCosto, indirectos, imprevistos, costoTotal,
+    precioNeto, descuento, netoFinal, iva, total, ganancia, gananciaPct, redondeado,
+    alertas, parametros: p
+  };
+}
+
+/* ============================================================
+   6. MIGRACIÓN DE DATOS DE LA VERSIÓN 1
+   Convierte lo guardado con la primera versión del cotizador.
+   ============================================================ */
+const MATERIALES_V1 = {
+  mel15: 9000, mel18: 10500, mdf15: 8500, mdf18: 10000, ter15: 12000, pino: 18000, cubierta: 25000, tapacanto: 400
+};
+
+function migrarDatosV1(d) {
+  const out = JSON.parse(JSON.stringify(d));
+  // Materiales sin editar desde la v1 → se reemplazan por la versión nueva
+  const aPlancha = {}; // id → área de la plancha (para convertir m² en planchas)
+  out.materiales = (out.materiales || []).map(m => {
+    const nuevo = MATERIALES_DEFECTO.find(x => x.id === m.id);
+    const sinEditar = MATERIALES_V1[m.id] !== undefined && num(m.precio) === MATERIALES_V1[m.id] && m.unidad !== "plancha";
+    if (!(nuevo && sinEditar)) return m;
+    if (m.unidad === "m2" && nuevo.unidad === "plancha") aPlancha[m.id] = areaPlanchaM2(nuevo);
+    return JSON.parse(JSON.stringify(nuevo));
+  });
+  MATERIALES_DEFECTO.forEach(m => { if (!out.materiales.some(x => x.id === m.id)) out.materiales.push(JSON.parse(JSON.stringify(m))); });
+  // Herrajes nuevos
+  out.herrajes = out.herrajes || [];
+  HERRAJES_DEFECTO.forEach(h => { if (!out.herrajes.some(x => x.id === h.id)) out.herrajes.push(JSON.parse(JSON.stringify(h))); });
+  // Plantillas: la v1 solo tenía horas; se reemplazan por las del constructor
+  if (!out.plantillas || !out.plantillas.length || out.plantillas[0].modulos === undefined) {
+    out.plantillas = JSON.parse(JSON.stringify(PLANTILLAS_DEFECTO));
+  }
+  out.cotizaciones = (out.cotizaciones || []).map(c => {
+    if (c.version >= 2) return c;
+    const nueva = migrarCotizacionV1(c);
+    nueva.muebles.forEach(m => m.extrasMat.forEach(l => {
+      if (aPlancha[l.materialId]) l.cantidad = Math.round(num(l.cantidad) / aPlancha[l.materialId] * 100) / 100;
+    }));
+    return nueva;
+  });
+  return out;
+}
+
+function migrarCotizacionV1(c) {
+  const pro = c.proyecto || {}, fm = c.formulario || {}, cli = c.cliente || {};
+  const difKey = Object.keys(DIFICULTAD).find(k => DIFICULTAD[k].etiqueta === pro.dificultad) || "media";
+  const f = DIFICULTAD[difKey].factor; // en la v1 las horas se multiplicaban por la dificultad
+  const mueble = {
+    id: idCorto("M"), modo: "manual",
+    tipo: pro.tipo || "Mueble", descripcion: pro.descripcion || "", cantidad: num(pro.cantidad, 1) || 1,
+    alto: pro.alto || "", ancho: pro.ancho || "", prof: pro.prof || "", color: pro.color || "", dificultad: difKey,
+    matCuerpo: "mel18", matFrentes: "mel18", matFondo: "hdf3", espesor: 18, matCubierta: "cubierta",
+    tipoBisagra: "bis_suave", tipoCorredera: "corr_tel",
+    modulos: 1, repisas: 0, cajones: 0, altoCajon: 18, puertas: 0, tipoPuerta: "ninguna", barras: 0, base: "ninguna", cubierta: false,
+    extrasMat: (c.lineasMat || []).map(l => ({ materialId: l.materialId, cantidad: l.cantidad })),
+    extrasHer: (c.lineasHer || []).map(l => ({ herrajeId: l.herrajeId, cantidad: l.cantidad })),
+    horasManual: true,
+    horas: { diseno: r1(num(fm.hDiseno) * f), fab: r1(num(fm.hFab) * f), inst: r1(num(fm.hInst) * f) }
+  };
+  const r = c.resultado || {};
+  return {
+    id: c.id, numero: c.numero || null, estado: c.estado || "pendiente", version: 2,
+    creada: c.fecha || new Date().toISOString(), actualizada: c.fecha || new Date().toISOString(),
+    cliente: { nombre: cli.nombre || "", telefono: cli.telefono || "", correo: cli.correo || "", direccion: cli.direccion || "", observaciones: cli.observaciones || "" },
+    muebles: [mueble],
+    requiereInstalacion: !!pro.requiereInstalacion, requiereDespacho: !!pro.requiereDespacho,
+    despacho: num(fm.despacho, 0), otros: num(fm.otros, 0),
+    parametros: {
+      mermaPct: num(fm.merma, CONFIG_DEFECTO.mermaPct), indirectosPct: num(fm.indirectos, CONFIG_DEFECTO.indirectosPct),
+      imprevistosPct: num(fm.imprevistos, CONFIG_DEFECTO.imprevistosPct), margenPct: num(fm.margen, CONFIG_DEFECTO.margenPct),
+      descuentoPct: num(fm.descuento, 0), valorHora: num(fm.valorHora, CONFIG_DEFECTO.valorHora),
+      ivaActivo: !!fm.ivaActivo, planchasCompletas: false
+    },
+    precios: null, configCongelada: null, preciosFecha: null,
+    resumen: { total: num(r.total, 0), neto: num(r.netoFinal, 0), costo: num(r.costoTotal, 0), muebles: [mueble.tipo] }
+  };
+}
+
+</script>
+  <script>
+/* ============================================================
+   MAVIMUEBLES — Cotizador
+   Archivo: js/dibujo.js
+   ------------------------------------------------------------
+   Dibuja la vista frontal del mueble (SVG) a medida que se
+   ingresan los datos: módulos, repisas, cajones, barras,
+   puertas, zócalo/patas, cubierta y cotas.
+   Usa la misma geometría que el despiece (js/calculo.js),
+   así el dibujo y el precio siempre coinciden.
+   ============================================================ */
+
+/* Colores reconocidos en el campo "Color / terminación".
+   Ej: "Blanco / Roble" → cuerpo blanco, frentes roble. */
+const COLORES_MADERA = {
+  blanco: "#f4f2ec", negro: "#3a3a3a", gris: "#a3a3a3", grafito: "#5a5a5a", humo: "#8f8b85",
+  roble: "#c19a6b", nogal: "#7a5236", cerezo: "#9b4a2e", wengue: "#4a3326", wenge: "#4a3326",
+  haya: "#d9a56b", pino: "#e3c393", natural: "#d8b58a", caoba: "#7b3f2a", teca: "#a86f3c",
+  beige: "#e6d7bd", arena: "#d8c7a3", azul: "#4d6b8a", verde: "#6f8a6a", rojo: "#a8453c"
+};
+
+function coloresDesdeTexto(texto) {
+  const encontrados = [];
+  String(texto || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .split(/[^a-z]+/).forEach(p => { if (COLORES_MADERA[p]) encontrados.push(COLORES_MADERA[p]); });
+  return encontrados;
+}
+
+/* Aclara (+) u oscurece (−) un color hex. */
+function tono(hex, cantidad) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v =>
+    Math.max(0, Math.min(255, Math.round(cantidad > 0 ? v + (255 - v) * cantidad : v * (1 + cantidad)))));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+function escaparSvg(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+/* ------------------------------------------------------------
+   dibujarMueble(mueble, config, { puertas: true, cotas: true })
+   Devuelve el SVG como texto.
+   ------------------------------------------------------------ */
+function dibujarMueble(m, config, opciones) {
+  const op = Object.assign({ puertas: true, cotas: true }, opciones || {});
+  const g = geometria(m, config || CONFIG_DEFECTO);
+  if (m.modo === "manual") {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90" class="dibujo" role="img" aria-label="Mueble en modo manual">
+      <text x="100" y="42" text-anchor="middle" font-size="9" fill="#8a7a66" font-family="system-ui,sans-serif">Modo manual: sin dibujo</text>
+      <text x="100" y="56" text-anchor="middle" font-size="7" fill="#a89a88" font-family="system-ui,sans-serif">Cambia a "Constructor" para verlo</text></svg>`;
+  }
+  if (!g.ok) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90" class="dibujo" role="img" aria-label="Faltan medidas">
+      <text x="100" y="48" text-anchor="middle" font-size="9" fill="#8a7a66" font-family="system-ui,sans-serif">Ingresa alto, ancho y profundidad</text></svg>`;
+  }
+
+  const { H, W, D, e, z } = g;
+  const colores = coloresDesdeTexto(m.color);
+  const cCuerpo = colores[0] || "#d9bc94";
+  const cFrente = colores[1] || colores[0] || "#c79a6b";
+  const cInterior = tono(cCuerpo, cCuerpo === COLORES_MADERA.blanco ? -0.08 : 0.35);
+  const cBorde = "#4a3220";
+
+  const fs = Math.max(W, H) / 20;                 // tamaño de letra (en cm)
+  const cub = m.cubierta ? 3 : 0;
+  const patas = m.base === "patas" ? 10 : 0;
+  const padL = fs * 0.8;
+  const padR = op.cotas ? fs * 2.6 : fs * 0.8;
+  const padT = (op.cotas ? fs * 2.4 : fs * 0.8) + cub;
+  const padB = patas + (op.cotas ? fs * 2 : fs * 0.8);
+  const f = v => Math.round(v * 100) / 100;
+  const Y = y => H - y;                           // el SVG mide hacia abajo; el mueble, hacia arriba
+  const trazo = `stroke="${cBorde}" stroke-width="1.2" vector-effect="non-scaling-stroke"`;
+  const s = [];
+  const rect = (x, y, w, h, attrs) => { if (w > 0 && h > 0) s.push(`<rect x="${f(x)}" y="${f(Y(y + h))}" width="${f(w)}" height="${f(h)}" ${attrs}/>`); };
+  const linea = (x1, y1, x2, y2, attrs) => s.push(`<line x1="${f(x1)}" y1="${f(Y(y1))}" x2="${f(x2)}" y2="${f(Y(y2))}" ${attrs}/>`);
+  const texto = (x, y, t, extra) => s.push(`<text x="${f(x)}" y="${f(y)}" font-size="${f(fs)}" text-anchor="middle" fill="#3b2a1a" font-family="system-ui,sans-serif" ${extra || ""}>${escaparSvg(t)}</text>`);
+  const tirador = `stroke="#2d2016" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"`;
+
+  // Interior y cuerpo
+  rect(0, 0, W, H, `fill="${cInterior}" ${trazo}`);
+  rect(0, 0, e, H, `fill="${cCuerpo}" ${trazo}`);
+  rect(W - e, 0, e, H, `fill="${cCuerpo}" ${trazo}`);
+  rect(e, H - e, W - 2 * e, e, `fill="${cCuerpo}" ${trazo}`);
+  rect(e, z, W - 2 * e, e, `fill="${cCuerpo}" ${trazo}`);
+  if (z) rect(e, 0, W - 2 * e, z, `fill="${tono(cCuerpo, -0.25)}" ${trazo}`);
+  for (let i = 1; i < g.N; i++) rect(g.modulos[i].x0 - e, g.pisoY, e, g.techoY - g.pisoY, `fill="${cCuerpo}" ${trazo}`);
+
+  // Cajones (primer módulo)
+  if (g.C) {
+    const md = g.modulos[0], w = md.x1 - md.x0;
+    for (let k = 0; k < g.C; k++) {
+      const y = g.pisoY + k * g.hc;
+      if (y + g.hc > g.techoY + 0.01) break;
+      rect(md.x0 + 0.3, y + 0.2, w - 0.6, g.hc - 0.4, `fill="${cFrente}" ${trazo}`);
+      linea(md.x0 + w * 0.38, y + g.hc / 2, md.x0 + w * 0.62, y + g.hc / 2, tirador);
+    }
+  }
+
+  // Repisas y barras por módulo
+  g.modulos.forEach((md, i) => {
+    const w = md.x1 - md.x0;
+    let abajo = i === g.modCajones ? g.pisoY + g.C * g.hc : g.pisoY;
+    let arriba = g.techoY;
+    let r = g.repisas[i];
+    if (g.barras[i]) {
+      let yBarra = arriba - 12;
+      if (r > 0 && arriba - abajo > 60) { rect(md.x0, arriba - 30, w, e, `fill="${cCuerpo}" ${trazo}`); r--; yBarra = arriba - 38; }
+      if (yBarra > abajo + 10) {
+        linea(md.x0 + 1, yBarra, md.x1 - 1, yBarra, `stroke="#8d8d8d" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"`);
+        // perchas
+        const nPerchas = Math.max(1, Math.min(5, Math.floor(w / 18)));
+        for (let k = 1; k <= nPerchas; k++) {
+          const x = md.x0 + w * k / (nPerchas + 1);
+          linea(x, yBarra, x, yBarra - 4, `stroke="#9a9a9a" stroke-width="1" vector-effect="non-scaling-stroke"`);
+          linea(x - 7, yBarra - 8, x, yBarra - 4, `stroke="#9a9a9a" stroke-width="1" vector-effect="non-scaling-stroke"`);
+          linea(x + 7, yBarra - 8, x, yBarra - 4, `stroke="#9a9a9a" stroke-width="1" vector-effect="non-scaling-stroke"`);
+        }
+      }
+      arriba = Math.max(abajo, yBarra - 100); // espacio para ropa colgada
+    }
+    if (r > 0 && arriba - abajo > 5) {
+      for (let k = 1; k <= r; k++) rect(md.x0, abajo + (arriba - abajo) * k / (r + 1) - e / 2, w, e, `fill="${cCuerpo}" ${trazo}`);
+    }
+  });
+
+  // Puertas (semitransparentes para ver el interior)
+  if (op.puertas && g.puertas) {
+    const P = g.puertas, zn = P.zona, n = P.n;
+    const anchoHoja = (zn.x1 - zn.x0) / n;
+    for (let j = 0; j < n; j++) {
+      const x = zn.x0 + j * anchoHoja;
+      if (P.tipo === "batiente") {
+        rect(x + 0.15, zn.y0 + 0.15, anchoHoja - 0.3, zn.y1 - zn.y0 - 0.3, `fill="${cFrente}" fill-opacity=".5" ${trazo}`);
+        const bisagraIzq = n === 1 ? true : j % 2 === 0;
+        const xAbre = bisagraIzq ? x + anchoHoja : x, xBis = bisagraIzq ? x : x + anchoHoja;
+        const yMedio = (zn.y0 + zn.y1) / 2;
+        const guion = `stroke="${cBorde}" stroke-width=".8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" opacity=".7"`;
+        linea(xAbre, zn.y1, xBis, yMedio, guion);
+        linea(xAbre, zn.y0, xBis, yMedio, guion);
+        const xt = bisagraIzq ? x + anchoHoja - 3 : x + 3;
+        const largoT = Math.min(12, (zn.y1 - zn.y0) / 4);
+        linea(xt, yMedio - largoT / 2, xt, yMedio + largoT / 2, tirador);
+      } else {
+        const xh = j === 0 ? x : x - 1, wh = anchoHoja + (j === 0 || j === n - 1 ? 1 : 2);
+        rect(xh, zn.y0, wh, zn.y1 - zn.y0, `fill="${j % 2 ? tono(cFrente, -0.12) : cFrente}" fill-opacity=".5" ${trazo}`);
+        const xt = j % 2 ? xh + 4 : xh + wh - 4, yMedio = (zn.y0 + zn.y1) / 2;
+        linea(xt, yMedio - 10, xt, yMedio + 10, tirador);
+      }
+    }
+  }
+
+  // Cubierta y patas
+  if (cub) rect(-1, H, W + 2, cub, `fill="#6d6a66" ${trazo}`);
+  if (patas) {
+    const xs = [3, W - 6];
+    for (let i = 1; i < g.N; i++) xs.push(g.modulos[i].x0 - e / 2 - 1.5);
+    xs.forEach(x => rect(x, -patas, 3, patas, `fill="#555" stroke="none"`));
+  }
+
+  // Cotas
+  if (op.cotas) {
+    const cota = `stroke="#6b5a48" stroke-width="1" vector-effect="non-scaling-stroke"`;
+    const yT = H + cub + fs * 0.9, t = fs * 0.35;
+    linea(0, yT, W, yT, cota); linea(0, yT - t, 0, yT + t, cota); linea(W, yT - t, W, yT + t, cota);
+    texto(W / 2, Y(yT) - fs * 0.35, `${f(W)} cm`);
+    const xR = W + fs * 0.9;
+    linea(xR, 0, xR, H, cota); linea(xR - t, 0, xR + t, 0, cota); linea(xR - t, H, xR + t, H, cota);
+    const cy = Y(H / 2);
+    texto(xR + fs * 1.1, cy, `${f(H)} cm`, `transform="rotate(-90 ${f(xR + fs * 1.1)} ${f(cy)})"`);
+    const q = Math.max(1, Math.round(num(m.cantidad, 1)));
+    texto(W / 2, Y(-patas) + fs * 1.5, `Prof. ${f(D)} cm${q > 1 ? ` · ${q} unidades` : ""}`, `fill="#6b5a48"`);
+  }
+
+  const vb = [-padL, -padT, W + padL + padR, H + padT + padB].map(f).join(" ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="dibujo" role="img" aria-label="Vista frontal: ${escaparSvg(m.tipo)} de ${f(W)} × ${f(H)} cm" preserveAspectRatio="xMidYMid meet">${s.join("")}</svg>`;
+}
+
+</script>
+  <script>
+/* ============================================================
+   MAVIMUEBLES — Cotizador
+   Archivo: js/app.js
+   ------------------------------------------------------------
+   La aplicación: conecta los formularios con el motor de
+   cálculo (js/calculo.js) y el dibujo (js/dibujo.js), guarda en
+   el navegador (localStorage), arma el historial, las bases
+   editables y el documento de cotización para imprimir/PDF.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- Atajos ---------- */
+  const $ = (id) => document.getElementById(id);
+  const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
+  const copia = (o) => JSON.parse(JSON.stringify(o));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const getPath = (o, p) => p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o);
+  const setPath = (o, p, v) => {
+    const ks = p.split("."); let a = o;
+    ks.slice(0, -1).forEach(k => { if (a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; });
+    a[ks[ks.length - 1]] = v;
+  };
+  const fechaCorta = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("es-CL"); };
+  const dec = (x, n) => (Math.round(x * Math.pow(10, n)) / Math.pow(10, n)).toLocaleString("es-CL");
+
+  /* ---------- Guardado en el navegador ---------- */
+  const K = {
+    config: "mavi_config", materiales: "mavi_materiales", herrajes: "mavi_herrajes",
+    plantillas: "mavi_plantillas", cotizaciones: "mavi_cotizaciones", version: "mavi_version"
+  };
+  function leer(clave) {
+    try { const v = localStorage.getItem(clave); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+  function guardar(clave, valor) {
+    try { localStorage.setItem(clave, JSON.stringify(valor)); return true; }
+    catch (e) { toast("No se pudo guardar en este navegador (almacenamiento lleno o bloqueado). Descarga un respaldo en Ajustes.", "error"); return false; }
+  }
+
+  function normalizarConfig(c) {
+    const out = Object.assign(copia(CONFIG_DEFECTO), c || {});
+    out.tiempos = Object.assign({}, CONFIG_DEFECTO.tiempos, (c && c.tiempos) || {});
+    out.empresa = Object.assign(copia(EMPRESA_DEFECTO), (c && c.empresa) || {});
+    out.gastosGenerales = Object.assign({
+      arriendo: 0, servicios: 0, telefono: 0, vehiculo: 0, otros: 0,
+      herramientasValor: 0, herramientasMeses: 36, costoDirectoMes: 0
+    }, (c && c.gastosGenerales) || {});
+    return out;
+  }
+
+  /* Carga lo guardado y, si viene de la versión 1, lo actualiza. */
+  function cargarDatos() {
+    const g = {
+      config: leer(K.config), materiales: leer(K.materiales), herrajes: leer(K.herrajes),
+      plantillas: leer(K.plantillas), cotizaciones: leer(K.cotizaciones)
+    };
+    const hayAlgo = Object.keys(g).some(k => g[k] !== null);
+    const version = leer(K.version) || (hayAlgo ? 1 : VERSION_DATOS);
+    let d = {
+      config: normalizarConfig(g.config),
+      materiales: g.materiales || copia(MATERIALES_DEFECTO),
+      herrajes: g.herrajes || copia(HERRAJES_DEFECTO),
+      plantillas: g.plantillas || copia(PLANTILLAS_DEFECTO),
+      cotizaciones: g.cotizaciones || []
+    };
+    const migrado = hayAlgo && version < 2;
+    if (migrado) d = Object.assign(d, migrarDatosV1(d));
+    if (migrado || !hayAlgo) {
+      guardar(K.config, d.config); guardar(K.materiales, d.materiales); guardar(K.herrajes, d.herrajes);
+      guardar(K.plantillas, d.plantillas); guardar(K.cotizaciones, d.cotizaciones);
+      guardar(K.version, VERSION_DATOS);
+    }
+    d.migrado = migrado;
+    return d;
+  }
+
+  /* ---------- Estado en memoria ---------- */
+  const datos = cargarDatos();
+  const estado = {
+    config: datos.config,
+    materiales: datos.materiales,
+    herrajes: datos.herrajes,
+    plantillas: datos.plantillas,
+    cotizaciones: datos.cotizaciones,
+    cot: null,          // cotización en edición (copia de trabajo)
+    sel: 0,             // mueble seleccionado
+    res: null,          // último resultado del cálculo
+    sucio: false,       // hay cambios sin guardar
+    verPuertas: true,
+    filtroEstado: "todos",
+    busqueda: ""
+  };
+
+  const fmt = (v) => formatearDinero(v, estado.config);
+  const catalogo = () => crearCatalogo(estado.materiales, estado.herrajes, estado.cot && estado.cot.precios);
+  const cfgEf = () => configEfectiva(estado.config, estado.cot);
+  const muebleSel = () => estado.cot.muebles[estado.sel];
+
+  /* ============================================================
+     NAVEGACIÓN
+     ============================================================ */
+  function mostrarVista(nombre) {
+    document.body.dataset.vista = nombre;
+    $$(".vista").forEach(v => { v.hidden = v.id !== "vista-" + nombre; });
+    $$(".tab").forEach(t => t.classList.toggle("tab--activa", t.dataset.vista === nombre));
+    if (nombre === "inicio") renderPanel();
+    if (nombre === "cotizar") pintarMueble();
+    if (nombre === "historial") renderHistorial();
+    if (nombre === "bases") renderBases();
+    if (nombre === "ajustes") cargarAjustes();
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-vista]");
+    if (b) mostrarVista(b.dataset.vista);
+  });
+
+  /* ============================================================
+     INICIO
+     ============================================================ */
+  function init() {
+    aplicarMarca();
+    estado.cot = nuevaCotizacionVacia(estado.config, estado.plantillas);
+    bindCotizar();
+    bindHistorial();
+    bindBases();
+    bindAjustes();
+    pintarCotizacion();
+    mostrarVista("cotizar");
+    if (datos.migrado) toast("Actualizamos tus datos a la nueva versión del cotizador.", "ok");
+  }
+
+  function aplicarMarca() {
+    const em = estado.config.empresa;
+    $("cabNombre").textContent = em.nombre || "Mavimuebles";
+    $("cabEslogan").textContent = em.eslogan || "";
+    $("inicioNombre").textContent = em.nombre || "Mavimuebles";
+  }
+
+  function marcarSucio() { estado.sucio = true; $("sinGuardar").hidden = false; }
+
+  /* ============================================================
+     COTIZAR — pintar formulario desde el estado
+     ============================================================ */
+  function pintarCotizacion() {
+    const c = estado.cot;
+    $$("[data-c]").forEach(el => { el.value = c.cliente[el.dataset.c] || ""; });
+    $("qInstalacion").checked = !!c.requiereInstalacion;
+    $("qDespacho").checked = !!c.requiereDespacho;
+    $("qCostoDespacho").value = c.despacho || 0;
+    $("qOtros").value = c.otros || 0;
+    $$("[data-p]").forEach(el => {
+      const v = c.parametros[el.dataset.p];
+      if (el.type === "checkbox") el.checked = !!v; else el.value = v === undefined ? "" : v;
+    });
+    $("nuevoTipo").innerHTML = estado.plantillas.map(p => `<option>${esc(p.tipo)}</option>`).join("");
+    pintarCabecera();
+    pintarMueble();
+  }
+
+  function pintarCabecera() {
+    const c = estado.cot;
+    $("tituloCotizar").textContent = c.numero ? `Cotización N° ${c.numero}` : "Nueva cotización";
+    const pill = $("estadoActual");
+    pill.hidden = !c.numero;
+    if (c.numero) {
+      pill.className = "pill pill--" + c.estado;
+      pill.textContent = (ESTADOS.find(e => e.id === c.estado) || ESTADOS[0]).etiqueta;
+    }
+    $("sinGuardar").hidden = !estado.sucio;
+    const cambio = preciosCambiaron(c, estado.materiales, estado.herrajes, estado.config);
+    $("bannerPrecios").hidden = !cambio;
+    if (cambio) $("bannerTexto").textContent =
+      `Esta cotización usa los precios del ${fechaCorta(c.preciosFecha || c.creada)}. Desde entonces cambiaron algunos precios o tiempos en Bases/Ajustes.`;
+  }
+
+  function opciones(lista, valor, vacio) {
+    let html = vacio ? `<option value="">${esc(vacio)}</option>` : "";
+    const ids = lista.map(x => x.id);
+    if (valor && ids.indexOf(valor) < 0) html += `<option value="${esc(valor)}">(${esc(valor)} — no existe en Bases)</option>`;
+    return html + lista.map(x => `<option value="${esc(x.id)}"${x.id === valor ? " selected" : ""}>${esc(x.nombre)}</option>`).join("");
+  }
+
+  function poblarSelectsMueble(m) {
+    const cat = catalogo();
+    const mats = cat.listaMateriales();
+    const tableros = mats.filter(x => x.unidad === "plancha" || x.unidad === "m2");
+    const lineales = mats.filter(x => x.unidad === "ml");
+    const hers = cat.listaHerrajes();
+    const bisagras = hers.filter(h => /bisagra/i.test(h.nombre));
+    const correderas = hers.filter(h => /corredera/i.test(h.nombre) && !/riel/i.test(h.nombre));
+
+    const tipos = estado.plantillas.map(p => p.tipo);
+    if (tipos.indexOf(m.tipo) < 0) tipos.unshift(m.tipo);
+    $("mTipo").innerHTML = tipos.map(t => `<option${t === m.tipo ? " selected" : ""}>${esc(t)}</option>`).join("");
+    $("mMatCuerpo").innerHTML = opciones(tableros, m.matCuerpo);
+    $("mMatFrentes").innerHTML = opciones(tableros, m.matFrentes);
+    $("mMatFondo").innerHTML = opciones(tableros, m.matFondo, "(sin fondo)");
+    $("mMatCubierta").innerHTML = opciones(lineales, m.matCubierta);
+    $("mTipoBisagra").innerHTML = opciones(bisagras.length ? bisagras : hers, m.tipoBisagra);
+    $("mTipoCorredera").innerHTML = opciones(correderas.length ? correderas : hers, m.tipoCorredera);
+    $("mDificultad").innerHTML = Object.keys(DIFICULTAD).map(k =>
+      `<option value="${k}"${k === m.dificultad ? " selected" : ""}>${DIFICULTAD[k].etiqueta} (×${DIFICULTAD[k].factor} horas)</option>`).join("");
+  }
+
+  function pintarMueble() {
+    if (!estado.cot) return;
+    if (estado.sel >= estado.cot.muebles.length) estado.sel = estado.cot.muebles.length - 1;
+    const m = muebleSel();
+    poblarSelectsMueble(m);
+    $$("[data-m]").forEach(el => {
+      const v = getPath(m, el.dataset.m);
+      if (el.type === "radio") el.checked = el.value === (m.modo || "constructor");
+      else if (el.type === "checkbox") el.checked = !!v;
+      else el.value = (v === undefined || v === null) ? "" : v;
+    });
+    $("bloqueConstructor").hidden = m.modo === "manual";
+    $("tituloMueble").textContent = `Mueble ${estado.sel + 1}: ${m.tipo}`;
+    actualizarHabilitados(m);
+    renderExtras();
+    recalcular();
+  }
+
+  function actualizarHabilitados(m) {
+    const sinPuertas = m.tipoPuerta === "ninguna";
+    $("mPuertas").disabled = sinPuertas;
+    $$('[data-step="puertas"]').forEach(b => { b.disabled = sinPuertas; });
+    $("mAltoCajon").disabled = !num(m.cajones);
+    $("mMatCubierta").disabled = !m.cubierta;
+    $("mTipoBisagra").disabled = m.tipoPuerta !== "batiente";
+    $("mTipoCorredera").disabled = !num(m.cajones);
+  }
+
+  /* ---------- Materiales y herrajes agregados a mano ---------- */
+  function renderExtras() {
+    const m = muebleSel(), cat = catalogo();
+    const mats = cat.listaMateriales(), hers = cat.listaHerrajes();
+    $("lineasMateriales").innerHTML = m.extrasMat.length ? m.extrasMat.map((l, i) => `
+      <div class="linea" data-i="${i}">
+        <select class="ex-mat" aria-label="Material">${mats.map(x => `<option value="${esc(x.id)}"${x.id === l.materialId ? " selected" : ""}>${esc(x.nombre)} (${unidadTexto(x.unidad)})</option>`).join("")}</select>
+        <input class="ex-cant" type="number" min="0" step="0.01" value="${esc(l.cantidad)}" aria-label="Cantidad">
+        <span class="linea__total"></span>
+        <button class="linea__quitar" type="button" data-quitar-mat="${i}" aria-label="Quitar">×</button>
+      </div>`).join("") : `<p class="vacio">Sin materiales adicionales.</p>`;
+    $("lineasHerrajes").innerHTML = m.extrasHer.length ? m.extrasHer.map((l, i) => `
+      <div class="linea" data-i="${i}">
+        <select class="ex-her" aria-label="Herraje">${hers.map(x => `<option value="${esc(x.id)}"${x.id === l.herrajeId ? " selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select>
+        <input class="ex-cant" type="number" min="0" step="1" value="${esc(l.cantidad)}" aria-label="Cantidad">
+        <span class="linea__total"></span>
+        <button class="linea__quitar" type="button" data-quitar-her="${i}" aria-label="Quitar">×</button>
+      </div>`).join("") : `<p class="vacio">Nada agregado a mano.</p>`;
+  }
+
+  function actualizarTotalesExtras() {
+    const m = muebleSel(), cat = catalogo();
+    $$("#lineasMateriales .linea").forEach(f => {
+      const l = m.extrasMat[Number(f.dataset.i)]; const x = l && cat.mat(l.materialId);
+      f.querySelector(".linea__total").textContent = fmt((x ? num(x.precio) : 0) * num(l && l.cantidad));
+    });
+    $$("#lineasHerrajes .linea").forEach(f => {
+      const l = m.extrasHer[Number(f.dataset.i)]; const x = l && cat.her(l.herrajeId);
+      f.querySelector(".linea__total").textContent = fmt((x ? num(x.precio) : 0) * num(l && l.cantidad));
+    });
+  }
+
+  /* ============================================================
+     RECÁLCULO EN VIVO
+     ============================================================ */
+  function recalcular() {
+    const cat = catalogo();
+    const r = calcularCotizacion(estado.cot, estado.config, cat);
+    estado.res = r;
+    const info = r.muebles[estado.sel];
+    renderChips(r);
+    renderDibujo(info);
+    renderAlertas(r);
+    renderDespiece(info, r, cat);
+    renderHerrajesAuto(info, cat);
+    renderHoras(info);
+    actualizarTotalesExtras();
+    renderDesglose(r);
+    const c = estado.cot;
+    $("resumenCliente").textContent = c.cliente.nombre ? "— " + c.cliente.nombre : "";
+    $("resumenParametros").textContent = `— margen ${num(c.parametros.margenPct)}% · merma ${num(c.parametros.mermaPct)}% · gastos generales ${num(c.parametros.indirectosPct)}%`;
+    $("barraTotalNum").textContent = fmt(r.redondeado.total);
+  }
+
+  function renderChips(r) {
+    $("chipsMuebles").innerHTML = r.muebles.map((info, i) => {
+      const m = info.mueble, q = Math.max(1, Math.round(num(m.cantidad, 1)));
+      const medidas = (num(m.ancho) && num(m.alto)) ? `${num(m.ancho)}×${num(m.alto)}×${num(m.prof)} · ` : "";
+      return `<button type="button" role="tab" aria-selected="${i === estado.sel}" data-chip="${i}"
+        class="chip${i === estado.sel ? " chip--activo" : ""}${info.alertas.length ? " chip--alerta" : ""}">
+        <strong>${i + 1}. ${esc(m.tipo)}${q > 1 ? " ×" + q : ""}</strong><span>${medidas}${fmt(info.precio)}</span></button>`;
+    }).join("");
+  }
+
+  function renderDibujo(info) {
+    const svg = dibujarMueble(info.mueble, cfgEf(), { puertas: estado.verPuertas });
+    $("dibujo").innerHTML = svg;
+    $("dibujoMovil").innerHTML = svg;
+    $("dibujoTitulo").textContent = `${estado.sel + 1}. ${info.mueble.tipo}`;
+  }
+
+  function renderAlertas(r) {
+    $("alertas").innerHTML = r.alertas.length
+      ? r.alertas.map(a => `<div class="alerta alerta--${a.nivel}">${a.nivel === "error" ? "⛔" : "⚠️"} ${esc(a.texto)}</div>`).join("")
+      : `<div class="alerta alerta--ok">✓ Sin alertas de fabricación ni de precio.</div>`;
+  }
+
+  function renderDespiece(info, r, cat) {
+    const m = info.mueble;
+    if (m.modo === "manual") { $("tablaDespiece").innerHTML = `<p class="vacio">Modo manual: este mueble no genera despiece.</p>`; return; }
+    if (!info.despiece.length) { $("tablaDespiece").innerHTML = `<p class="vacio">Ingresa alto, ancho y profundidad para ver las piezas.</p>`; return; }
+    const q = Math.max(1, Math.round(num(m.cantidad, 1)));
+    const nombreMat = id => { const x = cat.mat(id); return x ? x.nombre : id; };
+    let html = `<div class="tabla-scroll"><table class="tabla">
+      <thead><tr><th>Pieza</th><th class="num">Cant.${q > 1 ? " (×" + q + ")" : ""}</th><th class="num">Largo × ancho (cm)</th><th>Material</th><th class="num">Canto (m)</th></tr></thead><tbody>`;
+    info.despiece.forEach(p => {
+      html += `<tr><td>${esc(p.nombre)}</td><td class="num">${p.cant}</td><td class="num">${dec(p.largo, 1)} × ${dec(p.ancho, 1)}</td>
+        <td>${esc(nombreMat(p.materialId))}</td><td class="num">${p.cantoCm ? dec(p.cant * p.cantoCm / 100, 2) : "—"}</td></tr>`;
+    });
+    html += `</tbody></table></div><h4 class="sub-titulo">Material a comprar (toda la cotización)</h4>
+      <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Material</th><th class="num">Se usa</th><th class="num">A comprar</th><th class="num">Costo</th></tr></thead><tbody>`;
+    const merma = num(r.parametros.mermaPct) / 100;
+    r.lineasMat.forEach(l => {
+      const mat = cat.mat(l.materialId);
+      let usa, compra;
+      if (l.extra) { usa = `${dec(l.cantidad, 2)} ${unidadTexto(l.unidad)}`; compra = "agregado a mano"; }
+      else if (l.unidad === "plancha") {
+        const area = mat ? areaPlanchaM2(mat) : 0;
+        const aprov = l.planchas > 0 && area > 0 ? Math.round(l.cantidad / (l.planchas * area) * 100) : 0;
+        usa = `${dec(l.cantidad, 2)} m²`;
+        compra = `${r.parametros.planchasCompletas ? l.planchas : dec(l.planchas, 2)} plancha${l.planchas === 1 ? "" : "s"}` +
+                 (r.parametros.planchasCompletas ? ` <small>(aprovecha ${aprov}%)</small>` : "");
+      } else if (l.unidad === "un") { usa = `${dec(l.cantidad, 2)} un.`; compra = usa; }
+      else { const u = l.unidad === "ml" ? "m" : "m²"; usa = `${dec(l.cantidad, 2)} ${u}`; compra = `${dec(l.cantidad * (1 + merma), 2)} ${u}`; }
+      html += `<tr><td>${esc(l.nombre)}</td><td class="num">${usa}</td><td class="num">${compra}</td><td class="num">${fmt(l.compra)}</td></tr>`;
+    });
+    html += `</tbody><tfoot><tr><td colspan="3">Total materiales (con merma)</td><td class="num">${fmt(r.costoMateriales + r.merma)}</td></tr></tfoot></table></div>`;
+    $("tablaDespiece").innerHTML = html;
+  }
+
+  function renderHerrajesAuto(info, cat) {
+    const m = info.mueble;
+    if (m.modo === "manual") { $("herrajesAuto").innerHTML = `<p class="vacio">En modo manual, los herrajes se agregan a mano aquí abajo.</p>`; return; }
+    const auto = info.herrajes.filter(x => !x.extra);
+    if (!auto.length) { $("herrajesAuto").innerHTML = `<p class="vacio">Este mueble no lleva herrajes automáticos.</p>`; return; }
+    $("herrajesAuto").innerHTML = `<ul class="auto-lista">${auto.map(x => {
+      const h = cat.her(x.herrajeId);
+      return `<li><span><span class="etiqueta-auto">AUTO</span>${x.cantidad} × ${esc(h ? h.nombre : x.herrajeId)} <small>(${esc(x.motivo)})</small></span>
+        <span class="num">${fmt((h ? num(h.precio) : 0) * x.cantidad)}</span></li>`;
+    }).join("")}</ul><p class="ayuda">Se calculan solos según puertas, cajones, repisas y base. El tipo de bisagra y de corredera se elige en la sección 4.</p>`;
+  }
+
+  function renderHoras(info) {
+    const m = info.mueble, s = info.horasSugeridas;
+    if (m.modo === "manual") {
+      $("horasHint").textContent = "Modo manual: ingresa las horas estimadas de este mueble (para todas sus unidades).";
+      $("btnHorasSugeridas").hidden = true;
+      return;
+    }
+    $("horasHint").textContent = `Sugerido según piezas, cajones, puertas y dificultad: diseño ${dec(s.diseno, 2)} h · fabricación ${dec(s.fab, 2)} h · instalación ${dec(s.inst, 2)} h.` +
+      (m.horasManual ? " Estás usando horas propias." : "");
+    $("btnHorasSugeridas").hidden = !m.horasManual;
+    if (!m.horasManual) {
+      m.horas = { diseno: s.diseno, fab: s.fab, inst: s.inst };
+      [["mHDiseno", "diseno"], ["mHFab", "fab"], ["mHInst", "inst"]].forEach(([id, k]) => {
+        if (document.activeElement !== $(id)) $(id).value = s[k];
+      });
+    }
+  }
+
+  function renderDesglose(r) {
+    const p = r.parametros, d = r.redondeado, c = estado.cot, cfg = cfgEf();
+    const fila = (a, b, cls, nota) => `<div class="fila ${cls || ""}"><span>${a}${nota ? ` <small>${nota}</small>` : ""}</span><span>${b}</span></div>`;
+    const planchasTxt = p.planchasCompletas ? `${dec(r.planchas, 2)} planchas completas` : `${num(p.mermaPct)}%`;
+    const minimo = num(cfg.margenMinimoPct);
+    let html = `<h3>Desglose del presupuesto</h3>`;
+    html += fila("Materiales", fmt(r.costoMateriales), "fila--costo");
+    html += fila("Merma y sobrante", fmt(r.merma), "fila--costo", planchasTxt);
+    html += fila("Herrajes", fmt(r.costoHerrajes), "fila--costo");
+    if (r.insumos) html += fila("Insumos y desgaste de herramientas", fmt(r.insumos), "fila--costo");
+    html += fila("Mano de obra", fmt(r.manoObra), "fila--costo", `${dec(r.horas.diseno + r.horas.fab, 2)} h`);
+    html += c.requiereInstalacion ? fila("Instalación", fmt(r.instalacion), "fila--costo", `${dec(r.horas.inst, 2)} h`) : fila("Instalación", "no incluida", "fila--costo");
+    if (c.requiereDespacho) html += fila("Despacho", fmt(r.despacho), "fila--costo");
+    if (r.otros) html += fila("Otros", fmt(r.otros), "fila--costo");
+    html += fila("Subtotal costos", fmt(r.subtotalCosto), "fila--sub");
+    html += fila("Gastos generales", fmt(r.indirectos), "fila--costo", `${num(p.indirectosPct)}%`);
+    html += fila("Imprevistos", fmt(r.imprevistos), "fila--costo", `${num(p.imprevistosPct)}%`);
+    html += fila("Costo total", fmt(r.costoTotal), "fila--sub");
+    html += fila("Tu ganancia", fmt(r.ganancia), r.gananciaPct < minimo ? "fila--mala" : "fila--ganancia", `${Math.round(r.gananciaPct)}% del precio`);
+    if (d.descuento) {
+      html += fila("Precio con margen", fmt(d.subtotal));
+      html += fila("Descuento", "− " + fmt(d.descuento), "", `${num(p.descuentoPct)}%`);
+    }
+    if (d.iva) { html += fila("Neto", fmt(d.neto)); html += fila("IVA", fmt(d.iva), "", `${num(p.ivaPct)}%`); }
+    html += `<div class="precio-cliente"><div class="precio-cliente__lbl">Precio sugerido al cliente</div>
+      <div class="precio-cliente__num">${fmt(d.total)}</div><small>${p.ivaActivo ? "IVA incluido" : "Sin IVA"}</small></div>`;
+    if (r.muebles.length > 1) {
+      html += `<div class="por-mueble">${r.muebles.map((info, i) => fila(`${i + 1}. ${esc(info.mueble.tipo)}`, fmt(info.precio))).join("")}
+        <p class="ayuda">Precio de cada mueble antes de descuento e IVA. Compartir planchas entre muebles abarata el total.</p></div>`;
+    }
+    $("desglose").innerHTML = html;
+  }
+
+  /* ============================================================
+     COTIZAR — eventos
+     ============================================================ */
+  function valorInput(el) {
+    if (el.type === "checkbox") return el.checked;
+    if (el.type === "radio") return el.value;
+    if (el.type === "number") return el.value === "" ? "" : Number(el.value);
+    return el.value;
+  }
+
+  function alCambiar(e) {
+    const el = e.target;
+    const esSelectOCheck = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "radio";
+    if (esSelectOCheck && e.type === "input") return; // se procesan en "change"
+    if (el.closest(".linea") || el.id === "verPuertas") return;
+
+    if (el.dataset.m) {
+      const m = muebleSel(), k = el.dataset.m, v = valorInput(el);
+      if (k === "tipo") { cambiarTipo(v); return; }
+      setPath(m, k, v);
+      m._editado = true;
+      if (k.indexOf("horas.") === 0) m.horasManual = true;
+      if (k === "modo") { if (v === "manual") m.horasManual = true; marcarSucio(); pintarMueble(); return; }
+      if (k === "cantidad" && e.type === "change" && num(v) < 1) { m.cantidad = 1; el.value = 1; }
+      if (k === "matCuerpo") {
+        const mat = catalogo().mat(v), mm = mat && /(\d+)\s*mm/.exec(mat.nombre);
+        if (mm) { m.espesor = Number(mm[1]); $("mEspesor").value = m.espesor; }
+      }
+      if (k === "tipoPuerta") {
+        if (v === "ninguna") m.puertas = 0;
+        else if (!num(m.puertas)) m.puertas = v === "corredera" ? 2 : (num(m.ancho) > 60 ? 2 : 1);
+        $("mPuertas").value = m.puertas;
+      }
+      actualizarHabilitados(m);
+    } else if (el.dataset.c) {
+      estado.cot.cliente[el.dataset.c] = el.value;
+    } else if (el.dataset.q) {
+      const k = el.dataset.q;
+      estado.cot[k] = valorInput(el);
+      if (k === "requiereDespacho" && el.checked && !num(estado.cot.despacho)) {
+        estado.cot.despacho = num(estado.config.despachoBase);
+        $("qCostoDespacho").value = estado.cot.despacho;
+      }
+    } else if (el.dataset.p) {
+      estado.cot.parametros[el.dataset.p] = valorInput(el);
+    } else return;
+    marcarSucio();
+    recalcular();
+  }
+
+  function cambiarTipo(tipo) {
+    const m = muebleSel();
+    const p = estado.plantillas.find(x => x.tipo === tipo);
+    const cargar = p && (!m._editado || confirm(
+      `¿Cargar las medidas y piezas típicas de "${tipo}"?\n\nAceptar: se reemplazan medidas, módulos, cajones y puertas.\nCancelar: solo cambia el nombre del mueble.`));
+    if (cargar) {
+      const nuevo = muebleDesdePlantilla(p, m);
+      nuevo._editado = false;
+      estado.cot.muebles[estado.sel] = nuevo;
+      toast(`Se cargó la plantilla "${tipo}". Ajusta lo que necesites.`, "ok");
+    } else {
+      m.tipo = tipo;
+    }
+    marcarSucio();
+    pintarMueble();
+  }
+
+  function seleccionarMueble(i) {
+    estado.sel = i;
+    pintarMueble();
+  }
+
+  function agregarMueble() {
+    const p = estado.plantillas.find(x => x.tipo === $("nuevoTipo").value) || estado.plantillas[0];
+    const actual = muebleSel();
+    const nuevo = muebleDesdePlantilla(p);
+    // hereda color y materiales del mueble actual (ej: toda la cocina del mismo color)
+    ["color", "matCuerpo", "matFrentes", "espesor", "tipoBisagra", "tipoCorredera"].forEach(k => { nuevo[k] = actual[k]; });
+    if (p.fondo !== false && actual.matFondo) nuevo.matFondo = actual.matFondo;
+    estado.cot.muebles.push(nuevo);
+    estado.sel = estado.cot.muebles.length - 1;
+    marcarSucio();
+    pintarMueble();
+    toast(`Se agregó "${p.tipo}" con el mismo color y materiales.`, "ok");
+  }
+
+  function bindCotizar() {
+    const vista = $("vista-cotizar");
+    vista.addEventListener("input", alCambiar);
+    vista.addEventListener("change", alCambiar);
+
+    // Steppers − / +
+    vista.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-step]");
+      if (b) {
+        const m = muebleSel(), k = b.dataset.step;
+        const minimo = k === "modulos" ? 1 : 0;
+        m[k] = Math.max(minimo, Math.round(num(m[k])) + Number(b.dataset.d));
+        if (k === "puertas" && m.puertas > 0 && m.tipoPuerta === "ninguna") { m.tipoPuerta = "batiente"; $("mTipoPuerta").value = "batiente"; }
+        $("m" + k.charAt(0).toUpperCase() + k.slice(1)).value = m[k];
+        m._editado = true;
+        actualizarHabilitados(m);
+        marcarSucio();
+        recalcular();
+        return;
+      }
+      const chip = e.target.closest("[data-chip]");
+      if (chip) seleccionarMueble(Number(chip.dataset.chip));
+    });
+
+    $("btnAddMueble").addEventListener("click", agregarMueble);
+    $("btnDuplicarMueble").addEventListener("click", () => {
+      const copiaM = copia(muebleSel());
+      copiaM.id = idCorto("M");
+      estado.cot.muebles.splice(estado.sel + 1, 0, copiaM);
+      estado.sel++;
+      marcarSucio(); pintarMueble();
+      toast("Mueble duplicado.", "ok");
+    });
+    $("btnEliminarMueble").addEventListener("click", () => {
+      if (estado.cot.muebles.length <= 1) { toast("La cotización necesita al menos un mueble.", "error"); return; }
+      if (!confirm(`¿Quitar "${muebleSel().tipo}" de la cotización?`)) return;
+      estado.cot.muebles.splice(estado.sel, 1);
+      estado.sel = Math.max(0, estado.sel - 1);
+      marcarSucio(); pintarMueble();
+    });
+
+    $("verPuertas").addEventListener("change", (e) => { estado.verPuertas = e.target.checked; renderDibujo(estado.res.muebles[estado.sel]); });
+
+    // Extras: materiales
+    $("lineasMateriales").addEventListener("input", (e) => {
+      const f = e.target.closest(".linea"); if (!f || !e.target.classList.contains("ex-cant")) return;
+      muebleSel().extrasMat[Number(f.dataset.i)].cantidad = valorInput(e.target);
+      marcarSucio(); recalcular();
+    });
+    $("lineasMateriales").addEventListener("change", (e) => {
+      const f = e.target.closest(".linea"); if (!f || !e.target.classList.contains("ex-mat")) return;
+      muebleSel().extrasMat[Number(f.dataset.i)].materialId = e.target.value;
+      marcarSucio(); recalcular();
+    });
+    $("lineasMateriales").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-quitar-mat]"); if (!b) return;
+      muebleSel().extrasMat.splice(Number(b.dataset.quitarMat), 1);
+      marcarSucio(); renderExtras(); recalcular();
+    });
+    $("btnAddMaterial").addEventListener("click", () => {
+      const lista = catalogo().listaMateriales();
+      const sugerido = lista.find(x => x.unidad === "un" || x.unidad === "m2") || lista[0];
+      if (!sugerido) { toast("Primero agrega materiales en la pestaña Bases.", "error"); return; }
+      muebleSel().extrasMat.push({ materialId: sugerido.id, cantidad: 1 });
+      marcarSucio(); renderExtras(); recalcular();
+    });
+
+    // Extras: herrajes
+    $("lineasHerrajes").addEventListener("input", (e) => {
+      const f = e.target.closest(".linea"); if (!f || !e.target.classList.contains("ex-cant")) return;
+      muebleSel().extrasHer[Number(f.dataset.i)].cantidad = valorInput(e.target);
+      marcarSucio(); recalcular();
+    });
+    $("lineasHerrajes").addEventListener("change", (e) => {
+      const f = e.target.closest(".linea"); if (!f || !e.target.classList.contains("ex-her")) return;
+      muebleSel().extrasHer[Number(f.dataset.i)].herrajeId = e.target.value;
+      marcarSucio(); recalcular();
+    });
+    $("lineasHerrajes").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-quitar-her]"); if (!b) return;
+      muebleSel().extrasHer.splice(Number(b.dataset.quitarHer), 1);
+      marcarSucio(); renderExtras(); recalcular();
+    });
+    $("btnAddHerraje").addEventListener("click", () => {
+      const lista = catalogo().listaHerrajes();
+      if (!lista.length) { toast("Primero agrega herrajes en la pestaña Bases.", "error"); return; }
+      muebleSel().extrasHer.push({ herrajeId: lista[0].id, cantidad: 1 });
+      marcarSucio(); renderExtras(); recalcular();
+    });
+
+    $("btnHorasSugeridas").addEventListener("click", () => { muebleSel().horasManual = false; marcarSucio(); recalcular(); });
+    $("btnActualizarPrecios").addEventListener("click", () => {
+      if (!confirm("¿Recalcular esta cotización con los precios y tiempos actuales? El precio al cliente puede cambiar.")) return;
+      estado.cot.precios = null; estado.cot.configCongelada = null; estado.cot.preciosFecha = null;
+      marcarSucio(); pintarCabecera(); pintarMueble();
+      toast("Cotización recalculada con los precios actuales. Guárdala para conservar el cambio.", "ok");
+    });
+
+    $("btnGuardar").addEventListener("click", guardarCotizacion);
+    $("btnImprimir").addEventListener("click", () => {
+      if ((!estado.cot.numero || estado.sucio) && !guardarCotizacion()) return;
+      imprimir(estado.cot);
+    });
+    $("btnNueva").addEventListener("click", nuevaCotizacion);
+    $("btnInicioNueva").addEventListener("click", () => { nuevaCotizacion(); mostrarVista("cotizar"); });
+    $("btnGuardarPlantilla").addEventListener("click", guardarComoPlantilla);
+    $("btnVerDetalle").addEventListener("click", () => $("desglose").scrollIntoView({ behavior: "smooth" }));
+
+    window.addEventListener("beforeunload", (e) => { if (estado.sucio) { e.preventDefault(); e.returnValue = ""; } });
+  }
+
+  function puedeDescartar() {
+    return !estado.sucio || confirm("Hay cambios sin guardar en la cotización actual. ¿Descartarlos?");
+  }
+
+  function nuevaCotizacion() {
+    if (!puedeDescartar()) return;
+    estado.cot = nuevaCotizacionVacia(estado.config, estado.plantillas);
+    estado.sel = 0;
+    estado.sucio = false;
+    pintarCotizacion();
+    $("bloqueCliente").open = true;
+    $("cliNombre").focus();
+  }
+
+  function siguienteNumero() {
+    return estado.cotizaciones.reduce((mx, c) => Math.max(mx, num(c.numero)), 0) + 1;
+  }
+
+  function guardarCotizacion() {
+    const c = estado.cot;
+    if (!c.cliente.nombre.trim()) {
+      toast("Escribe al menos el nombre del cliente.", "error");
+      $("bloqueCliente").open = true; $("cliNombre").focus();
+      return false;
+    }
+    const cat = catalogo();
+    const r = calcularCotizacion(c, estado.config, cat);
+    c.precios = congelarPrecios(r, cat);                       // los precios de hoy quedan fijos
+    c.configCongelada = c.configCongelada || extraerConfigCongelable(estado.config);
+    c.preciosFecha = c.preciosFecha || new Date().toISOString();
+    const nueva = !c.numero;
+    if (nueva) c.numero = siguienteNumero();
+    c.actualizada = new Date().toISOString();
+    c.resumen = { total: r.redondeado.total, neto: r.redondeado.neto, costo: Math.round(r.costoTotal), muebles: c.muebles.map(m => m.tipo) };
+    const i = estado.cotizaciones.findIndex(x => x.id === c.id);
+    if (i >= 0) estado.cotizaciones[i] = copia(c); else estado.cotizaciones.unshift(copia(c));
+    if (!guardar(K.cotizaciones, estado.cotizaciones)) return false;
+    estado.sucio = false;
+    pintarCabecera();
+    toast(nueva ? `Cotización N° ${c.numero} guardada.` : "Cotización actualizada.", "ok");
+    return true;
+  }
+
+  function guardarComoPlantilla() {
+    const m = muebleSel();
+    if (m.modo === "manual") { toast("Solo los muebles en modo Constructor se pueden guardar como plantilla.", "error"); return; }
+    const nombre = (prompt("Nombre de la plantilla:", m.tipo) || "").trim();
+    if (!nombre) return;
+    const i = estado.plantillas.findIndex(p => p.tipo.toLowerCase() === nombre.toLowerCase());
+    if (i >= 0 && !confirm(`Ya existe la plantilla "${estado.plantillas[i].tipo}". ¿Reemplazarla?`)) return;
+    const p = {
+      tipo: nombre, alto: num(m.alto), ancho: num(m.ancho), prof: num(m.prof), modulos: num(m.modulos, 1),
+      repisas: num(m.repisas), cajones: num(m.cajones), altoCajon: num(m.altoCajon, 18), puertas: num(m.puertas),
+      tipoPuerta: m.tipoPuerta, barras: num(m.barras), base: m.base, fondo: !!m.matFondo, cubierta: !!m.cubierta,
+      dificultad: m.dificultad
+    };
+    if (i >= 0) estado.plantillas[i] = p; else estado.plantillas.push(p);
+    guardar(K.plantillas, estado.plantillas);
+    $("nuevoTipo").innerHTML = estado.plantillas.map(x => `<option>${esc(x.tipo)}</option>`).join("");
+    m.tipo = nombre; m._editado = false;
+    pintarMueble();
+    toast(`Plantilla "${nombre}" guardada.`, "ok");
+  }
+
+  /* ============================================================
+     DOCUMENTO PARA EL CLIENTE (imprimir / PDF)
+     ============================================================ */
+  function imprimir(c) {
+    const cat = crearCatalogo(estado.materiales, estado.herrajes, c.precios);
+    const r = calcularCotizacion(c, estado.config, cat);
+    $("documento").innerHTML = generarDocumento(c, r, cat);
+    setTimeout(() => window.print(), 60);
+  }
+
+  function generarDocumento(c, r, cat) {
+    const em = estado.config.empresa;
+    const cfg = configEfectiva(estado.config, c);
+    const d = r.redondeado;
+    const fecha = new Date(c.actualizada || c.creada);
+    const valida = new Date(fecha.getTime() + num(cfg.validezDias) * 86400000);
+    const nombre = id => { const x = cat.mat(id); return x ? x.nombre : ""; };
+
+    const items = r.muebles.map((info, i) => {
+      const m = info.mueble, q = Math.max(1, Math.round(num(m.cantidad, 1)));
+      const conDibujo = m.modo !== "manual" && info.g.ok;
+      const medidas = (num(m.ancho) || num(m.alto)) ? `${num(m.ancho)} ancho × ${num(m.alto)} alto × ${num(m.prof)} prof. (cm)` : "";
+      let mats = "";
+      if (m.modo !== "manual") {
+        mats = nombre(m.matCuerpo);
+        if (m.matFrentes && m.matFrentes !== m.matCuerpo && (num(m.puertas) || num(m.cajones))) mats += ` · frentes en ${nombre(m.matFrentes)}`;
+      }
+      return `<div class="doc-item${conDibujo ? "" : " doc-item--sin-dibujo"}">
+        ${conDibujo ? `<div>${dibujarMueble(m, cfg, { puertas: true, cotas: true })}</div>` : ""}
+        <div>
+          <h3>${i + 1}. ${esc(m.tipo)}${q > 1 ? ` — ${q} unidades` : ""}</h3>
+          ${m.descripcion ? `<p>${esc(m.descripcion)}</p>` : ""}
+          ${medidas ? `<p><strong>Medidas:</strong> ${medidas}</p>` : ""}
+          ${m.color ? `<p><strong>Color / terminación:</strong> ${esc(m.color)}</p>` : ""}
+          ${mats ? `<p><strong>Material:</strong> ${esc(mats)}</p>` : ""}
+          ${info.incluye.length ? `<p><strong>Incluye:</strong> ${esc(info.incluye.join(", "))}.</p>` : ""}
+        </div>
+        <div class="doc-item__precio">${fmt(info.precio)}</div>
+      </div>`;
+    }).join("");
+
+    const servicios = ["fabricación"];
+    if (c.requiereInstalacion) servicios.push("instalación");
+    if (c.requiereDespacho) servicios.push("despacho");
+    let totales = `<tr><td>Subtotal</td><td>${fmt(d.subtotal)}</td></tr>`;
+    if (d.descuento) totales += `<tr><td>Descuento (${num(r.parametros.descuentoPct)}%)</td><td>− ${fmt(d.descuento)}</td></tr>`;
+    if (d.iva) totales += `<tr><td>Neto</td><td>${fmt(d.neto)}</td></tr><tr><td>IVA (${num(r.parametros.ivaPct)}%)</td><td>${fmt(d.iva)}</td></tr>`;
+    totales += `<tr class="doc-total"><td>TOTAL</td><td>${fmt(d.total)}</td></tr>`;
+
+    return `<div class="doc">
+      <div class="doc-cab">
+        <div class="doc-marca">${esc(em.nombre)}<small>${esc(em.eslogan)}</small></div>
+        <div class="doc-meta"><strong>COTIZACIÓN N° ${esc(c.numero || "—")}</strong><br>
+          Fecha: ${fecha.toLocaleDateString("es-CL")}<br>Válida hasta: ${valida.toLocaleDateString("es-CL")}</div>
+      </div>
+      <div class="doc-grid">
+        <div class="doc-caja"><h4>Cliente</h4>
+          <p><strong>${esc(c.cliente.nombre || "—")}</strong></p>
+          ${c.cliente.telefono ? `<p>Tel: ${esc(c.cliente.telefono)}</p>` : ""}
+          ${c.cliente.correo ? `<p>${esc(c.cliente.correo)}</p>` : ""}
+          ${c.cliente.direccion ? `<p>${esc(c.cliente.direccion)}</p>` : ""}
+        </div>
+        <div class="doc-caja"><h4>${esc(em.nombre)}</h4>
+          ${em.telefono ? `<p>Tel: ${esc(em.telefono)}</p>` : ""}
+          ${em.correo ? `<p>${esc(em.correo)}</p>` : ""}
+          ${em.direccion ? `<p>${esc(em.direccion)}</p>` : ""}
+          ${em.web ? `<p>${esc(em.web)}</p>` : ""}
+        </div>
+      </div>
+      ${items}
+      <table class="doc-totales">${totales}</table>
+      <div class="doc-cond">
+        <h4>Condiciones comerciales</h4>
+        <p><strong>Incluye:</strong> ${servicios.join(", ")}.${r.parametros.ivaActivo ? "" : " Valores sin IVA."}</p>
+        <p><strong>Tiempo estimado de fabricación:</strong> ${num(cfg.tiempoFabricacionDias)} días hábiles desde la confirmación y el anticipo.</p>
+        <p><strong>Validez de la cotización:</strong> ${num(cfg.validezDias)} días.</p>
+        <p><strong>Forma de pago:</strong> ${esc(cfg.formaPago)}</p>
+        ${cfg.condiciones ? `<p>${esc(cfg.condiciones)}</p>` : ""}
+        ${c.cliente.observaciones ? `<p><strong>Observaciones:</strong> ${esc(c.cliente.observaciones)}</p>` : ""}
+      </div>
+      <div class="doc-firma">
+        <div>${esc(em.nombre)}${em.telefono ? "<br>" + esc(em.telefono) : ""}</div>
+        <div>Aceptado por el cliente<br>(nombre, firma y fecha)</div>
+      </div>
+    </div>`;
+  }
+
+  /* ============================================================
+     PANEL DE INICIO
+     ============================================================ */
+  const totalDe = (c) => (c.resumen && c.resumen.total) || (c.resultado && c.resultado.total) || 0;
+  const ordenadas = () => estado.cotizaciones.slice().sort((a, b) => String(b.actualizada || "").localeCompare(String(a.actualizada || "")));
+
+  function renderPanel() {
+    const cots = estado.cotizaciones;
+    const por = (...ids) => cots.filter(c => ids.indexOf(c.estado) >= 0);
+    const suma = (arr) => arr.reduce((s, c) => s + totalDe(c), 0);
+    const aprobadas = por("aceptado", "terminado"), rechazadas = por("rechazado"), pendientes = por("pendiente");
+    const cerradas = aprobadas.length + rechazadas.length;
+    const tarjetas = [
+      { num: cots.length, lbl: "Cotizaciones totales" },
+      { num: fmt(suma(pendientes)), lbl: `Por cerrar (${pendientes.length} pendientes)` },
+      { num: fmt(suma(aprobadas)), lbl: `Ventas aprobadas (${aprobadas.length})` },
+      { num: cerradas ? Math.round(aprobadas.length / cerradas * 100) + "%" : "—", lbl: "Tasa de cierre (aceptadas / respondidas)" },
+      { num: aprobadas.length ? fmt(suma(aprobadas) / aprobadas.length) : "—", lbl: "Ticket promedio aprobado" }
+    ];
+    $("panelResumen").innerHTML = tarjetas.map(t =>
+      `<div class="tarjeta"><div class="tarjeta__num">${t.num}</div><div class="tarjeta__lbl">${t.lbl}</div></div>`).join("");
+    const recientes = ordenadas().slice(0, 5);
+    $("panelRecientes").innerHTML = recientes.length ? recientes.map(filaHistorial).join("")
+      : `<p class="vacio">Aún no hay cotizaciones guardadas.</p>`;
+  }
+
+  /* ============================================================
+     HISTORIAL
+     ============================================================ */
+  function renderHistorial() {
+    const filtros = [{ id: "todos", etiqueta: "Todas" }].concat(ESTADOS);
+    $("filtrosEstado").innerHTML = filtros.map(e =>
+      `<button type="button" class="btn btn--mini${estado.filtroEstado === e.id ? " activo" : ""}" data-filtro="${e.id}">${e.etiqueta}</button>`).join("");
+    const q = estado.busqueda.trim().toLowerCase();
+    const lista = ordenadas().filter(c => {
+      if (estado.filtroEstado !== "todos" && c.estado !== estado.filtroEstado) return false;
+      if (!q) return true;
+      const texto = [c.numero, c.cliente.nombre, c.cliente.telefono, c.cliente.correo, (c.muebles || []).map(m => m.tipo).join(" ")].join(" ").toLowerCase();
+      return texto.indexOf(q) >= 0;
+    });
+    $("listaHistorial").innerHTML = lista.length ? lista.map(filaHistorial).join("")
+      : `<p class="vacio">No hay cotizaciones con ese filtro.</p>`;
+  }
+
+  function filaHistorial(c) {
+    const est = ESTADOS.find(e => e.id === c.estado) || ESTADOS[0];
+    const tipos = (c.muebles || []).map(m => m.tipo).join(", ");
+    return `<div class="hist">
+      <div class="hist__info">
+        <div class="hist__cliente">N° ${esc(c.numero || "—")} · ${esc(c.cliente.nombre || "Sin nombre")} <span class="pill pill--${c.estado}">${est.etiqueta}</span></div>
+        <div class="hist__meta">${esc(tipos)} · ${fechaCorta(c.actualizada || c.creada)}${c.cliente.telefono ? " · " + esc(c.cliente.telefono) : ""}</div>
+      </div>
+      <div class="hist__precio">${fmt(totalDe(c))}</div>
+      <div class="hist__acciones">
+        <select data-h-estado="${esc(c.id)}" aria-label="Estado">${ESTADOS.map(e => `<option value="${e.id}"${e.id === c.estado ? " selected" : ""}>${e.etiqueta}</option>`).join("")}</select>
+        <button type="button" class="btn btn--mini" data-h-abrir="${esc(c.id)}">Abrir</button>
+        <button type="button" class="btn btn--mini" data-h-dup="${esc(c.id)}">Duplicar</button>
+        <button type="button" class="btn btn--mini" data-h-pdf="${esc(c.id)}">PDF</button>
+        <button type="button" class="btn btn--mini btn--peligro" data-h-borrar="${esc(c.id)}">Borrar</button>
+      </div>
+    </div>`;
+  }
+
+  function bindHistorial() {
+    $("busqueda").addEventListener("input", (e) => { estado.busqueda = e.target.value; renderHistorial(); });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const buscar = id => estado.cotizaciones.find(c => c.id === id);
+      if (b.dataset.filtro) { estado.filtroEstado = b.dataset.filtro; renderHistorial(); }
+      if (b.dataset.hAbrir) abrirCotizacion(buscar(b.dataset.hAbrir));
+      if (b.dataset.hDup) duplicarCotizacion(buscar(b.dataset.hDup));
+      if (b.dataset.hPdf) { const c = buscar(b.dataset.hPdf); if (c) imprimir(c); }
+      if (b.dataset.hBorrar) borrarCotizacion(b.dataset.hBorrar);
+    });
+    document.addEventListener("change", (e) => {
+      const id = e.target.dataset && e.target.dataset.hEstado; if (!id) return;
+      const c = estado.cotizaciones.find(x => x.id === id); if (!c) return;
+      c.estado = e.target.value;
+      guardar(K.cotizaciones, estado.cotizaciones);
+      if (estado.cot.id === id) { estado.cot.estado = c.estado; pintarCabecera(); }
+      if (document.body.dataset.vista === "historial") renderHistorial(); else renderPanel();
+      toast("Estado actualizado.", "ok");
+    });
+  }
+
+  function abrirCotizacion(c) {
+    if (!c || !puedeDescartar()) return;
+    estado.cot = copia(c);
+    estado.sel = 0;
+    estado.sucio = false;
+    pintarCotizacion();
+    mostrarVista("cotizar");
+  }
+
+  function duplicarCotizacion(c) {
+    if (!c || !puedeDescartar()) return;
+    const n = copia(c), ahora = new Date().toISOString();
+    Object.assign(n, { id: idCorto("COT-"), numero: null, estado: "pendiente", creada: ahora, actualizada: ahora,
+                       precios: null, configCongelada: null, preciosFecha: null });
+    delete n.resumen;
+    n.muebles.forEach(m => { m.id = idCorto("M"); });
+    estado.cot = n; estado.sel = 0; estado.sucio = true;
+    pintarCotizacion();
+    mostrarVista("cotizar");
+    toast(`Copia de la N° ${c.numero} con precios actuales. Guárdala para darle número.`, "ok");
+  }
+
+  function borrarCotizacion(id) {
+    const c = estado.cotizaciones.find(x => x.id === id);
+    if (!c || !confirm(`¿Borrar la cotización N° ${c.numero} de ${c.cliente.nombre || "sin nombre"}? No se puede deshacer.`)) return;
+    estado.cotizaciones = estado.cotizaciones.filter(x => x.id !== id);
+    guardar(K.cotizaciones, estado.cotizaciones);
+    if (estado.cot.id === id) { estado.cot.numero = null; estado.cot.precios = null; estado.cot.configCongelada = null; marcarSucio(); pintarCabecera(); }
+    renderHistorial();
+    toast("Cotización borrada.", "ok");
+  }
+
+  /* ============================================================
+     BASES EDITABLES
+     ============================================================ */
+  function renderBases() {
+    const unidades = ["plancha", "m2", "ml", "un"];
+    $("tablaMateriales").innerHTML = `<table class="tabla">
+      <thead><tr><th>Nombre</th><th>Se compra por</th><th class="num">Largo plancha (cm)</th><th class="num">Ancho plancha (cm)</th><th class="num">Precio</th><th class="num">Valor m²</th><th class="col-acc"></th></tr></thead>
+      <tbody>${estado.materiales.map((m, i) => `<tr data-i="${i}">
+        <td><input data-bm="nombre" value="${esc(m.nombre)}" aria-label="Nombre"></td>
+        <td><select data-bm="unidad" aria-label="Unidad">${unidades.map(u => `<option value="${u}"${m.unidad === u ? " selected" : ""}>${unidadTexto(u)}</option>`).join("")}</select></td>
+        <td><input data-bm="largo" type="number" min="0" value="${esc(m.largo || "")}" ${m.unidad === "plancha" ? "" : "disabled"} aria-label="Largo"></td>
+        <td><input data-bm="ancho" type="number" min="0" value="${esc(m.ancho || "")}" ${m.unidad === "plancha" ? "" : "disabled"} aria-label="Ancho"></td>
+        <td><input data-bm="precio" type="number" min="0" value="${esc(m.precio)}" aria-label="Precio"></td>
+        <td class="num" data-m2>${(m.unidad === "plancha" || m.unidad === "m2") ? fmt(precioPorM2(m)) : "—"}</td>
+        <td class="col-acc"><button type="button" class="linea__quitar" data-delm="${i}" aria-label="Borrar">×</button></td>
+      </tr>`).join("")}</tbody></table>`;
+
+    $("tablaHerrajes").innerHTML = `<table class="tabla">
+      <thead><tr><th>Nombre</th><th class="num">Precio unidad</th><th class="col-acc"></th></tr></thead>
+      <tbody>${estado.herrajes.map((h, i) => `<tr data-i="${i}">
+        <td><input data-bh="nombre" value="${esc(h.nombre)}" aria-label="Nombre"></td>
+        <td><input data-bh="precio" type="number" min="0" value="${esc(h.precio)}" aria-label="Precio"></td>
+        <td class="col-acc"><button type="button" class="linea__quitar" data-delh="${i}" aria-label="Borrar">×</button></td>
+      </tr>`).join("")}</tbody></table>`;
+
+    const sel = (campo, valor, ops) => `<select data-bp="${campo}">${ops.map(([v, t]) => `<option value="${v}"${v === valor ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+    const n = (campo, valor) => `<input data-bp="${campo}" type="number" min="0" value="${esc(valor)}">`;
+    $("tablaPlantillas").innerHTML = `<table class="tabla">
+      <thead><tr><th>Tipo</th><th>Alto</th><th>Ancho</th><th>Prof.</th><th>Módulos</th><th>Repisas</th><th>Cajones</th><th>Puertas</th><th>Tipo puerta</th><th>Barras</th><th>Base</th><th>Fondo</th><th>Cubierta</th><th>Dificultad</th><th class="col-acc"></th></tr></thead>
+      <tbody>${estado.plantillas.map((p, i) => `<tr data-i="${i}">
+        <td><input data-bp="tipo" value="${esc(p.tipo)}"></td>
+        <td>${n("alto", p.alto)}</td><td>${n("ancho", p.ancho)}</td><td>${n("prof", p.prof)}</td>
+        <td>${n("modulos", p.modulos)}</td><td>${n("repisas", p.repisas)}</td><td>${n("cajones", p.cajones)}</td><td>${n("puertas", p.puertas)}</td>
+        <td>${sel("tipoPuerta", p.tipoPuerta, [["ninguna", "Sin puertas"], ["batiente", "Batiente"], ["corredera", "Corredera"]])}</td>
+        <td>${n("barras", p.barras)}</td>
+        <td>${sel("base", p.base, [["ninguna", "Sin base"], ["zocalo", "Zócalo"], ["patas", "Patas"]])}</td>
+        <td><input data-bp="fondo" type="checkbox"${p.fondo !== false ? " checked" : ""} aria-label="Fondo"></td>
+        <td><input data-bp="cubierta" type="checkbox"${p.cubierta ? " checked" : ""} aria-label="Cubierta"></td>
+        <td>${sel("dificultad", p.dificultad, Object.keys(DIFICULTAD).map(k => [k, DIFICULTAD[k].etiqueta]))}</td>
+        <td class="col-acc"><button type="button" class="linea__quitar" data-delp="${i}" aria-label="Borrar">×</button></td>
+      </tr>`).join("")}</tbody></table>`;
+  }
+
+  function bindBases() {
+    const vista = $("vista-bases");
+    const alEditar = (e) => {
+      const el = e.target, tr = el.closest("tr"); if (!tr) return;
+      const i = Number(tr.dataset.i);
+      if (el.dataset.bm) {
+        const m = estado.materiales[i], k = el.dataset.bm;
+        m[k] = (k === "nombre" || k === "unidad") ? el.value : num(el.value);
+        if (k === "unidad" && e.type === "change") {
+          if (m.unidad === "plancha" && !(num(m.largo) && num(m.ancho))) { m.largo = 250; m.ancho = 183; }
+          guardar(K.materiales, estado.materiales); renderBases(); return;
+        }
+        tr.querySelector("[data-m2]").textContent = (m.unidad === "plancha" || m.unidad === "m2") ? fmt(precioPorM2(m)) : "—";
+        guardar(K.materiales, estado.materiales);
+      } else if (el.dataset.bh) {
+        const h = estado.herrajes[i], k = el.dataset.bh;
+        h[k] = k === "nombre" ? el.value : num(el.value);
+        guardar(K.herrajes, estado.herrajes);
+      } else if (el.dataset.bp) {
+        const p = estado.plantillas[i], k = el.dataset.bp;
+        if (el.type === "checkbox") p[k] = el.checked;
+        else if (el.type === "number") p[k] = num(el.value);
+        else p[k] = el.value;
+        guardar(K.plantillas, estado.plantillas);
+        $("nuevoTipo").innerHTML = estado.plantillas.map(x => `<option>${esc(x.tipo)}</option>`).join("");
+      }
+    };
+    vista.addEventListener("input", alEditar);
+    vista.addEventListener("change", alEditar);
+    vista.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.delm !== undefined) {
+        const m = estado.materiales[Number(b.dataset.delm)];
+        if (!confirm(`¿Borrar "${m.nombre}"? Las cotizaciones guardadas conservan su precio.`)) return;
+        estado.materiales.splice(Number(b.dataset.delm), 1);
+        guardar(K.materiales, estado.materiales); renderBases();
+      }
+      if (b.dataset.delh !== undefined) {
+        const h = estado.herrajes[Number(b.dataset.delh)];
+        if (!confirm(`¿Borrar "${h.nombre}"?`)) return;
+        estado.herrajes.splice(Number(b.dataset.delh), 1);
+        guardar(K.herrajes, estado.herrajes); renderBases();
+      }
+      if (b.dataset.delp !== undefined) {
+        if (estado.plantillas.length <= 1) { toast("Deja al menos una plantilla.", "error"); return; }
+        const p = estado.plantillas[Number(b.dataset.delp)];
+        if (!confirm(`¿Borrar la plantilla "${p.tipo}"?`)) return;
+        estado.plantillas.splice(Number(b.dataset.delp), 1);
+        guardar(K.plantillas, estado.plantillas); renderBases();
+      }
+    });
+    $("btnAddBaseMaterial").addEventListener("click", () => {
+      estado.materiales.push({ id: idCorto("m"), nombre: "Nuevo material", unidad: "plancha", largo: 250, ancho: 183, precio: 0 });
+      guardar(K.materiales, estado.materiales); renderBases();
+      const filas = $$("#tablaMateriales tbody tr"); filas[filas.length - 1].querySelector("input").select();
+    });
+    $("btnAddBaseHerraje").addEventListener("click", () => {
+      estado.herrajes.push({ id: idCorto("h"), nombre: "Nuevo herraje", precio: 0 });
+      guardar(K.herrajes, estado.herrajes); renderBases();
+      const filas = $$("#tablaHerrajes tbody tr"); filas[filas.length - 1].querySelector("input").select();
+    });
+  }
+
+  /* ============================================================
+     AJUSTES
+     ============================================================ */
+  function cargarAjustes() {
+    const c = estado.config;
+    const lineales = estado.materiales.filter(m => m.unidad === "ml");
+    $("cfgTapaCuerpo").innerHTML = opciones(lineales, c.tapacantoCuerpoId);
+    $("cfgTapaFrente").innerHTML = opciones(lineales, c.tapacantoFrenteId);
+    $$("[data-cfg]").forEach(el => {
+      const v = getPath(c, el.dataset.cfg);
+      if (el.type === "checkbox") el.checked = !!v; else el.value = v === undefined || v === null ? "" : v;
+    });
+    $$("[data-gg]").forEach(el => { el.value = c.gastosGenerales[el.dataset.gg] || ""; });
+    calcularGastos();
+  }
+
+  function leerGastos() {
+    const g = {};
+    $$("[data-gg]").forEach(el => { g[el.dataset.gg] = num(el.value); });
+    return g;
+  }
+
+  function calcularGastos() {
+    const g = leerGastos();
+    const herramientas = g.herramientasMeses > 0 ? g.herramientasValor / g.herramientasMeses : 0;
+    const mensual = g.arriendo + g.servicios + g.telefono + g.vehiculo + g.otros + herramientas;
+    let html = `<div>Gastos fijos al mes: <strong>${fmt(mensual)}</strong>${herramientas ? ` <small>(herramientas: ${fmt(herramientas)}/mes)</small>` : ""}</div>`;
+    if (g.costoDirectoMes > 0 && mensual > 0) {
+      const pct = Math.round(mensual / g.costoDirectoMes * 1000) / 10;
+      html += `<div>Gastos generales sugeridos: <strong>${pct.toLocaleString("es-CL")}%</strong></div>
+        <button type="button" class="btn btn--mini btn--primario" data-usar-gg="${pct}">Usar ${pct.toLocaleString("es-CL")}%</button>`;
+    } else {
+      html += `<div class="ayuda">Completa los gastos y el costo directo de un mes normal para calcular el %.</div>`;
+    }
+    $("resultadoGastos").innerHTML = html;
+  }
+
+  function bindAjustes() {
+    $("calcGastos").addEventListener("input", calcularGastos);
+    $("resultadoGastos").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-usar-gg]"); if (!b) return;
+      $("cfgIndirectos").value = b.dataset.usarGg;
+      toast("Listo. Presiona \"Guardar ajustes\" para usarlo en las cotizaciones nuevas.", "ok");
+    });
+
+    $("btnGuardarAjustes").addEventListener("click", () => {
+      const c = estado.config;
+      $$("[data-cfg]").forEach(el => {
+        const v = el.type === "checkbox" ? el.checked : el.type === "number" ? num(el.value) : el.value;
+        setPath(c, el.dataset.cfg, v);
+      });
+      if (!c.empresa.nombre.trim()) c.empresa.nombre = "Mavimuebles";
+      if (!c.monedaSimbolo) c.monedaSimbolo = "$";
+      c.gastosGenerales = leerGastos();
+      if (guardar(K.config, c)) {
+        aplicarMarca();
+        pintarCabecera();
+        toast("Ajustes guardados. Se usan en las cotizaciones nuevas.", "ok");
+      }
+    });
+
+    $("btnExportar").addEventListener("click", () => {
+      const data = {
+        _app: "mavimuebles-cotizador", _version: VERSION_DATOS, _exportado: new Date().toISOString(),
+        config: estado.config, materiales: estado.materiales, herrajes: estado.herrajes,
+        plantillas: estado.plantillas, cotizaciones: estado.cotizaciones
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `mavimuebles-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Respaldo descargado. Guárdalo en un lugar seguro.", "ok");
+    });
+
+    $("btnImportar").addEventListener("click", () => $("fileImportar").click());
+    $("fileImportar").addEventListener("change", (e) => {
+      const archivo = e.target.files[0]; if (!archivo) return;
+      const lector = new FileReader();
+      lector.onload = () => {
+        let d;
+        try { d = JSON.parse(lector.result); } catch (err) { toast("El archivo no es un respaldo válido.", "error"); return; }
+        if (!d || !(d.cotizaciones || d.materiales || d.config)) { toast("El archivo no es un respaldo del cotizador.", "error"); return; }
+        if (!confirm("Esto REEMPLAZA los datos actuales por los del respaldo. ¿Continuar?")) return;
+        ["config", "materiales", "herrajes", "plantillas", "cotizaciones"].forEach(k => { if (d[k]) guardar(K[k], d[k]); });
+        guardar(K.version, d._version || 1);
+        estado.sucio = false;
+        location.reload();
+      };
+      lector.readAsText(archivo);
+      e.target.value = "";
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      if (!confirm("Esto BORRA todo (cotizaciones, precios y ajustes) y vuelve a los valores de fábrica.\n\nTe recomendamos descargar un respaldo antes. ¿Continuar?")) return;
+      Object.keys(K).forEach(k => localStorage.removeItem(K[k]));
+      estado.sucio = false;
+      location.reload();
+    });
+  }
+
+  /* ============================================================
+     UTILIDADES
+     ============================================================ */
+  function toast(msg, tipo) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "toast" + (tipo ? " toast--" + tipo : "");
+    el.hidden = false;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.hidden = true; }, 3200);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+</script>
+</body>
+</html>

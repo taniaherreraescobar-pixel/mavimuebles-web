@@ -1,0 +1,666 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cocina 1,60 × 2,00 (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lámina de presentación. Cajetín + render grande con galería, luego taller 3D (visor + panel de terminaciones), y al final la hoja técnica: planta, alzados y despiece. Cotas en rojo de dibujo técnico. */
+:root{
+  --bg:#e8ecef; --paper:#fbfcfd; --ink:#17202a; --muted:#56636f; --rule:#cfd7de; --cota:#c33d27;
+  --chip:#eef1f3; --wood:#a8855f;
+  --fridge:#2d679f; --mod:#e4e0d8; --top:#b4865a; --appl:#2a2e33; --steel:#a7b0b8; --floor:#e3e6e4; --wall:#8f9daa;
+  --f-disp:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1418; --paper:#161d24; --ink:#e2e8ed; --muted:#93a1ad; --rule:#2b3844; --cota:#ff7a5c;
+  --chip:#1d262e; --wood:#b8936b;
+  --fridge:#6ea6dc; --mod:#3a4047; --top:#a97c4f; --appl:#0a0c0e; --steel:#6d767e; --floor:#1e272f; --wall:#64737f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1418; --paper:#161d24; --ink:#e2e8ed; --muted:#93a1ad; --rule:#2b3844; --cota:#ff7a5c;
+  --chip:#1d262e; --wood:#b8936b;
+  --fridge:#6ea6dc; --mod:#3a4047; --top:#a97c4f; --appl:#0a0c0e; --steel:#6d767e; --floor:#1e272f; --wall:#64737f; color-scheme:dark}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 56px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1,h2,h3{font-family:var(--f-disp);text-wrap:balance}
+.lab{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- cabecera tipo cajetín */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:14px}
+header .eyebrow{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cota);margin:0 0 6px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1;margin:0;font-weight:700;letter-spacing:-.015em}
+.lead{margin:10px 0 0;max-width:62ch;color:var(--muted)}
+.stamp{font-family:var(--f-mono);font-size:11.5px;border:1.5px solid var(--ink);display:grid;grid-template-columns:auto auto;background:var(--paper)}
+.stamp span{padding:4px 10px;border-bottom:1px solid var(--rule)}
+.stamp span:nth-last-child(-n+2){border-bottom:0}
+.stamp span:nth-child(odd){color:var(--muted);border-right:1px solid var(--rule);text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:760px){header{grid-template-columns:minmax(0,1fr)}.stamp{justify-self:start}}
+
+/* ---------- galería principal */
+.sheet{background:var(--paper);border:1px solid var(--rule)}
+.frame{position:relative;aspect-ratio:16/10;max-width:100%;background:var(--chip);overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame .tag{position:absolute;left:12px;top:12px;font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
+.frame .tag.ia{background:var(--ink);color:var(--paper)}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;padding:12px 16px;border-top:1px solid var(--rule);align-items:start}
+.cap p{margin:0;max-width:75ch}
+.cap .lab{white-space:nowrap}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:12px 16px 16px;border-top:1px solid var(--rule)}
+@media (max-width:760px){.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}.cap{grid-template-columns:minmax(0,1fr)}}
+.thumbs button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0}
+.thumbs img{aspect-ratio:16/10;width:100%;object-fit:cover;display:block;border:2px solid transparent;outline:1px solid var(--rule)}
+.thumbs button[aria-pressed="true"] img{border-color:var(--cota);outline-color:var(--cota)}
+.thumbs button:focus-visible img{outline:2px solid var(--cota);outline-offset:2px}
+.thumbs span{font:500 11px var(--f-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumbs b{color:var(--ink);font-weight:600}
+
+/* ---------- taller 3D */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0;background:var(--paper);border:1px solid var(--rule)}
+@media (max-width:940px){.studio{grid-template-columns:minmax(0,1fr)}}
+.phead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.phead h2{margin:0;font-size:19px;font-weight:600}
+.viewer{min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--rule)}
+@media (max-width:940px){.viewer{border-right:0;border-bottom:1px solid var(--rule)}}
+#view3d{height:clamp(420px,66vh,700px);position:relative;touch-action:none;background:var(--paper)}
+#view3d canvas{width:100%;height:100%;display:block;cursor:grab}
+#view3d canvas:active{cursor:grabbing}
+.hint{position:absolute;left:12px;bottom:10px;font:400 11px var(--f-mono);color:var(--muted);background:var(--paper);padding:3px 7px;pointer-events:none;max-width:calc(100% - 24px)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;font:500 13px var(--f-mono);color:var(--muted);text-align:center;padding:24px}
+.camrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink)}
+.seg button{font:600 13px var(--f-disp);background:var(--paper);color:var(--ink);border:0;padding:7px 12px;cursor:pointer;letter-spacing:.02em}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible,.sw:focus-visible,.btn:focus-visible{outline:2px solid var(--cota);outline-offset:2px}
+.panel{display:flex;flex-direction:column;min-width:0}
+.group{padding:14px 16px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:9px}
+.group:last-child{border-bottom:0}
+.group .seg{align-self:flex-start}
+.group h3{margin:0;font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--cota)}
+.row2{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 13px var(--f-disp);letter-spacing:.02em;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:7px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.sw i{width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);box-shadow:inset 0 0 0 3px var(--paper)}
+.sw[aria-pressed="true"] i{border:2px solid var(--cota)}
+.sw span{font:500 11px var(--f-body);line-height:1.2;color:var(--muted)}
+.sw[aria-pressed="true"] span{color:var(--ink);font-weight:600}
+.fine{font-size:12.5px;color:var(--muted);margin:0}
+#info h4{margin:0;font:700 20px var(--f-disp);display:flex;gap:10px;align-items:baseline}
+#info h4 .code{font:600 13px var(--f-mono);color:var(--paper);background:var(--cota);padding:2px 7px}
+#info dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;border:1px solid var(--rule)}
+#info dl div{padding:6px 8px;border-right:1px solid var(--rule)}
+#info dl div:last-child{border-right:0}
+#info dt{font:500 10px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#info dd{margin:0;font:600 16px var(--f-mono);font-variant-numeric:tabular-nums}
+#info p{margin:0;font-size:13.5px}
+
+/* ---------- hoja técnica */
+.sect{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-top:10px}
+.sect h2{margin:0;font-size:clamp(22px,3vw,28px);font-weight:700}
+.sect p{margin:0;color:var(--muted)}
+.tpanel{background:var(--paper);border:1px solid var(--rule);min-width:0}
+.trow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.elevs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media (max-width:820px){.trow,.elevs{grid-template-columns:minmax(0,1fr)}}
+.dwgbox{overflow-x:auto;padding:8px}
+svg.dwg{display:block;width:100%;height:auto;min-width:320px;font-family:var(--f-mono)}
+.dwg .floor{fill:var(--floor)}
+.dwg .grid{stroke:var(--rule);stroke-width:.6}
+.dwg .wallp{fill:var(--ink)}
+.dwg .wallf{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+.dwg .void{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
+.dwg .win{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.dwg .thin{stroke:var(--ink);stroke-width:.7;fill:none}
+.dwg .swing{stroke:var(--muted);stroke-width:.8;fill:none;stroke-dasharray:4 3}
+.dwg .base,.dwg .tall,.dwg .wall{fill:var(--mod);stroke:var(--ink);stroke-width:1}
+.dwg .wallcab{fill:none;stroke:var(--ink);stroke-width:.9;stroke-dasharray:5 3}
+.dwg .top{fill:var(--top);stroke:var(--ink);stroke-width:.8}
+.dwg .appl{fill:var(--appl);stroke:var(--ink);stroke-width:.8}
+.dwg .appl2{fill:var(--muted);stroke:var(--ink);stroke-width:.8}
+.dwg .sink{fill:var(--steel);stroke:var(--ink);stroke-width:.8}
+.dwg .back{fill:var(--rule);stroke:var(--ink);stroke-width:.6}
+.dwg .fridge{fill:var(--fridge);fill-opacity:.2;stroke:var(--fridge);stroke-width:1.6}
+.dwg .fx{stroke:var(--fridge);stroke-width:1}
+.dwg .dl,.dwg .tk,.dwg .ext{stroke:var(--cota);stroke-width:1}
+.dwg .ext{stroke-width:.6;stroke-dasharray:2 2}
+.dwg .dim text{fill:var(--cota);font-size:12px;font-weight:600}
+.dwg .t{fill:var(--ink);font-size:11px}
+.dwg .tm{fill:var(--muted);font-size:10px}
+.dwg .tb{fill:var(--ink);font-size:13px;font-weight:600}
+.dwg .tag{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.notes{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.notes h3{margin:0;font-size:13px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--cota)}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;max-width:62ch}
+.notes li::marker{color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font:400 12px var(--f-mono);color:var(--muted)}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border:1px solid var(--ink)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:600px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.id{font-family:var(--f-mono);font-weight:600}
+tr[data-mod]{cursor:pointer}
+tr[data-mod]:hover td{background:var(--chip)}
+tr[data-mod][aria-selected="true"] td{background:var(--chip)}
+tr[data-mod][aria-selected="true"] td.id{color:var(--cota)}
+td .see{font:500 11px var(--f-mono);color:var(--cota);white-space:nowrap}
+.dim-note{color:var(--muted);font-size:13px;padding:0 14px 14px;margin:0}
+footer{border-top:1px solid var(--rule);padding-top:12px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <p class="eyebrow">Propuesta de muebles a medida</p>
+      <h1>Cocina 1,60 × 2,00 m</h1>
+      <p class="lead">Modelo 3D a escala real de tu cocina con los muebles propuestos. Gíralo, abre puertas y cajones, prueba colores y revisa cada medida antes de fabricar.</p>
+    </div>
+    <div class="stamp" aria-label="Datos del proyecto">
+      <span>Superficie</span><span>3,20 m²</span>
+      <span>Alto piso–cielo</span><span>215 cm</span>
+      <span>Módulos</span><span>9 muebles + 2 cubiertas</span>
+      <span>Versión</span><span>Propuesta 2 · 28-11-2026</span>
+    </div>
+  </header>
+
+  <!-- ===== Galería: renders a escala + imágenes IA -->
+  <figure class="sheet" style="margin:0">
+    <div class="frame"><img id="shot" src="img/render-living.jpg" alt="Render de la cocina vista desde el living" width="1440" height="900"><span class="tag" id="shotTag">Render a escala</span></div>
+    <figcaption class="cap"><p id="shotCap"></p><span class="lab" id="shotN"></span></figcaption>
+    <div class="thumbs" id="thumbs" role="group" aria-label="Elegir imagen"></div>
+  </figure>
+
+  <!-- ===== Taller 3D -->
+  <section class="studio" aria-label="Modelo 3D interactivo">
+    <div class="viewer">
+      <div class="phead"><h2>Modelo 3D a escala</h2><span class="lab" id="lab3d">Con propuesta de muebles</span></div>
+      <div id="view3d"><div class="overlay" id="ov">Cargando modelo 3D…</div><span class="hint">Arrastra para girar · rueda o pellizco para acercar · toca un mueble para ver sus medidas</span></div>
+      <div class="camrow">
+        <span class="lab">Cámara</span>
+        <div class="seg" role="group" aria-label="Cámara">
+          <button data-cam="living">Desde living</button>
+          <button data-cam="muroA">Muro A</button>
+          <button data-cam="muroB">Muro B</button>
+          <button data-cam="aerea">Aérea</button>
+          <button data-cam="planta">Planta</button>
+          <button data-cam="patio">Desde patio</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="group">
+        <h3>Mostrar</h3>
+        <div class="seg" role="group" aria-label="Contenido">
+          <button id="m-vacio" aria-pressed="false">Recinto vacío</button>
+          <button id="m-prop" aria-pressed="true">Propuesta</button>
+        </div>
+        <div class="row2">
+          <button class="btn" id="b-open" aria-pressed="false">Abrir puertas y cajones</button>
+          <button class="btn" id="b-cotas" aria-pressed="true">Cotas</button>
+        </div>
+      </div>
+      <div class="group">
+        <h3>Frentes</h3>
+        <div class="sws" id="sw-frente" role="group" aria-label="Color de frentes"></div>
+      </div>
+      <div class="group">
+        <h3>Cubierta</h3>
+        <div class="sws" id="sw-cub" role="group" aria-label="Material de cubierta"></div>
+      </div>
+      <div class="group">
+        <h3>Tiradores</h3>
+        <div class="sws" id="sw-tir" role="group" aria-label="Terminación de tiradores"></div>
+        <p class="fine">Colores referenciales en pantalla. El color final se confirma con la muestra física del material.</p>
+      </div>
+      <div class="group" id="info" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== Hoja técnica -->
+  <div class="sect"><h2>Planos y medidas</h2><p>Todas las medidas en centímetros</p></div>
+
+  <div class="trow">
+    <section class="tpanel">
+      <div class="phead"><h2>Planta</h2><span class="lab">Esc. aprox. 1:50 · cotas en cm</span></div>
+      <div class="dwgbox" id="plan"></div>
+    </section>
+    <section class="tpanel notes">
+      <div>
+        <h3>Muros</h3>
+        <ul>
+          <li><b>A</b> · muro del lavaplatos (160). Al lado de la puerta del patio quedan unos 48 cm.</li>
+          <li><b>B</b> · muro de la ventana (160). Al lado de la puerta del patio quedan unos 79 cm: ahí entra el refrigerador de 60 de fondo.</li>
+          <li><b>C</b> · muro de la puerta al patio (200). La puerta abre hacia afuera.</li>
+          <li><b>D</b> · muro del vano al living (200).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para el mueblista</h3>
+        <ul>
+          <li>Altura de cubierta terminada 90. Zócalo 10, cubierta 3. Melamina de 18 mm en cascos y frentes.</li>
+          <li>Muebles bajos 45 de fondo, para quedar alineados con el marco de la puerta del patio.</li>
+          <li>El módulo de cocción (M1) va a 58 de fondo: una encimera de 60 pide un calado de unos 56 × 49 y un horno empotrable unos 55 de fondo libre. Se puede porque junto al vano del living hay 65 cm de muro.</li>
+          <li>Aéreos desde 150 hasta el cielo (215): A0 de 35 de fondo sobre la campana; A1 y A2 de 40 de fondo para que entre el microondas Ursus Trotter UT-25KROMM (51 × 29 × 36). Entre cubierta y aéreo quedan 60.</li>
+          <li>Campana de 60 bajo mueble, a 70 sobre la encimera a gas.</li>
+          <li>Muro B: mesón de 103 sobre dos bases de 50 (una de 1 puerta con repisa y una cajonera de 3 cajones) y un relleno de 3 junto al refrigerador. Sin aéreos sobre la ventana.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Artefactos · kit Mademsa</h3>
+        <ul>
+          <li><b>Horno OM6TB</b> eléctrico, 2050 W · 59,5 × 59,5 × 50. Necesita enchufe dedicado de 16 A accesible desde M2.</li>
+          <li><b>Encimera KM4GX</b> a gas licuado, 4 platos · 58 de ancho, 9,3 de alto bajo cubierta. Hacer el calado con la plantilla de la caja.</li>
+          <li><b>Campana DM6SS</b> de 60 cm.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Verificar en obra</h3>
+        <ul>
+          <li>Ancho real del vano al living (en el plano: 90, estimado por fotos).</li>
+          <li>Escuadra del recinto: medir las dos diagonales del piso.</li>
+          <li>Posición del desagüe, llave de agua y llave de gas antes de fijar M1 y M3.</li>
+          <li>Calado de encimera y nicho de horno: confirmar con el manual de instalación de cada artefacto antes de cortar.</li>
+          <li>Muro B: 20 + 65 de ventana + 20 libres + 55 de refrigerador = 160. Si en obra quedan 10 libres, el refrigerador queda separado 10 del muro del patio.</li>
+          <li>Puerta del patio: 73 con marco, estimada contando cerámicas de 20 × 30.</li>
+          <li>Refrigerador: dejar 2–3 cm detrás para ventilación; su frente quedará casi a ras del marco de la puerta.</li>
+        </ul>
+      </div>
+      <div class="key">
+        <span><i style="background:var(--mod)"></i>Mueble</span>
+        <span><i style="background:var(--top)"></i>Cubierta</span>
+        <span><i style="background:var(--appl)"></i>Artefacto</span>
+        <span><i style="background:var(--fridge);opacity:.6"></i>Refrigerador</span>
+        <span><i style="border-style:dashed;background:transparent"></i>Aéreo (proyección)</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="elevs" id="elevs"></div>
+
+  <section class="tpanel" data-prop>
+    <div class="phead"><h2>Despiece de módulos</h2><span class="lab">Toca una fila para verla en 3D</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Cód.</th><th>Módulo</th><th>Muro</th><th>Ancho</th><th>Fondo</th><th>Alto</th><th>Notas</th></tr></thead>
+      <tbody id="despiece"></tbody>
+    </table></div>
+    <p class="dim-note">Pasillo libre: 97 frente a la cocina, 110 entre cubiertas y 95 frente al refrigerador.</p>
+  </section>
+
+  <section class="tpanel">
+    <div class="phead"><h2>Medidas del recinto</h2><span class="lab">Base para cotizar</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Elemento</th><th>Medida</th><th>Detalle</th></tr></thead>
+      <tbody>
+        <tr><td>Largo (muros A y B)</td><td class="n">160</td><td>De muro living a muro patio</td></tr>
+        <tr><td>Ancho (muros C y D)</td><td class="n">200</td><td>De muro lavaplatos a muro ventana</td></tr>
+        <tr><td>Alto</td><td class="n">215</td><td>Piso a cielo</td></tr>
+        <tr><td>Ventana (muro B)</td><td class="n">65 × 90</td><td>65 de ancho × 90 de alto · a 20 del muro D · 20 libres hasta el refrigerador · antepecho 95 (5 sobre el mesón) · 30 al cielo</td></tr>
+        <tr><td>Puerta patio (muro C)</td><td class="n">≈ 73 × 200</td><td>Con marco · ≈ 48 al muro A y ≈ 79 al muro B · abre hacia afuera</td></tr>
+        <tr><td>Vano living (muro D)</td><td class="n">≈ 90 × 200</td><td>65 al muro A y 45 al muro B · verificar</td></tr>
+        <tr><td>Refrigerador</td><td class="n">55 × 60 × 180</td><td>Ancho × fondo × alto · esquina muros B y C</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>
+    <span>Modelo 3D hecho en Blender a partir del levantamiento. Las imágenes IA son referenciales; las medidas válidas son las del modelo y los planos.</span>
+    <span class="num">Medidas en cm</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const st={mode:'prop',open:false,cotas:true,sel:null};
+
+// ===================== Galería
+const SHOTS=[
+ {src:'img/render-living.jpg',k:'Render a escala',ia:0,t:'Desde el living',c:'Vista desde el living, con el muro del vano recortado para ver los dos lados. Render de Blender del modelo a escala: lo que ves es lo que se fabrica.'},
+ {src:'img/ia-living.jpg',k:'Imagen IA · referencial',ia:1,t:'Desde el living',c:'La misma vista convertida en foto realista con IA a partir del render. Sirve para imaginar luz y ambiente; algunos detalles pueden variar. Las medidas válidas son las del modelo.'},
+ {src:'img/render-muroA.jpg',k:'Render a escala',ia:0,t:'Muro A',c:'Muro A: encimera a gas sobre el horno empotrado (M1), campana bajo el aéreo A0, microondas en el nicho de A1, botellero extraíble (M2) y lavaplatos de 80 (M3).'},
+ {src:'img/ia-muroA.jpg',k:'Imagen IA · referencial',ia:1,t:'Muro A',c:'Muro A como foto realista generada con IA desde el render. Referencial: confirma colores y medidas en el modelo 3D y en los planos.'},
+ {src:'img/render-muroB.jpg',k:'Render a escala',ia:0,t:'Muro B',c:'Muro B: mesón de 103 bajo la ventana sobre la base de 1 puerta (M5) y la cajonera de 3 cajones (M6), relleno de 3 y refrigerador en la esquina con el aéreo A4 encima.'},
+ {src:'img/ia-grafito.jpg',k:'Imagen IA · variante',ia:1,t:'Variante grafito',c:'Variante de terminación generada con IA: frentes gris grafito y cubierta de cuarzo blanco. Puedes probar esta y otras combinaciones en el modelo 3D de abajo.'},
+];
+function showShot(i){const s=SHOTS[i];const im=$('#shot');im.src=s.src;im.alt=s.t+' · '+s.k;
+  $('#shotTag').textContent=s.k;$('#shotTag').classList.toggle('ia',!!s.ia);$('#shotCap').textContent=s.c;$('#shotN').textContent=`${i+1} / ${SHOTS.length}`;
+  $$('#thumbs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));}
+$('#thumbs').innerHTML=SHOTS.map((s,i)=>`<button type="button" aria-pressed="false" aria-label="${s.t}, ${s.k}"><img src="${s.src}" alt="" loading="lazy" width="320" height="200"><span><b>${s.t}</b> · ${s.ia?'IA':'Render'}</span></button>`).join('');
+$$('#thumbs button').forEach((b,i)=>b.onclick=()=>showShot(i));
+showShot(0);
+
+// ===================== Módulos (despiece)
+const MODS={
+ M1:{n:'Base cocción con horno empotrado',w:'A',d:[60,58,87],t:'Nicho de horno interior 56–57 ancho × 60 alto × 55 fondo, piso del nicho a 16. Encimera KM4GX arriba.'},
+ M2:{n:'Botellero / especiero extraíble',w:'A',d:[20,45,87],t:'Aceites y condimentos junto a la cocina. Dos bandejas con baranda sobre rieles.'},
+ M3:{n:'Base lavaplatos',w:'A',d:[80,45,87],t:'2 puertas de 40 · repisa interior a media profundidad (deja pasar cañerías) · lavaplatos 80 × 45 · sin fondo · contra el muro del patio.'},
+ M5:{n:'Base 1 puerta con repisa',w:'B',d:[50,45,87],t:'Repisa interior regulable · desde el muro D.'},
+ M6:{n:'Cajonera 3 cajones',w:'B',d:[50,45,87],t:'Cajones de igual altura · rieles de extensión total · junto al refrigerador.'},
+ R:{n:'Relleno lateral',w:'B',d:[3,45,87],t:'Tapa el costado junto al refrigerador · ajustable en obra.'},
+ A0:{n:'Aéreo sobre campana, 1 puerta',w:'A',d:[60,35,40],t:'De 175 a 215 · pasada para el ducto de la campana.'},
+ A1:{n:'Aéreo con nicho para microondas',w:'A',d:[60,40,65],t:'De 150 a 215 · nicho abierto 56 ancho × 40 alto × 38 fondo, piso del nicho a 152 · mueble con puerta abatible arriba (192–215) · enchufe dentro del nicho · repisa inferior reforzada (microondas 16,5 kg).'},
+ A2:{n:'Aéreo 1 puerta, al lado del microondas',w:'A',d:[40,40,65],t:'De 150 a 215 · sobre el lavaplatos, contra el muro del patio.'},
+ A4:{n:'Aéreo sobre refrigerador, 1 puerta',w:'B',d:[55,35,30],t:'De 185 a 215 · 5 cm libres sobre el refrigerador.'},
+ C1:{n:'Cubierta muro A',w:'A',d:[160,'45/58',3],t:'Una pieza con escalón de 13 cm en los primeros 60 · calados para encimera y lavaplatos.'},
+ C2:{n:'Cubierta muro B',w:'B',d:[103,45,3],t:'Mesón libre para cocinar, del muro D al refrigerador · 2 cm de holgura al refrigerador.'},
+ CAMP:{n:'Campana DM6SS bajo mueble',w:'A',d:[60,50,13],t:'Base a 160 (70 sobre la encimera) · fijada bajo A0.',code:'—'},
+ ZOC:{n:'Zócalo',w:'A/B',d:['—','—',10],t:'Alto 10, retranqueado bajo los frentes para los pies. Aluminio.',code:'Z'},
+ REF:{n:'Refrigerador (existente)',w:'B/C',d:[55,60,180],t:'Esquina muros B y C · dejar 2–3 cm detrás para ventilación.',code:'REF'},
+};
+const ORDER=['M1','M2','M3','M5','M6','R','A0','A1','A2','A4','C1','C2','CAMP'];
+$('#despiece').innerHTML=ORDER.map(k=>{const m=MODS[k];return `<tr data-mod="${k}" tabindex="0" aria-selected="false"><td class="id">${m.code||k}</td><td>${m.n}<br><span class="see">Ver en 3D →</span></td><td>${m.w}</td><td class="n">${m.d[0]}</td><td class="n">${m.d[1]}</td><td class="n">${m.d[2]}</td><td>${m.t}</td></tr>`;}).join('');
+$$('#despiece tr').forEach(tr=>{const go=()=>{selectMod(tr.dataset.mod,true);$('.studio').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
+  tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+function renderInfo(){const el=$('#info');const k=st.sel;
+  if(!k){el.innerHTML=`<h3>Detalle del mueble</h3><p class="fine">Toca un mueble en el modelo, o una fila del despiece, para ver su código, medidas y notas de fabricación.</p>`;return;}
+  const m=MODS[k];el.innerHTML=`<h3>Detalle del mueble</h3><h4><span class="code">${m.code||k}</span>${m.n}</h4>
+  <dl><div><dt>Ancho</dt><dd>${m.d[0]}</dd></div><div><dt>Fondo</dt><dd>${m.d[1]}</dd></div><div><dt>Alto</dt><dd>${m.d[2]}</dd></div></dl>
+  <p>${m.t}</p><p class="fine">Muro ${m.w} · medidas en cm</p><div class="row2"><button class="btn" id="b-clear" type="button">Quitar selección</button></div>`;
+  $('#b-clear').onclick=()=>selectMod(null);}
+function selectMod(k,fly){st.sel=k;renderInfo();$$('#despiece tr').forEach(tr=>tr.setAttribute('aria-selected',tr.dataset.mod===k));
+  if(k&&st.mode==='vacio'&&k!=='REF')setMode('prop');
+  if(fly&&k)focusMod(k);}
+
+// ===================== Terminaciones
+const FIN={
+ frente:[{id:'blanco',l:'Blanco mate',c:'#eceae4',r:.55},{id:'roble',l:'Roble natural',wood:['#c9a073','#a07650'],r:.5},{id:'grafito',l:'Gris grafito',c:'#3c4045',r:.5},{id:'salvia',l:'Verde salvia',c:'#8e9c86',r:.55}],
+ cub:[{id:'roble',l:'Roble',wood:['#b38d64','#8c6745'],r:.45},{id:'cuarzo',l:'Cuarzo blanco',speck:['#eceae6',['#c9c6c0','#d9d6d0','#a9a6a0']],r:.25},{id:'granito',l:'Granito negro',speck:['#202124',['#3d3e42','#55565a','#131315','#6a6b70']],r:.22},{id:'cemento',l:'Gris cemento',speck:['#a3a19c',['#8f8d88','#b6b4af','#999792']],r:.6}],
+ tir:[{id:'negro',l:'Negro mate',c:'#1e1e20',r:.45,m:.6},{id:'acero',l:'Acero cepillado',c:'#b9bcc0',r:.32,m:1},{id:'dorado',l:'Latón',c:'#b39158',r:.3,m:1},{id:'blanco',l:'Blanco',c:'#f2f1ee',r:.5,m:0}],
+};
+const sel={frente:'blanco',cub:'roble',tir:'negro'};
+const swBg=o=>o.wood?`repeating-linear-gradient(90deg,${o.wood[0]} 0 5px,${o.wood[1]} 5px 6px,${o.wood[0]} 6px 9px)`:o.speck?`radial-gradient(circle at 30% 35%,${o.speck[1][0]} 1.5px,transparent 2px) 0 0/7px 7px,radial-gradient(circle at 70% 60%,${o.speck[1][1]} 1px,transparent 1.6px) 0 0/5px 5px,${o.speck[0]}`:o.c;
+function buildSwatches(){for(const [g,box] of [['frente','#sw-frente'],['cub','#sw-cub'],['tir','#sw-tir']]){
+  $(box).innerHTML=FIN[g].map(o=>`<button class="sw" type="button" data-g="${g}" data-id="${o.id}" aria-pressed="${sel[g]===o.id}"><i style="background:${swBg(o)}"></i><span>${o.l}</span></button>`).join('');}
+  $$('.sw').forEach(b=>b.onclick=()=>{sel[b.dataset.g]=b.dataset.id;$$(`.sw[data-g="${b.dataset.g}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));applyFinishes();});}
+buildSwatches();
+
+// ===================== Modelo 2D (planta y alzados) · cm. x: 0 = muro A → 200 = muro B. y: 0 = muro D (living) → 160 = muro C (patio). z: altura.
+const R={W:200,L:160,H:215,T:10};
+const WALLS={A:{len:160,name:'Muro A · lavaplatos'},B:{len:160,name:'Muro B · ventana y refrigerador'},C:{len:200,name:'Muro C · puerta patio'},D:{len:200,name:'Muro D · vano living'}};
+const OPEN={C:{a0:48,a1:121,z0:0,z1:200,label:'Puerta patio',type:'door'},D:{a0:65,a1:155,z0:0,z1:200,label:'Vano living',type:'door'},B:{a0:20,a1:85,z0:95,z1:185,label:'Ventana',type:'win'}};
+const I=[
+ {id:'REF',k:'fridge',x:[140,200],y:[105,160],z:[0,180],always:1},
+ {id:'M1',k:'base',x:[0,58],y:[0,60],z:[0,87]},
+ {id:'M2',k:'base',x:[0,45],y:[60,80],z:[0,87]},
+ {id:'M3',k:'base',x:[0,45],y:[80,160],z:[0,87],fr:'door2'},
+ {k:'top',x:[0,58],y:[0,60],z:[87,90]},
+ {k:'top',x:[0,45],y:[60,160],z:[87,90]},
+ {k:'appl',x:[7,50.5],y:[1,59],z:[90,91.5]},
+ {k:'appl',x:[58,59],y:[0.25,59.75],z:[16,75.5],show:['A']},
+ {k:'sink',x:[4,41],y:[88,152],z:[90,90.8]},
+ {id:'CAMP',k:'appl',x:[0,50],y:[0,60],z:[160,175]},
+ {id:'A0',k:'wall',x:[0,35],y:[0,60],z:[175,215],fr:'door1'},
+ {k:'wall',x:[0,40],y:[60,120],z:[150,152]},
+ {k:'back',x:[0,2],y:[62,118],z:[152,192]},
+ {k:'wall',x:[0,40],y:[60,62],z:[152,192]},
+ {k:'wall',x:[0,40],y:[118,120],z:[152,192]},
+ {id:'A1',k:'wall',x:[0,40],y:[60,120],z:[192,215],fr:'flap'},
+ {k:'appl',x:[3,39],y:[64.5,115.5],z:[152,181],show:['A']},
+ {id:'A2',k:'wall',x:[0,40],y:[120,160],z:[150,215],fr:'door1',hs:'l'},
+ {id:'M5',k:'base',x:[155,200],y:[0,50],z:[0,87],fr:'door1',hs:'l'},
+ {id:'M6',k:'base',x:[155,200],y:[50,100],z:[0,87],fr:'drawers3'},
+ {id:'R',k:'base',x:[155,200],y:[100,103],z:[0,87]},
+ {k:'top',x:[155,200],y:[0,103],z:[87,90]},
+ {k:'appl2',x:[176,197],y:[2,20],z:[90,124],show:['B']},
+ {id:'A4',k:'wall',x:[165,200],y:[105,160],z:[185,215],fr:'door1'},
+];
+const vis=it=>it.always||st.mode==='prop';
+function wallPieces(w){const len=WALLS[w].len,o=OPEN[w],p=[];
+  if(!o)p.push([0,len,0,R.H]);else{p.push([0,o.a0,0,R.H],[o.a1,len,0,R.H]);if(o.z0>0)p.push([o.a0,o.a1,0,o.z0]);if(o.z1<R.H)p.push([o.a0,o.a1,o.z1,R.H]);}
+  return p.filter(q=>q[1]>q[0]);}
+function wallBox(w,[a0,a1,z0,z1]){const t=R.T,len=WALLS[w].len;
+  if(w==='A'||w==='B'){const y=[a0===0?-t:a0,a1===len?len+t:a1];return w==='A'?{x:[-t,0],y,z:[z0,z1]}:{x:[200,200+t],y,z:[z0,z1]};}
+  return w==='C'?{x:[a0,a1],y:[R.L,R.L+t],z:[z0,z1]}:{x:[a0,a1],y:[-t,0],z:[z0,z1]};}
+function dl(x1,y1,x2,y2,t,ext){const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<.5;
+  const tk=(x,y)=>`<line class="tk" x1="${x-4}" y1="${y+4}" x2="${x+4}" y2="${y-4}"/>`;
+  let e='';if(ext)ext.forEach(([a,b,c,d])=>e+=`<line class="ext" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`);
+  return `<g class="dim">${e}<line class="dl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>${tk(x1,y1)}${tk(x2,y2)}<text x="${mx}" y="${my}" dy="-5" text-anchor="middle"${vert?` transform="rotate(-90 ${mx} ${my})"`:''}>${t}</text></g>`;}
+function planSVG(){
+  const s=2,OX=96,OY=250,P=(x,y)=>[OX+x*s,OY+(160-y)*s];
+  const W=OX*2+200*s,H=OY+170*s+110;
+  const rc=(x0,x1,y0,y1,cls)=>{const[a,b]=P(x0,y1);return `<rect class="${cls}" x="${a}" y="${b}" width="${(x1-x0)*s}" height="${(y1-y0)*s}"/>`;};
+  let o=`<svg class="dwg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Planta acotada de la cocina">`;
+  o+=rc(0,200,0,160,'floor');
+  for(let x=25;x<200;x+=25){const[a,b]=P(x,160),[,d]=P(x,0);o+=`<line class="grid" x1="${a}" y1="${b}" x2="${a}" y2="${d}"/>`;}
+  for(let y=25;y<160;y+=25){const[a,b]=P(0,y),[c]=P(200,y);o+=`<line class="grid" x1="${a}" y1="${b}" x2="${c}" y2="${b}"/>`;}
+  const prop=st.mode==='prop';
+  for(const it of I){if(!vis(it))continue;
+    if(it.k==='fridge'){o+=rc(it.x[0],it.x[1],it.y[0],it.y[1],'fridge');const[a,b]=P(it.x[0],it.y[1]),[c,d]=P(it.x[1],it.y[0]);o+=`<line class="fx" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><line class="fx" x1="${c}" y1="${b}" x2="${a}" y2="${d}"/>`;continue;}
+    if(['top','tall','sink'].includes(it.k)&&it.z[0]<100)o+=rc(it.x[0],it.x[1],it.y[0],it.y[1],it.k==='tall'?'base':it.k);}
+  if(prop){
+    const ap=I.find(i=>i.k==='appl'&&i.z[0]===90);o+=rc(ap.x[0],ap.x[1],ap.y[0],ap.y[1],'appl');
+    [[16,15],[42,15],[16,45],[42,45]].forEach(([x,y])=>{const[a,b]=P(x,y);o+=`<circle cx="${a}" cy="${b}" r="9" fill="none" stroke="var(--paper)" stroke-width="1.2"/>`;});
+    const[sx,sy]=P(22.5,120);o+=`<circle cx="${sx}" cy="${sy}" r="4" fill="none" stroke="var(--ink)"/>`;
+    for(const it of I){if((it.k==='wall'||it.id==='CAMP'))o+=rc(it.x[0],it.x[1],it.y[0],it.y[1],'wallcab');}
+    [['M1',29,30],['M2',22.5,70],['M3',22.5,135],['M5',177,25],['M6',177,75]].forEach(([t,x,y])=>{const[a,b]=P(x,y);
+      o+=`<rect class="tag" x="${a-15}" y="${b-9}" width="30" height="18" rx="9"/><text class="t" x="${a}" y="${b+4}" text-anchor="middle" font-weight="600">${t}</text>`;});}
+  for(const w of 'ABCD')for(const p of wallPieces(w)){if(p[2]!==0)continue;const b=wallBox(w,p);o+=rc(b.x[0],b.x[1],b.y[0],b.y[1],'wallp');}
+  o+=rc(200,210,20,85,'win');{const[a,b]=P(205,85),[,d]=P(205,20);o+=`<line class="thin" x1="${a}" y1="${b}" x2="${a}" y2="${d}"/>`;}
+  {const[hx,hy]=P(48,170),[ex,ey]=P(121,170),[lx,ly]=P(48,243);
+   o+=`<line class="thin" x1="${hx}" y1="${hy}" x2="${lx}" y2="${ly}" stroke-width="2"/><path class="swing" d="M${ex} ${ey} A ${73*s} ${73*s} 0 0 0 ${lx} ${ly}"/>`;
+   o+=`<text class="tm" x="${hx+10}" y="${ly+14}">abre hacia el patio</text>`;}
+  {const[a,b]=P(100,80);o+=`<text class="tb" x="${a}" y="${b-6}" text-anchor="middle">COCINA</text><text class="tm" x="${a}" y="${b+10}" text-anchor="middle">3,20 m² · h 215</text>`;}
+  {const[a,b]=P(110,-10);o+=`<text class="tm" x="${a}" y="${b+86}" text-anchor="middle">↓ LIVING</text>`;}
+  {const[a,b]=P(170,132);o+=`<text class="t" x="${a}" y="${b+4}" text-anchor="middle" font-weight="600" style="fill:var(--fridge)">REF</text>`;}
+  const tag=(t,x,y)=>{const[a,b]=P(x,y);return `<circle class="tag" cx="${a}" cy="${b}" r="11"/><text class="t" x="${a}" y="${b+4}" text-anchor="middle" font-weight="600">${t}</text>`;};
+  o+=tag('A',-5,185)+tag('B',205,185)+tag('C',160,183)+tag('D',30,-24);
+  const yT=OY-20-26,yT2=yT-24;
+  [[0,48],[48,121],[121,200]].forEach(([a,b])=>o+=dl(P(a,0)[0],yT,P(b,0)[0],yT,b-a===73?'73 puerta':b-a));
+  o+=dl(P(0,0)[0],yT2,P(200,0)[0],yT2,'200');
+  const yB=OY+170*s+26,yB2=yB+24;
+  [[0,65],[65,155],[155,200]].forEach(([a,b])=>o+=dl(P(a,0)[0],yB,P(b,0)[0],yB,b-a===90?'≈90 vano':b-a));
+  o+=dl(P(0,0)[0],yB2,P(200,0)[0],yB2,'200');
+  const xL=OX-20-28;o+=dl(xL,P(0,0)[1],xL,P(0,160)[1],'160');
+  const xR=OX+210*s+28;[[0,20],[20,85],[85,105],[105,160]].forEach(([a,b])=>o+=dl(xR,P(0,a)[1],xR,P(0,b)[1],b-a===65?'65 vent.':b-a));
+  {const x=P(134,0)[0];o+=dl(x,P(0,105)[1],x,P(0,160)[1],'55');const y=P(0,98)[1];o+=dl(P(140,0)[0],y,P(200,0)[0],y,'60');}
+  if(prop){
+    [[58,155,30,'97'],[45,155,92,'110']].forEach(([a,b,y,t])=>{const yy=P(0,y)[1];o+=dl(P(a,0)[0],yy,P(b,0)[0],yy,t);});
+    {const xx=P(150,0)[0];o+=dl(xx,P(0,0)[1],xx,P(0,103)[1],'103 mesón');}
+    {const yy=P(0,150)[1];o+=dl(P(45,0)[0],yy,P(140,0)[0],yy,'95');}
+    {const yy=P(0,72)[1];o+=dl(P(0,0)[0],yy,P(45,0)[0],yy,'45');o+=dl(P(0,0)[0],P(0,4)[1],P(58,0)[0],P(0,4)[1],'58');}}
+  return o+'</svg>';}
+function elevSVG(w){
+  const s=1.6,M=88,T=24,len=WALLS[w].len,W=M*2+len*s,H=T+215*s+78;
+  const E=(h,z)=>[M+h*s,T+(215-z)*s];
+  const hm={A:it=>it.y,B:it=>[160-it.y[1],160-it.y[0]],C:it=>it.x,D:it=>[200-it.x[1],200-it.x[0]]}[w];
+  const touch={A:it=>it.x[0]<=.5,B:it=>it.x[1]>=199.5,C:it=>it.y[1]>=159.5,D:it=>it.y[0]<=.5}[w];
+  const rc=(h0,h1,z0,z1,cls)=>{const[a,b]=E(h0,z1);return `<rect class="${cls}" x="${a}" y="${b}" width="${(h1-h0)*s}" height="${(z1-z0)*s}"/>`;};
+  let o=`<svg class="dwg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${WALLS[w].name}">`;
+  o+=rc(0,len,0,215,'wallf');
+  for(let z=30;z<215;z+=30){const[a,b]=E(0,z),[c]=E(len,z);o+=`<line class="grid" x1="${a}" y1="${b}" x2="${c}" y2="${b}"/>`;}
+  const op=OPEN[w];let oh=null;
+  if(op){oh=(w==='B'||w==='D')?[len-op.a1,len-op.a0]:[op.a0,op.a1];
+    o+=rc(oh[0],oh[1],op.z0,op.z1,op.type==='win'?'win':'void');
+    if(op.type==='win'){const[a,b]=E(oh[0],op.z1),[c,d]=E(oh[1],op.z0);o+=`<line class="thin" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><line class="thin" x1="${c}" y1="${b}" x2="${a}" y2="${d}"/>`;}
+    const[tx,ty]=E((oh[0]+oh[1])/2,op.type==='win'?op.z1+6:op.z1-14);o+=`<text class="tm" x="${tx}" y="${ty}" text-anchor="middle">${op.label}</text>`;}
+  for(const it of I){if(!vis(it))continue;if(!(touch(it)||(it.show||[]).includes(w)))continue;
+    const[h0,h1]=hm(it);o+=rc(h0,h1,it.z[0],it.z[1],it.k==='fridge'?'fridge':it.k);
+    if(w==='A'||w==='B'){
+      const L=(ha,za,hb,zb2,sw)=>{const[a,b]=E(ha,za),[c,d]=E(hb,zb2);return `<line class="thin" x1="${a}" y1="${b}" x2="${c}" y2="${d}"${sw?` stroke-width="${sw}"`:''}/>`;};
+      const base=it.k==='base',zb=base?10:it.z[0],zt=it.z[1],m=(h0+h1)/2,hz=base?[zt-17,zt-7]:[zb+3,zb+13];
+      if(base&&touch(it))o+=L(h0,10,h1,10);
+      if(it.fr==='door1'){const hx=it.hs==='l'?h0+4:h1-4;o+=L(hx,hz[0],hx,hz[1],2);}
+      if(it.fr==='door2'){o+=L(m,zb,m,zt)+L(m-4,hz[0],m-4,hz[1],2)+L(m+4,hz[0],m+4,hz[1],2);}
+      if(it.fr==='drawers3'){const sp=(zt-zb)/3;for(let i=1;i<3;i++)o+=L(h0,zb+sp*i,h1,zb+sp*i);for(let i=0;i<3;i++){const zc=zb+sp*(i+1)-7;o+=L(m-8,zc,m+8,zc,2);}}
+      if(it.fr==='flap'){o+=L(m-8,zb+4,m+8,zb+4,2);}}
+    if(it.id&&it.k!=='appl'){const[a,b]=E((h0+h1)/2,(it.z[0]+it.z[1])/2);o+=`<text class="t" x="${a}" y="${b+4}" text-anchor="middle" font-weight="600">${it.id==='REF'?'REF 55×60×180':it.id}</text>`;}}
+  o+=rc(0,len,0,215,'wallf').replace('class="wallf"','class="wallf" style="fill:none"');
+  const y0=E(0,0)[1],yS=y0+24,yT=y0+50;
+  if(op){[[0,oh[0]],[oh[0],oh[1]],[oh[1],len]].forEach(([a,b])=>{if(b-a>0)o+=dl(E(a,0)[0],yS,E(b,0)[0],yS,Math.round(b-a));});}
+  o+=dl(E(0,0)[0],yT,E(len,0)[0],yT,len);
+  const xH=M-22;o+=dl(xH,E(0,0)[1],xH,E(0,215)[1],'215');
+  if(op){const xx=E(oh[1],0)[0]+14;
+    if(op.type==='win'){[[0,95],[95,185],[185,215]].forEach(([a,b])=>o+=dl(xx,E(0,a)[1],xx,E(0,b)[1],b-a));}
+    else o+=dl(xx,E(0,0)[1],xx,E(0,200)[1],'200');}
+  if(st.mode==='prop'){const xc=M-50;o+=dl(xc,E(0,0)[1],xc,E(0,90)[1],'90');
+    if(w==='A'){o+=dl(xc,E(0,90)[1],xc,E(0,150)[1],'60');o+=dl(xc,E(0,150)[1],xc,E(0,215)[1],'65');
+      const zn=E(0,147)[1];o+=dl(E(62,0)[0],zn,E(118,0)[0],zn,'56 nicho');const xn=E(122,0)[0];o+=dl(xn,E(0,152)[1],xn,E(0,192)[1],'40');const xo=E(66,0)[0];o+=dl(xo,E(0,16)[1],xo,E(0,75.5)[1],'60 horno');o+=dl(xo,E(0,0)[1],xo,E(0,16)[1],'16');}
+    if(w==='B'){const z1=E(0,99)[1];o+=dl(E(60,0)[0],z1,E(160,0)[0],z1,'100');o+=dl(E(57,0)[0],z1-22,E(160,0)[0],z1-22,'103 mesón');}}
+  return o+'</svg>';}
+const ELEV_SUB={A:'Vista desde el pasillo · izquierda = living',B:'Vista desde el pasillo · izquierda = patio',C:'Vista desde el living · izquierda = muro A',D:'Vista desde el patio · izquierda = muro B'};
+function draw2d(){
+  $('#plan').innerHTML=planSVG();
+  $('#elevs').innerHTML='ABCD'.split('').map(w=>`<section class="tpanel"><div class="phead"><h2>Alzado ${WALLS[w].name}</h2><span class="lab">${ELEV_SUB[w]}</span></div><div class="dwgbox">${elevSVG(w)}</div></section>`).join('');}
+
+// ===================== Visor 3D (GLB exportado desde Blender)
+// GLB: x = x/100, y = z/100 (altura), z = -y/100
+const V=(x,y,z)=>new THREE.Vector3(x/100,z/100,-y/100);
+const G={};let camGoal=null;
+const CAMS={living:{p:[100,-185,162],t:[95,92,95]},muroA:{p:[152,70,152],t:[0,84,112]},muroB:{p:[48,62,152],t:[200,78,108]},
+  aerea:{p:[100,-145,410],t:[100,78,35]},planta:{p:[100,79,560],t:[100,80,0]},patio:{p:[96,360,235],t:[100,80,85]}};
+const MOVES={PTA_M3a:{ry:-1.66},PTA_M3b:{ry:1.66},PTA_A0:{ry:-1.66},PTA_A2:{ry:1.66},PTA_M5:{ry:1.66},PTA_A4:{ry:-1.66},
+  REF_puerta_inf:{ry:-1.5},REF_puerta_sup:{ry:-1.5},FLAP_A1:{rz:1.35},CAJ_M6_1:{px:-.36},CAJ_M6_2:{px:-.36},CAJ_M6_3:{px:-.36},EXT_M2:{px:.38}};
+const RX=[[/^(M1_|ART_encimera|ART_horno)/,'M1'],[/^(M2_|EXT_M2)/,'M2'],[/^(M3_|PTA_M3|LAV_|CAN_M3)/,'M3'],[/^(M5_|PTA_M5)/,'M5'],[/^(M6_|CAJ_M6)/,'M6'],[/^R_relleno/,'R'],
+  [/^(A0_|PTA_A0)/,'A0'],[/^(A1_|FLAP_A1|ART_microondas)/,'A1'],[/^(A2_|PTA_A2)/,'A2'],[/^(A4_|PTA_A4)/,'A4'],[/^C1_/,'C1'],[/^C2_/,'C2'],[/^ART_campana/,'CAMP'],[/^ZOC_/,'ZOC'],[/^REF_/,'REF']];
+const modOf=n=>{for(const[r,k]of RX)if(r.test(n||''))return k;return null;};
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+let RNG=1;const rnd=()=>(RNG=(RNG*16807)%2147483647)/2147483647;
+function woodTex(a,b){RNG=11;const c=document.createElement('canvas');c.width=512;c.height=1024;const x=c.getContext('2d');
+  x.fillStyle=a;x.fillRect(0,0,512,1024);
+  for(let i=0;i<300;i++){const u=rnd()*512,w=.5+rnd()*2.4,al=.05+rnd()*.17,ph=rnd()*6.3,amp=2+rnd()*7,fr=.003+rnd()*.008;
+    x.strokeStyle=b;x.globalAlpha=al;x.lineWidth=w;x.beginPath();for(let v=0;v<=1024;v+=16){const xx=u+Math.sin(v*fr+ph)*amp;v?x.lineTo(xx,v):x.moveTo(xx,v);}x.stroke();}
+  x.globalAlpha=1;return tex(c,1,1);}
+function speckTex(base,cols){RNG=29;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  x.fillStyle=base;x.fillRect(0,0,512,512);
+  for(let i=0;i<5200;i++){x.fillStyle=cols[i%cols.length];x.globalAlpha=.35+rnd()*.6;x.beginPath();x.arc(rnd()*512,rnd()*512,.4+rnd()*1.5,0,6.29);x.fill();}
+  x.globalAlpha=1;return tex(c,2,2);}
+function tileTex(){RNG=5;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  const cols=['#dcd6cc','#d6d0c5','#ddd8cf','#d3cdc2'];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){x.fillStyle=cols[i*2+j];x.fillRect(i*256,j*256,256,256);
+    for(let k=0;k<260;k++){x.fillStyle='rgba(120,110,95,.06)';x.fillRect(i*256+rnd()*256,j*256+rnd()*256,2,2);}}
+  x.fillStyle='#b5aea2';for(const p of[0,255])x.fillRect(p,0,2,512),x.fillRect(0,p,512,2);
+  return tex(c,1/.6,1/.6);}
+function tex(c,rx,ry){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+const TEXC={};
+function finishMat(m,o){
+  if(o.wood){const k='w'+o.wood;m.map=TEXC[k]||(TEXC[k]=woodTex(o.wood[0],o.wood[1]));m.color.set(0xffffff);}
+  else if(o.speck){const k='s'+o.speck[0];m.map=TEXC[k]||(TEXC[k]=speckTex(o.speck[0],o.speck[1]));m.color.set(0xffffff);}
+  else{m.map=null;m.color.copy(lin(o.c));}
+  m.roughness=o.r;if(o.m!==undefined)m.metalness=o.m;m.needsUpdate=true;}
+function applyFinishes(){if(!G.mats)return;
+  const f=k=>FIN[k].find(o=>o.id===sel[k]);
+  (G.mats.MAT_frente||[]).forEach(m=>finishMat(m,f('frente')));
+  (G.mats.MAT_cubierta||[]).forEach(m=>finishMat(m,f('cub')));
+  (G.mats.MAT_tirador||[]).forEach(m=>finishMat(m,f('tir')));}
+
+function init3d(){
+  const host=$('#view3d');
+  if(!window.THREE||!THREE.GLTFLoader||!THREE.OrbitControls){$('#ov').textContent='No se pudo cargar el visor 3D. Las imágenes y los planos tienen todas las medidas.';return;}
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});G.r=r;r.setClearColor(0x000000,0);
+  r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+  r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(r.domElement);
+  const sc=new THREE.Scene();G.sc=sc;
+  if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;}
+  sc.add(new THREE.HemisphereLight(0xffffff,0xd9d2c7,.35));
+  const sun=new THREE.DirectionalLight(0xfff2df,1.15);sun.position.copy(V(420,40,520));sun.target.position.copy(V(100,80,0));sc.add(sun,sun.target);
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:.5,far:14});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+  const cam=new THREE.PerspectiveCamera(42,1,.03,80);G.cam=cam;
+  const ctl=new THREE.OrbitControls(cam,r.domElement);G.ctl=ctl;ctl.enableDamping=true;ctl.minDistance=.3;ctl.maxDistance=9;
+  setCam('living',true);
+  new ResizeObserver(size).observe(host);size();
+  G.cotas=new THREE.Group();sc.add(G.cotas);
+  G.selBox=new THREE.Box3();G.selHelp=new THREE.Box3Helper(G.selBox,0xc33d27);G.selHelp.visible=false;G.selHelp.renderOrder=20;G.selHelp.material.depthTest=false;G.selHelp.material.transparent=true;sc.add(G.selHelp);
+  const fail=()=>{$('#ov').textContent='No se pudo cargar el modelo 3D. Las imágenes y los planos tienen todas las medidas.';};
+  // El GLB exportado desde Blender viaja como texto base64 junto a la página
+  fetch('cocina-glb.txt').then(res=>{if(!res.ok)throw new Error(res.status);return res.text();}).then(b64=>{
+    const bin=atob(b64.trim()),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    new THREE.GLTFLoader().parse(buf.buffer,'',gl=>{onModel(gl.scene);$('#ov').hidden=true;},fail);}).catch(fail);
+  let down=null;
+  r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];camGoal=null;});
+  r.domElement.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(d<6)pick(e);});
+  let k=0;const clock=new THREE.Clock();
+  (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+    if(camGoal){cam.position.lerp(camGoal.p,.1);ctl.target.lerp(camGoal.t,.1);if(cam.position.distanceTo(camGoal.p)<.005)camGoal=null;}
+    ctl.update();
+    if(G.root){
+      const goal=st.open?1:0,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;k=rm?goal:k+(goal-k)*Math.min(1,dt*6);
+      const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      for(const[n,mv]of Object.entries(MOVES)){const o=G.nodes[n];if(!o)continue;if(mv.ry)o.rotation.y=mv.ry*e;if(mv.rz)o.rotation.z=mv.rz*e;if(mv.px)o.position.x=o.userData.bx+mv.px*e;}
+      fadeWalls();
+      if(st.sel&&G.byMod[st.sel]){G.selBox.makeEmpty();G.byMod[st.sel].forEach(o=>{if(o.visible)G.selBox.expandByObject(o);});G.selHelp.visible=!G.selBox.isEmpty();}else G.selHelp.visible=false;}
+    r.render(sc,cam);})();}
+function size(){const h=$('#view3d'),w=h.clientWidth,ht=h.clientHeight;if(!w||!ht||!G.r)return;G.r.setSize(w,ht,false);G.cam.aspect=w/ht;G.cam.updateProjectionMatrix();}
+function setCam(k,now){const c=CAMS[k];if(!c||!G.cam)return;const g={p:V(...c.p),t:V(...c.t)};
+  $$('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===k));
+  if(now||matchMedia('(prefers-reduced-motion: reduce)').matches){G.cam.position.copy(g.p);G.ctl.target.copy(g.t);camGoal=null;}else camGoal=g;}
+function focusMod(k){if(!G.byMod||!G.byMod[k])return;const b=new THREE.Box3();G.byMod[k].forEach(o=>b.expandByObject(o));const c=b.getCenter(new THREE.Vector3());
+  const w=MODS[k].w[0]==='B'?-1:1,dy=c.y>1.3?-.2:.7;const p=c.clone().add(new THREE.Vector3(.95*w,dy,.6));
+  $$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed','false'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){G.cam.position.copy(p);G.ctl.target.copy(c);}else camGoal={p,t:c};}
+function onModel(root){G.root=root;G.nodes={};G.mats={};G.byMod={};G.walls={};const kill=[];
+  root.traverse(o=>{
+    if(o.isLight||o.isCamera){kill.push(o);return;}
+    if(o.name)G.nodes[o.name]=G.nodes[o.name]||o;
+    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{(G.mats[m.name]=G.mats[m.name]||[]);if(!G.mats[m.name].includes(m))G.mats[m.name].push(m);});}});
+  kill.forEach(o=>o.parent&&o.parent.remove(o));
+  // agrupar nodos de primer nivel por módulo
+  for(const g of['GRP_muebles','GRP_refrigerador'])(G.nodes[g]?G.nodes[g].children:[]).forEach(o=>{const k=modOf(o.name);if(k)(G.byMod[k]=G.byMod[k]||[]).push(o);});
+  for(const n of Object.keys(MOVES))if(G.nodes[n])G.nodes[n].userData.bx=G.nodes[n].position.x;
+  // muros: material propio para poder desvanecerlos cuando tapan la vista
+  for(const w of'ABCD'){const o=G.nodes['ENV_muro_'+w];if(!o)continue;o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.castShadow=w==='B';}});G.walls[w]={o,op:1};}
+  (G.mats.MAT_vidrio||[]).forEach(m=>{m.transparent=true;m.opacity=.2;m.depthWrite=false;m.roughness=.05;});
+  (G.mats.MAT_piso||[]).forEach(m=>{m.map=tileTex();m.color.set(0xffffff);m.needsUpdate=true;});
+  (G.mats.MAT_led||[]).forEach(m=>{m.emissiveIntensity=1.2;});
+  G.sc.add(root);applyFinishes();applyMode();buildCotas();}
+function fadeWalls(){const p=G.cam.position,rx=p.x*100,ry=-p.z*100;
+  const hide={A:rx<-1,B:rx>201,C:ry>161,D:ry<-1};
+  for(const[w,W]of Object.entries(G.walls)){const goal=hide[w]?.06:1;W.op+=(goal-W.op)*.2;if(Math.abs(W.op-goal)<.005)W.op=goal;
+    W.o.traverse(m=>{if(m.isMesh){m.material.opacity=W.op;m.material.depthWrite=W.op>.97;m.castShadow=W.op>.97&&w==='B';}});}
+  if(G.nodes.ENV_ventana)G.nodes.ENV_ventana.visible=!hide.B;
+  if(G.nodes.ENV_puerta_patio)G.nodes.ENV_puerta_patio.visible=!hide.C;}
+function pick(e){if(!G.root)return;const rc=new THREE.Raycaster(),b=G.r.domElement.getBoundingClientRect();
+  rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},G.cam);
+  const tg=[G.nodes.GRP_refrigerador];if(st.mode==='prop')tg.push(G.nodes.GRP_muebles);
+  const hit=rc.intersectObjects(tg.filter(Boolean),true).find(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent;}return true;});
+  if(!hit){selectMod(null);return;}let o=hit.object;while(o&&!modOf(o.name))o=o.parent;selectMod(o?modOf(o.name):null);}
+function label(text,col,h=.07){const c=document.createElement('canvas'),x=c.getContext('2d'),fs=44;
+  x.font=`600 ${fs}px "IBM Plex Mono", monospace`;const w=Math.ceil(x.measureText(text).width)+28;c.width=w;c.height=fs+22;
+  x.fillStyle=cssv('--paper');x.globalAlpha=.9;x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;
+  x.font=`600 ${fs}px "IBM Plex Mono", monospace`;x.fillStyle=col;x.textBaseline='middle';x.fillText(text,14,c.height/2+2);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(h*c.width/c.height,h,1);s.renderOrder=12;return s;}
+function dim3(a,b,t,col){const g=new THREE.Group(),A=V(...a),B=V(...b);
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([A,B]),new THREE.LineBasicMaterial({color:col,depthTest:false,transparent:true}));l.renderOrder=10;g.add(l);
+  for(const P of[A,B]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true}));s.position.copy(P);s.renderOrder=10;g.add(s);}
+  const L=label(t,col);L.position.copy(A.clone().add(B).multiplyScalar(.5));g.add(L);return g;}
+function buildCotas(){if(!G.cotas)return;
+  G.cotas.children.slice().forEach(o=>{G.cotas.remove(o);o.traverse(n=>{n.geometry&&n.geometry.dispose();if(n.material){n.material.map&&n.material.map.dispose();n.material.dispose();}});});
+  const c=new THREE.Color(cssv('--cota')).getStyle(),ink=new THREE.Color(cssv('--ink')).getStyle();
+  [[[0,-32,0],[200,-32,0],'200'],[[0,-14,0],[65,-14,0],'65'],[[65,-14,0],[155,-14,0],'90 vano'],[[155,-14,0],[200,-14,0],'45'],
+   [[-30,0,0],[-30,160,0],'160'],[[-30,167,0],[-30,167,215],'215 alto'],
+   [[0,181,0],[48,181,0],'48'],[[48,181,0],[121,181,0],'73 puerta'],[[121,181,0],[200,181,0],'79'],
+   [[214,0,195],[214,20,195],'20'],[[214,20,195],[214,85,195],'65'],[[214,85,195],[214,105,195],'20'],[[214,105,195],[214,160,195],'55'],
+   [[214,92,0],[214,92,95],'95'],[[214,92,95],[214,92,185],'90'],[[214,92,185],[214,92,215],'30']].forEach(([a,b,t])=>G.cotas.add(dim3(a,b,t,c)));
+  if(st.mode==='prop'){
+    [[[58,30,2],[155,30,2],'97 pasillo'],[[45,82,2],[155,82,2],'110'],[[45,135,2],[140,135,2],'95']].forEach(([a,b,t])=>G.cotas.add(dim3(a,b,t,c)));
+    [['M1',[59,30,45]],['M2',[46,70,45]],['M3',[46,120,45]],['M5',[154,25,45]],['M6',[154,75,45]],['A0',[36,30,195]],['A1',[41,90,206]],['A2',[41,140,184]],['A4',[164,132,200]]]
+      .forEach(([t,p])=>{const L=label(t,ink,.055);L.position.copy(V(...p));G.cotas.add(L);});}
+  G.cotas.visible=st.cotas;}
+function applyMode(){if(G.nodes&&G.nodes.GRP_muebles)G.nodes.GRP_muebles.visible=st.mode==='prop';buildCotas();}
+function setMode(m){st.mode=m;$('#m-vacio').setAttribute('aria-pressed',m==='vacio');$('#m-prop').setAttribute('aria-pressed',m==='prop');
+  $('#lab3d').textContent=m==='prop'?'Con propuesta de muebles':'Recinto vacío + refrigerador';
+  $('#b-open').disabled=false;draw2d();applyMode();}
+$('#m-vacio').onclick=()=>{setMode('vacio');if(st.sel&&st.sel!=='REF')selectMod(null);};$('#m-prop').onclick=()=>setMode('prop');
+$('#b-open').onclick=e=>{st.open=!st.open;e.currentTarget.setAttribute('aria-pressed',st.open);e.currentTarget.textContent=st.open?'Cerrar puertas y cajones':'Abrir puertas y cajones';};
+$('#b-cotas').onclick=e=>{st.cotas=!st.cotas;e.currentTarget.setAttribute('aria-pressed',st.cotas);if(G.cotas)G.cotas.visible=st.cotas;};
+$$('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
+renderInfo();draw2d();init3d();
+const rebuild=()=>{buildCotas();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);
+new MutationObserver(rebuild).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(rebuild);
+</script>
+
+</body></html>
