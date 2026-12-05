@@ -106,16 +106,16 @@
 - Produces: `type Consulta = { codigo: string; fecha: string; origen: string; nombre: string; telefono: string; comuna: string; mueble: 'closet' | 'cocina'; opciones: OpcionesCloset | OpcionesCocina; rango: Rango }`
 - Produces: `normalizarTelefono(t: string): string | null`, `codigoConsulta(fecha: Date): string` (formato `MV-AAMMDD-XXXX`), `origenDesdeUrl(url: URL): string` (lee `utm_source`, y si no hay → `'directo'`), `validarConsulta(c: unknown): { ok: true; consulta: Consulta } | { ok: false; error: string }`, `mensajeWhatsApp(c: Consulta): string`
 
-- [ ] **Step 1:** Tests:
+- [x] **Step 1:** Tests:
   - `normalizarTelefono('9 3388 9061')`, `'+56 9 3388-9061'` y `'933889061'` → `'+56933889061'`; `'12345'` → `null`.
   - `codigoConsulta(new Date('2026-12-05T12:00:00-03:00'))` cumple `/^MV-261205-[A-Z0-9]{4}$/`.
   - `origenDesdeUrl(new URL('https://x.app/?utm_source=instagram'))` → `'instagram'`.
   - `validarConsulta` rechaza si faltan nombre, comuna o teléfono válido.
   - `mensajeWhatsApp` de un clóset incluye `'Clóset'`, `'200 × 240 × 55 cm'`, `'$540.000 – $660.000'`, el código y `'Comuna:'`.
-- [ ] **Step 2:** Tests → FAIL.
-- [ ] **Step 3:** Implementar (formato de moneda: `Intl.NumberFormat('es-CL')` con el prefijo `$`).
-- [ ] **Step 4:** Tests → PASS.
-- [ ] **Step 5:** Commit `feat: consulta, validación y mensaje de WhatsApp`.
+- [x] **Step 2:** Tests → FAIL.
+- [x] **Step 3:** Implementar (formato de moneda: `Intl.NumberFormat('es-CL')` con el prefijo `$`).
+- [x] **Step 4:** Tests → PASS.
+- [x] **Step 5:** Commit `feat: consulta, validación y mensaje de WhatsApp`.
 
 ### Task 5: Registro de consultas (endpoint + Apps Script)
 
