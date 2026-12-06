@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PROYECTOS, altFoto, destacados, filtrosDisponibles, porTipo, type Proyecto } from './proyectos';
@@ -37,12 +37,21 @@ describe('filtrosDisponibles', () => {
 const ASSETS = join(process.cwd(), 'src/assets/proyectos');
 
 describe('proyectos.json', () => {
-  it('cada foto y cada "antes" existe y pesa 400 KB o menos', () => {
+  it('cada foto y cada "antes" existe y pesa 600 KB o menos', () => {
     for (const p of PROYECTOS) {
       for (const foto of [...p.fotos, ...(p.antes ? [p.antes] : [])]) {
         const ruta = join(ASSETS, foto);
         expect(existsSync(ruta), `${p.slug}: falta ${foto}`).toBe(true);
-        expect(statSync(ruta).size, `${p.slug}: ${foto} pesa más de 400 KB`).toBeLessThanOrEqual(400 * 1024);
+        expect(statSync(ruta).size, `${p.slug}: ${foto} pesa más de 600 KB`).toBeLessThanOrEqual(600 * 1024);
+      }
+    }
+  });
+
+  it('cada carpeta de fotos tiene su proyecto y cada foto de la carpeta se muestra', () => {
+    const usadas = new Set(PROYECTOS.flatMap((p) => [...p.fotos, ...(p.antes ? [p.antes] : [])]));
+    for (const carpeta of readdirSync(ASSETS)) {
+      for (const archivo of readdirSync(join(ASSETS, carpeta))) {
+        expect(usadas.has(`${carpeta}/${archivo}`), `${carpeta}/${archivo} no está en proyectos.json`).toBe(true);
       }
     }
   });

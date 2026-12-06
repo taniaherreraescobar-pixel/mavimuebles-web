@@ -8,10 +8,59 @@
     "destacado": true
   },
   {
-    "slug": "cocina-gris-madera",
-    "titulo": "Cocina con muebles bajos gris madera",
+    "slug": "walk-in-led-zapatero",
+    "titulo": "Walk-in clóset con luz LED y zapatero extraíble",
+    "tipo": "closet",
+    "fotos": ["walk-in-led-zapatero/1.jpg", "walk-in-led-zapatero/2.jpg", "walk-in-led-zapatero/3.jpg", "walk-in-led-zapatero/4.jpg", "walk-in-led-zapatero/5.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cocina-isla-cuarzo",
+    "titulo": "Cocina grafito con isla de cuarzo blanco",
     "tipo": "cocina",
-    "fotos": ["cocina-gris-madera/1.jpg"],
+    "fotos": ["cocina-isla-cuarzo/1.jpg", "cocina-isla-cuarzo/2.jpg", "cocina-isla-cuarzo/3.jpg", "cocina-isla-cuarzo/4.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "walk-in-led-marmol",
+    "titulo": "Walk-in clóset blanco con perfiles LED",
+    "tipo": "closet",
+    "fotos": ["walk-in-led-marmol/1.jpg", "walk-in-led-marmol/2.jpg", "walk-in-led-marmol/3.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cocina-l-cuarzo",
+    "titulo": "Cocina en L blanca y grafito con cubierta de cuarzo",
+    "tipo": "cocina",
+    "fotos": ["cocina-l-cuarzo/2.jpg", "cocina-l-cuarzo/1.jpg", "cocina-l-cuarzo/3.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "closet-nicho-tv",
+    "titulo": "Clóset muro a muro con nicho para TV y cajonera",
+    "tipo": "closet",
+    "fotos": ["closet-nicho-tv/1.jpg", "closet-nicho-tv/2.jpg", "closet-nicho-tv/3.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cocina-vitrina-led",
+    "titulo": "Torre de cocina grafito con vitrina iluminada",
+    "tipo": "cocina",
+    "fotos": ["cocina-vitrina-led/1.jpg", "cocina-vitrina-led/2.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "recibidor-led",
+    "titulo": "Mueble de recibidor con luz LED y panel varillado",
+    "tipo": "otro",
+    "fotos": ["recibidor-led/1.jpg", "recibidor-led/2.jpg", "recibidor-led/3.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cocina-logia-grafito",
+    "titulo": "Cocina y logia grafito con cubierta de madera",
+    "tipo": "cocina",
+    "fotos": ["cocina-logia-grafito/1.jpg", "cocina-logia-grafito/2.jpg", "cocina-logia-grafito/3.jpg"],
     "destacado": true
   },
   {
@@ -22,31 +71,129 @@
     "destacado": true
   },
   {
+    "slug": "closet-fresno-diez-puertas",
+    "titulo": "Clóset de diez puertas color fresno",
+    "tipo": "closet",
+    "fotos": ["closet-fresno-diez-puertas/1.jpg", "closet-fresno-diez-puertas/2.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "closet-abierto-led",
+    "titulo": "Clóset abierto con iluminación LED",
+    "tipo": "closet",
+    "fotos": ["closet-abierto-led/1.jpg", "closet-abierto-led/2.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-verde-salvia",
+    "titulo": "Cocina verde salvia con focos sobre riel",
+    "tipo": "cocina",
+    "fotos": ["cocina-verde-salvia/1.jpg", "cocina-verde-salvia/2.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "closet-blanco-led-lateral",
+    "titulo": "Clóset blanco sin tiradores con luz LED lateral",
+    "tipo": "closet",
+    "fotos": ["closet-blanco-led-lateral/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "walk-in-techo-madera",
+    "titulo": "Walk-in clóset abierto bajo techo de madera",
+    "tipo": "closet",
+    "fotos": ["walk-in-techo-madera/1.jpg", "walk-in-techo-madera/2.jpg", "walk-in-techo-madera/3.jpg", "walk-in-techo-madera/4.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-gris-madera",
+    "titulo": "Cocina con muebles bajos gris madera",
+    "tipo": "cocina",
+    "fotos": ["cocina-gris-madera/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "closet-grafito",
+    "titulo": "Clóset grafito con tiradores negros",
+    "tipo": "closet",
+    "fotos": ["closet-grafito/1.jpg", "closet-grafito/2.jpg", "closet-grafito/3.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-granito",
+    "titulo": "Mueble de cocina color madera con cubierta de granito",
+    "tipo": "cocina",
+    "fotos": ["cocina-granito/1.jpg", "cocina-granito/2.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "walk-in-esquinero",
+    "titulo": "Walk-in clóset esquinero con puerta corredera",
+    "tipo": "closet",
+    "fotos": ["walk-in-esquinero/1.jpg", "walk-in-esquinero/2.jpg", "walk-in-esquinero/3.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "closet-madera-clara",
+    "titulo": "Clóset color madera clara con cajonera",
+    "tipo": "closet",
+    "fotos": ["closet-madera-clara/1.jpg", "closet-madera-clara/2.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-blanca-cuarzo",
+    "titulo": "Cocina blanca con cubierta de cuarzo",
+    "tipo": "cocina",
+    "fotos": ["cocina-blanca-cuarzo/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "walk-in-pasillo",
+    "titulo": "Walk-in clóset tipo pasillo con cajoneras",
+    "tipo": "closet",
+    "fotos": ["walk-in-pasillo/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "closet-corredera-muro-piedra",
+    "titulo": "Clóset de puertas correderas junto a muro de piedra",
+    "tipo": "closet",
+    "fotos": ["closet-corredera-muro-piedra/1.jpg", "closet-corredera-muro-piedra/2.jpg"],
+    "destacado": false
+  },
+  {
     "slug": "closet-con-altillo",
     "titulo": "Clóset con altillo y puerta abatible",
     "tipo": "closet",
     "fotos": ["closet-con-altillo/1.jpg", "closet-con-altillo/2.jpg"],
-    "destacado": true
+    "destacado": false
   },
   {
     "slug": "closet-puertas-correderas",
     "titulo": "Clóset de puertas correderas",
     "tipo": "closet",
     "fotos": ["closet-puertas-correderas/1.jpg"],
-    "destacado": true
+    "destacado": false
+  },
+  {
+    "slug": "recibidor-panel-varillado",
+    "titulo": "Recibidor con panel varillado y repisas negras",
+    "tipo": "otro",
+    "fotos": ["recibidor-panel-varillado/1.jpg", "recibidor-panel-varillado/2.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "mueble-mascota",
+    "titulo": "Mueble aéreo para accesorios de mascota",
+    "tipo": "otro",
+    "fotos": ["mueble-mascota/1.jpg", "mueble-mascota/2.jpg", "mueble-mascota/3.jpg"],
+    "destacado": false
   },
   {
     "slug": "cajonera-panel-tv",
     "titulo": "Cajonera con panel para TV",
     "tipo": "otro",
     "fotos": ["cajonera-panel-tv/1.jpg"],
-    "destacado": true
-  },
-  {
-    "slug": "closet-con-cajonera",
-    "titulo": "Clóset de dos puertas con cajonera",
-    "tipo": "closet",
-    "fotos": ["closet-con-cajonera/1.jpg", "closet-con-cajonera/2.jpg"],
     "destacado": false
   }
 ]

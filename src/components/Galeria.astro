@@ -22,7 +22,9 @@ const items = await Promise.all(
   proyectos.map(async (p) => {
     const grandes = await Promise.all(
       p.fotos.map(async (ruta, i) => {
-        const g = await getImage({ src: fotoProyecto(ruta), width: 1600, format: 'webp', quality: 78 });
+        // El visor muestra la foto a su tamaño completo (máx. 2000 px por lado) y con buena calidad.
+        const foto = fotoProyecto(ruta);
+        const g = await getImage({ src: foto, width: Math.min(foto.width, 2000), format: 'webp', quality: 82 });
         return { src: g.src, alt: altFoto(p, i) };
       }),
     );
