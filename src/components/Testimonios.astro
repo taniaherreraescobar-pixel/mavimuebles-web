@@ -1,19 +1,26 @@
 ---
 /** Lista de testimonios reales. No muestra nada si todavía no hay. */
 import { Image } from 'astro:assets';
-import { TESTIMONIOS } from '../lib/testimonios';
+import { TESTIMONIOS, altFotoTestimonio, firma } from '../lib/testimonios';
 import { fotoTestimonio } from '../lib/imagenes';
+
+interface Props {
+  /** Cuántos mostrar (en la portada van menos). Sin este valor, todos. */
+  cantidad?: number;
+}
+
+const lista = TESTIMONIOS.slice(0, Astro.props.cantidad ?? TESTIMONIOS.length);
 ---
 {
-  TESTIMONIOS.length > 0 && (
+  lista.length > 0 && (
     <ul class="testimonios" role="list">
-      {TESTIMONIOS.map((t) => (
+      {lista.map((t) => (
         <li class="testimonio">
           <figure>
             {t.foto && (
               <Image
                 src={fotoTestimonio(t.foto)}
-                alt={`Trabajo de ${t.nombre} en ${t.comuna}`}
+                alt={altFotoTestimonio(t)}
                 widths={[360, 720]}
                 sizes="(min-width: 48rem) 30vw, 100vw"
                 format="webp"
@@ -23,9 +30,7 @@ import { fotoTestimonio } from '../lib/imagenes';
             <blockquote class="testimonio__texto">
               <p>{t.texto}</p>
             </blockquote>
-            <figcaption class="testimonio__autor">
-              {t.nombre}, {t.comuna}
-            </figcaption>
+            <figcaption class="testimonio__autor">{firma(t)}</figcaption>
           </figure>
         </li>
       ))}

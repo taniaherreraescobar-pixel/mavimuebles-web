@@ -7,14 +7,14 @@ import { hayTestimonios } from '../lib/testimonios';
 ---
 <Base
   title="Opiniones de clientes | MaviMuebles"
-  description="Lo que dicen nuestros clientes de sus cocinas y clósets a medida en Santiago, con nombre y comuna."
+  description="Lo que dicen nuestros clientes de sus cocinas y clósets a medida en Santiago."
   noindex={!hayTestimonios}
 >
   <section class:list={['contenedor encabezado', { 'encabezado--solo': !hayTestimonios }]} aria-labelledby="titulo-opiniones">
     <h1 id="titulo-opiniones">Opiniones</h1>
     {
       hayTestimonios ? (
-        <p class="entradilla">Clientes reales, con su nombre y su comuna, publicados con su permiso.</p>
+        <p class="entradilla">Mensajes reales de nuestros clientes, publicados con su permiso.</p>
       ) : (
         <p class="entradilla">
           Estamos juntando las opiniones de nuestros clientes para publicarlas aquí, con su permiso. Mientras tanto,

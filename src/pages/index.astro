@@ -11,7 +11,7 @@ import Testimonios from '../components/Testimonios.astro';
 import { COBERTURA, PLAZO } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
 import { PROYECTOS, destacados } from '../lib/proyectos';
-import { hayTestimonios } from '../lib/testimonios';
+import { TESTIMONIOS, hayTestimonios } from '../lib/testimonios';
 
 const portada = fotoProyecto('closet-ocho-puertas/1.jpg');
 const og = await getImage({ src: portada, width: 1200, format: 'jpeg', quality: 80 });
@@ -98,7 +98,14 @@ const grilla = destacados()
           <div class="cabeza">
             <h2 id="titulo-opiniones">Lo que dicen nuestros clientes</h2>
           </div>
-          <Testimonios />
+          <Testimonios cantidad={3} />
+          {TESTIMONIOS.length > 3 && (
+            <p class="mas">
+              <a class="enlace" href="/opiniones">
+                Ver todas las opiniones
+              </a>
+            </p>
+          )}
         </div>
       </section>
     )
