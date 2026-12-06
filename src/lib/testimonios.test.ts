@@ -22,6 +22,16 @@ describe('firma', () => {
   it('sin nombre ni canal', () => {
     expect(firma(t({}))).toBe('Cliente de MaviMuebles');
   });
+  it('con usuario de Instagram lo muestra tal como sale', () => {
+    expect(firma(t({ usuario: 'naroha_carolina', canal: 'comentario-instagram' }))).toBe(
+      '@naroha_carolina en Instagram',
+    );
+  });
+  it('si hay nombre y apellido, manda el nombre', () => {
+    expect(firma(t({ nombre: 'Carolina Pérez', usuario: 'naroha_carolina', canal: 'instagram' }))).toBe(
+      'Carolina Pérez',
+    );
+  });
 });
 
 describe('altFotoTestimonio', () => {
@@ -49,6 +59,10 @@ describe('testimonios.json', () => {
 
   it('no publica usuarios de redes como nombre', () => {
     for (const x of TESTIMONIOS) if (x.nombre) expect(x.nombre, x.nombre).not.toMatch(/[@_]/);
+  });
+
+  it('el usuario de Instagram va sin @ ni espacios', () => {
+    for (const x of TESTIMONIOS) if (x.usuario) expect(x.usuario, x.usuario).toMatch(/^[a-z0-9._]+$/i);
   });
 
   it('cada foto existe', () => {
