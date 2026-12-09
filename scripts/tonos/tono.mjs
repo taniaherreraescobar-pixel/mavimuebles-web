@@ -4,17 +4,16 @@ import sharp from 'sharp';
 
 const hex2 = (n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
 
-/** Tono promedio del 60 % central de una imagen (el borde suele traer sombra o fondo). */
-export async function tonoPromedio(imagen) {
+/** Tono promedio del centro de una imagen: por defecto el 60 % central (el borde suele traer sombra o fondo). */
+export async function tonoPromedio(imagen, centro = 0.6) {
   const base = sharp(imagen).flatten({ background: '#ffffff' });
   const { width, height } = await base.metadata();
-  const left = Math.round(width * 0.2);
-  const top = Math.round(height * 0.2);
+  const margen = (1 - centro) / 2;
   const recorte = {
-    left,
-    top,
-    width: Math.max(1, Math.round(width * 0.6)),
-    height: Math.max(1, Math.round(height * 0.6)),
+    left: Math.round(width * margen),
+    top: Math.round(height * margen),
+    width: Math.max(1, Math.round(width * centro)),
+    height: Math.max(1, Math.round(height * centro)),
   };
   const { data, info } = await base.extract(recorte).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const suma = [0, 0, 0];

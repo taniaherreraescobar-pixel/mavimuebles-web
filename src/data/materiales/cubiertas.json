@@ -1,0 +1,639 @@
+{
+  "porDefecto": {
+    "linea": "fintop-plus-38",
+    "diseno": "creta-marfil"
+  },
+  "lineas": [
+    {
+      "clave": "fintop-plus-38",
+      "nombre": "Fintop+ 38 mm postformado",
+      "material": "fintop",
+      "disenos": [
+        "hickory-frida",
+        "haya-colmar",
+        "roble-amazona",
+        "nogal-valentina",
+        "marmol-blanco",
+        "creta-marfil",
+        "cemento",
+        "marmol-hades"
+      ]
+    },
+    {
+      "clave": "fintop-plus-30",
+      "nombre": "Fintop+ 30 mm postformado",
+      "material": "fintop",
+      "disenos": [
+        "blanco-super",
+        "merino",
+        "haya-colmar",
+        "serenade-alba",
+        "roble-aurora",
+        "roble-hercules",
+        "roble-hera",
+        "noce-panarea",
+        "wild-wood",
+        "marmol-blanco",
+        "creamy-travertino",
+        "luna-nueva",
+        "cemento",
+        "creta-basalto",
+        "marmol-hades",
+        "granito-gala",
+        "granito-labrador",
+        "negro-trento"
+      ]
+    },
+    {
+      "clave": "fintop-sq-38",
+      "nombre": "Fintop SQ 38 mm canto recto",
+      "material": "fintop",
+      "disenos": [
+        "merino",
+        "hickory-varo",
+        "navia-natural",
+        "navia-brown",
+        "marmol-kerala",
+        "pietra-alba",
+        "gravity-hueso",
+        "gravity-niebla"
+      ]
+    },
+    {
+      "clave": "fintop-xtrim-13",
+      "nombre": "Fintop Xtrim 13 mm",
+      "material": "fintop",
+      "disenos": [
+        "lecer",
+        "serenade-alba",
+        "roble-amazona",
+        "noce-panarea",
+        "marmol-blanco",
+        "marmol-kerala",
+        "creamy-travertino",
+        "marmol-hades",
+        "creta-marfil",
+        "pietra-alba",
+        "atacama-cemento",
+        "atacama-terra"
+      ]
+    },
+    {
+      "clave": "cuarzo",
+      "nombre": "Cuarzo",
+      "material": "cuarzo",
+      "disenos": [
+        "blanco-absoluto",
+        "blanco-perla",
+        "blanco-galaxy",
+        "calacatta-soft",
+        "vennatto",
+        "vennattino",
+        "carrara",
+        "blanco-zeus",
+        "blanco-maple",
+        "gris-diamante",
+        "dark-grey",
+        "pure-gray",
+        "cemento-spa",
+        "concrete",
+        "ash",
+        "snow-powder",
+        "black-galaxy",
+        "negro-marquina",
+        "negro-stellar",
+        "black-mamba",
+        "onyx",
+        "green-apple-pulido",
+        "carmin-pulido",
+        "azul-diamante",
+        "white-mamba",
+        "red-mamba"
+      ]
+    }
+  ],
+  "disenos": [
+    {
+      "clave": "hickory-frida",
+      "nombre": "Hickory Frida",
+      "codigo": "9AR",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#e2cbb0",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "haya-colmar",
+      "nombre": "Haya Colmar",
+      "codigo": "515B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#c6a98e",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "roble-amazona",
+      "nombre": "Roble Amazona",
+      "codigo": "6AS",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#be956e",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "nogal-valentina",
+      "nombre": "Nogal Valentina",
+      "codigo": "1AS",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#714d3a",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "marmol-blanco",
+      "nombre": "Mármol Blanco",
+      "codigo": "72Y",
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#f2f3ee",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "creta-marfil",
+      "nombre": "Creta Marfil",
+      "codigo": "9AS",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#f3ede5",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "cemento",
+      "nombre": "Cemento",
+      "codigo": "06F",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#98948c",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "marmol-hades",
+      "nombre": "Mármol Hades",
+      "codigo": "1AT",
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#1c1c1c",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "blanco-super",
+      "nombre": "Blanco Super",
+      "codigo": "030",
+      "aspecto": "liso",
+      "vetas": false,
+      "hex": "#ffffff",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "merino",
+      "nombre": "Merino",
+      "codigo": "653B",
+      "aspecto": "liso",
+      "vetas": false,
+      "hex": "#afa49b",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "serenade-alba",
+      "nombre": "Serenade Alba",
+      "codigo": "694B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#b59d87",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "roble-aurora",
+      "nombre": "Roble Aurora",
+      "codigo": "98V",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#c6af97",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "roble-hercules",
+      "nombre": "Roble Hércules",
+      "codigo": "80Y",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#c5a27e",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "roble-hera",
+      "nombre": "Roble Hera",
+      "codigo": "41G",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#c49d72",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "noce-panarea",
+      "nombre": "Noce Panarea",
+      "codigo": "684B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#79644f",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "wild-wood",
+      "nombre": "Wild Wood",
+      "codigo": "06Y",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#8a7058",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "creamy-travertino",
+      "nombre": "Creamy Travertino",
+      "codigo": "672B",
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#d1c3bb",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "luna-nueva",
+      "nombre": "Luna Nueva",
+      "codigo": "44V",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#d2c6b9",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "creta-basalto",
+      "nombre": "Creta Basalto",
+      "codigo": "683B",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#555555",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "granito-gala",
+      "nombre": "Granito Gala",
+      "codigo": "47S",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#b0aea4",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "granito-labrador",
+      "nombre": "Granito Labrador",
+      "codigo": "46S",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#464842",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "negro-trento",
+      "nombre": "Negro Trento",
+      "codigo": "97D",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#4a4b45",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "hickory-varo",
+      "nombre": "Hickory Varo",
+      "codigo": "611B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#a98f75",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "navia-natural",
+      "nombre": "Navia Natural",
+      "codigo": "264B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#c79f7b",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "navia-brown",
+      "nombre": "Navia Brown",
+      "codigo": "265B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#7e5c43",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "marmol-kerala",
+      "nombre": "Mármol Kerala",
+      "codigo": "676B",
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#d1c4be",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "pietra-alba",
+      "nombre": "Pietra Alba",
+      "codigo": "583B",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#c0c1bc",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "gravity-hueso",
+      "nombre": "Gravity Hueso",
+      "codigo": "271B",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#d5c9c1",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "gravity-niebla",
+      "nombre": "Gravity Niebla",
+      "codigo": "268B",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#aeaaa6",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "lecer",
+      "nombre": "Lecer",
+      "codigo": "251B",
+      "aspecto": "madera",
+      "vetas": false,
+      "hex": "#d4c2a7",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "atacama-cemento",
+      "nombre": "Atacama Cemento",
+      "codigo": "673B",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#8c837c",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "atacama-terra",
+      "nombre": "Atacama Terra",
+      "codigo": "675B",
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#a67b6b",
+      "fuente": "https://www.finsa.com/documents/d/guest/carta_de_color_fintop-pdf"
+    },
+    {
+      "clave": "blanco-absoluto",
+      "nombre": "Blanco Absoluto",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#f3f3f1",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "blanco-perla",
+      "nombre": "Blanco Perla",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#eeebe4",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "blanco-galaxy",
+      "nombre": "Blanco Galaxy",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#efeeec",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "calacatta-soft",
+      "nombre": "Calacatta Soft",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#f1efea",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "vennatto",
+      "nombre": "Vennatto",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#ecebe7",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "vennattino",
+      "nombre": "Vennattino",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#efeeea",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "carrara",
+      "nombre": "Carrara",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#e9e9e7",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "blanco-zeus",
+      "nombre": "Blanco Zeus",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#eeeeec",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "blanco-maple",
+      "nombre": "Blanco Maple",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#ece7de",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "gris-diamante",
+      "nombre": "Gris Diamante",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#a9aaab",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "dark-grey",
+      "nombre": "Dark Grey",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#5d6064",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "pure-gray",
+      "nombre": "Pure Gray",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#b5b6b5",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "cemento-spa",
+      "nombre": "Cemento Spa",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#a4a19b",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "concrete",
+      "nombre": "Concrete",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#9d9b97",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "ash",
+      "nombre": "Ash",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#8e8d8a",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "snow-powder",
+      "nombre": "Snow Powder",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#f1f1ef",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "black-galaxy",
+      "nombre": "Black Galaxy",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#1f1f21",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "negro-marquina",
+      "nombre": "Negro Marquina",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#1e1e1f",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "negro-stellar",
+      "nombre": "Negro Stellar",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#232325",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "black-mamba",
+      "nombre": "Black Mamba",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#222224",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "onyx",
+      "nombre": "Onyx",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#2a2a2b",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "green-apple-pulido",
+      "nombre": "Green Apple Pulido",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#8dbd3f",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "carmin-pulido",
+      "nombre": "Carmin Pulido",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#9b1c2a",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "azul-diamante",
+      "nombre": "Azul Diamante",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": false,
+      "hex": "#2d4f8a",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "white-mamba",
+      "nombre": "White Mamba",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#eeedea",
+      "fuente": "aproximado por el nombre"
+    },
+    {
+      "clave": "red-mamba",
+      "nombre": "Red Mamba",
+      "codigo": null,
+      "aspecto": "piedra",
+      "vetas": true,
+      "hex": "#8c1d22",
+      "fuente": "aproximado por el nombre"
+    }
+  ]
+}

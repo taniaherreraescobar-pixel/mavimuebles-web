@@ -18,6 +18,15 @@ describe('tonoPromedio', () => {
       .toBuffer();
     expect(await tonoPromedio(imagen)).toBe('#0000ff');
   });
+
+  it('puede medir otra proporción del centro (Fintop: el 50 %)', async () => {
+    const azul = await sharp({ create: { width: 50, height: 50, channels: 3, background: '#0000ff' } }).png().toBuffer();
+    const imagen = await sharp({ create: { width: 100, height: 100, channels: 3, background: '#ff0000' } })
+      .composite([{ input: azul, left: 25, top: 25 }])
+      .png()
+      .toBuffer();
+    expect(await tonoPromedio(imagen, 0.5)).toBe('#0000ff');
+  });
 });
 
 describe('deltaE', () => {

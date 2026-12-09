@@ -1,3 +1,4 @@
+import cubiertas from '../data/materiales/cubiertas.json';
 import melaminas from '../data/materiales/melaminas.json';
 
 /**
@@ -40,4 +41,32 @@ export function oscurecer(hex: string, cuanto: number): string {
       .toString(16)
       .padStart(2, '0');
   return `#${canal(1)}${canal(3)}${canal(5)}`;
+}
+
+/** Cubierta elegida: primero la línea y después el diseño, que tiene que estar en esa línea. */
+export type Cubierta = { linea: string; diseno: string };
+export type LineaCubierta = { clave: string; nombre: string; material: 'fintop' | 'cuarzo'; disenos: string[] };
+export type DisenoCubierta = {
+  clave: string;
+  nombre: string;
+  /** Código de la carta Finsa; null en los cuarzos. */
+  codigo: string | null;
+  aspecto: 'madera' | 'piedra' | 'liso';
+  /** Mármoles y travertinos: el 3D les dibuja vetas. */
+  vetas: boolean;
+  hex: string;
+  /** De dónde sale el tono: la carta pública de Finsa, o "aproximado por el nombre" en los cuarzos. */
+  fuente: string;
+};
+
+/** Las 4 líneas Fintop y el cuarzo, en el orden del diseño aprobado. */
+export const LINEAS_CUBIERTA = cubiertas.lineas as LineaCubierta[];
+export const DISENOS_CUBIERTA = cubiertas.disenos as DisenoCubierta[];
+/** Fintop+ 38 mm postformado, con el diseño más parecido a la cubierta postformada que la web mostraba antes. */
+export const CUBIERTA_POR_DEFECTO: Cubierta = cubiertas.porDefecto;
+
+/** El diseño si está en la línea; si no (por ejemplo, al cambiar de línea), el primero de la línea. */
+export function disenoValido(linea: string, diseno: string): string {
+  const l = LINEAS_CUBIERTA.find((x) => x.clave === linea) ?? LINEAS_CUBIERTA[0];
+  return l.disenos.includes(diseno) ? diseno : l.disenos[0];
 }
