@@ -2,8 +2,8 @@
   "closet": { "porMetroAncho": 295000, "altoBaseCm": 240, "recargoCada10cmSobreBase": 0.04,
     "correderas": 0.12, "porCajon": 35000, "espesor18": 0.08, "minimo": 180000 },
   "cocina": { "revisar": true, "bajoPorMetro": 240000, "aereoPorMetro": 140000, "esquinaL": 60000, "minimo": 450000 },
-  "colores": { "blanco": 1, "aluminio": 1.15, "gris-grafito": 1.15, "negro": 1.15, "olmo-alpino": 1.18, "nogal-amazonico": 1.18, "lino": 1.15, "pacifico": 1.18 },
-  "cubiertas": { "postformada": 1, "cuarzo-referencial": 1.35 },
-  "tiradores": { "barra-acero": 1, "barra-negra": 1, "sin-tirador": 1 },
+  "melaminas": { "blanco": 1, "unicolor": 1.15, "madera": 1.18, "diseno": 1.18 },
+  "cubiertas": { "fintop": 1, "cuarzo": 1.35 },
+  "tiradores": { "porDefecto": 1, "porModelo": {} },
   "rango": { "bajo": 0.92, "alto": 1.12, "redondeo": 10000 }
 }

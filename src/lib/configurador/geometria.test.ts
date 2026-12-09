@@ -3,6 +3,7 @@ import type { OpcionesCloset, OpcionesCocina } from '../precios';
 import { ALTO_CAJON, anchosCuerpos, piezasCloset, TRASLAPE_CORREDERAS, ZOCALO } from './closet';
 import { ALTO_BASE, ALTO_SUPERIOR_AEREO, anchosModulos, huecosCocina, piezasCocina } from './cocina';
 import type { Pieza } from './pieza';
+import { CUBIERTA_POR_DEFECTO, TIRADOR_POR_DEFECTO } from '../materiales';
 
 const EPS = 1e-6;
 
@@ -14,7 +15,7 @@ const closet: OpcionesCloset = {
   cajones: 0,
   color: 'blanco',
   espesor: 15,
-  tirador: 'barra-acero',
+  tirador: TIRADOR_POR_DEFECTO,
 };
 
 const cocina: OpcionesCocina = {
@@ -23,8 +24,8 @@ const cocina: OpcionesCocina = {
   muroBCm: 200,
   aereos: true,
   color: 'blanco',
-  cubierta: 'postformada',
-  tirador: 'barra-acero',
+  cubierta: CUBIERTA_POR_DEFECTO,
+  tirador: TIRADOR_POR_DEFECTO,
 };
 
 const de = (piezas: Pieza[], tipo: Pieza['tipo']) => piezas.filter((p) => p.tipo === tipo);

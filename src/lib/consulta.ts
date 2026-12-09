@@ -1,7 +1,6 @@
-import precios from '../data/precios.json';
-import { colorActual } from './claves-antiguas';
+import { colorActual, cubiertaActual, tiradorActual } from './claves-antiguas';
 import { huecosCocina } from './configurador/cocina';
-import { melamina } from './materiales';
+import { DISENOS_CUBIERTA, LINEAS_CUBIERTA, melamina, textoTirador, type Cubierta } from './materiales';
 import { AVISO_PRECIO } from './contacto';
 import {
   ajustar,
@@ -81,9 +80,6 @@ export function cotizar(mueble: 'closet' | 'cocina', opciones: OpcionesCloset | 
   return cotizarCocina(o, libres);
 }
 
-const esClave = (tabla: Record<string, number>, v: unknown): v is string =>
-  typeof v === 'string' && Object.hasOwn(tabla, v);
-
 /**
  * Arma las opciones solo con los campos conocidos y valores permitidos: lo que llega a la planilla y
  * al correo de Tania no puede traer texto suelto. Las medidas se llevan a sus límites.
@@ -92,9 +88,11 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const descartados: string[] = [];
-  // Un enlace o consulta antigua puede traer un color que ya no existe: se traduce a su reemplazo.
-  const color = typeof o.color === 'string' ? colorActual(o.color) : o.color;
-  if (!esClave(precios.colores, color) || !esClave(precios.tiradores, o.tirador)) return null;
+  // Un enlace o consulta antigua puede traer claves que ya no existen: se traducen a su reemplazo.
+  const color = typeof o.color === 'string' ? colorActual(o.color) : null;
+  if (!color || !melamina(color)) return null;
+  const tirador = tiradorActual(o.tirador);
+  if (!tirador) return null;
 
   if (mueble === 'closet') {
     const { ancho, alto, fondo, cajones } = LIMITES.closet;
@@ -109,14 +107,15 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
       cajones: Math.round(ajustar(o.cajones, cajones, 'cajones', descartados, '')),
       color,
       espesor: o.espesor,
-      tirador: o.tirador,
+      tirador,
     };
   }
 
   const { muro } = LIMITES.cocina;
   if (![o.muroACm, o.muroBCm].every(esNumero) || typeof o.aereos !== 'boolean') return null;
   if (o.forma !== 'lineal' && o.forma !== 'L') return null;
-  if (!esClave(precios.cubiertas, o.cubierta)) return null;
+  const cubierta = cubiertaActual(o.cubierta);
+  if (!cubierta) return null;
   const e = (o.espacios ?? {}) as Record<string, unknown>;
   if (typeof e !== 'object' || ![e.refrigerador, e.cocina].every((x) => x === undefined || typeof x === 'boolean')) {
     return null;
@@ -127,8 +126,8 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
     muroBCm: ajustar(o.muroBCm, muro, 'muro B', descartados),
     aereos: o.aereos,
     color,
-    cubierta: o.cubierta,
-    tirador: o.tirador,
+    cubierta,
+    tirador,
     espacios: { refrigerador: e.refrigerador === true, cocina: e.cocina === true },
   };
 }
@@ -183,8 +182,16 @@ export function nombreOpcion(clave: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** Nombre del color tal como lo escribe Masisa ("Nogal Amazónico"); si no es una melamina, sale de la clave. */
-export const nombreColor = (clave: string): string => melamina(clave)?.nombre ?? nombreOpcion(clave);
+/** Nombre de la melamina tal como lo escribe Masisa ("Nogal Amazónico"); si no es una melamina, sale de la clave. */
+export const nombreMelamina = (clave: string): string => melamina(clave)?.nombre ?? nombreOpcion(clave);
+
+/** "Hickory Frida (Fintop+ 38 mm postformado)" o "Calacatta Soft (cuarzo)". */
+export function textoCubierta(c: Cubierta): string {
+  const linea = LINEAS_CUBIERTA.find((l) => l.clave === c.linea);
+  const diseno = DISENOS_CUBIERTA.find((d) => d.clave === c.diseno)?.nombre ?? nombreOpcion(c.diseno);
+  if (!linea) return diseno;
+  return `${diseno} (${linea.material === 'cuarzo' ? 'cuarzo' : linea.nombre})`;
+}
 
 export function mensajeWhatsApp(c: Consulta): string {
   const lineas: string[] = [];
@@ -195,8 +202,8 @@ export function mensajeWhatsApp(c: Consulta): string {
       '',
       `Clóset: ${o.anchoCm} × ${o.altoCm} × ${o.fondoCm} cm (ancho × alto × fondo)`,
       `Puertas ${o.puertas}, ${o.cajones} ${o.cajones === 1 ? 'cajón' : 'cajones'}, melamina de ${o.espesor} mm`,
-      `Color: ${nombreColor(o.color)}`,
-      `Tiradores: ${nombreOpcion(o.tirador)}`,
+      `Color: ${nombreMelamina(o.color)}`,
+      `Tiradores: ${textoTirador(o.tirador)}`,
     );
   } else {
     const o = c.opciones as OpcionesCocina;
@@ -207,9 +214,9 @@ export function mensajeWhatsApp(c: Consulta): string {
       `Cocina ${o.forma === 'L' ? 'en L' : 'lineal'}: ${medidas}`,
       o.aereos ? 'Con muebles aéreos' : 'Sin muebles aéreos',
       ...(textoEspacios(o) ? [nombreOpcion(textoEspacios(o))] : []),
-      `Color: ${nombreColor(o.color)}`,
-      `Cubierta: ${nombreOpcion(o.cubierta)}`,
-      `Tiradores: ${nombreOpcion(o.tirador)}`,
+      `Color: ${nombreMelamina(o.color)}`,
+      `Cubierta: ${textoCubierta(o.cubierta)}`,
+      `Tiradores: ${textoTirador(o.tirador)}`,
     );
   }
   lineas.push(

@@ -1,6 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cotizarCloset, cotizarCocina, LIMITES, type OpcionesCloset, type OpcionesCocina } from './precios';
+import {
+  cotizarCloset,
+  cotizarCocina,
+  factorCubierta,
+  factorMelamina,
+  factorTirador,
+  LIMITES,
+  type OpcionesCloset,
+  type OpcionesCocina,
+} from './precios';
 import precios from '../data/precios.json';
+import { CUBIERTA_POR_DEFECTO, LINEAS_CUBIERTA, MODELOS_TIRADOR, TIRADOR_POR_DEFECTO } from './materiales';
 
 const closetBase: OpcionesCloset = {
   anchoCm: 200,
@@ -10,7 +20,7 @@ const closetBase: OpcionesCloset = {
   cajones: 0,
   color: 'blanco',
   espesor: 15,
-  tirador: 'barra-acero',
+  tirador: TIRADOR_POR_DEFECTO,
 };
 
 const cocinaBase: OpcionesCocina = {
@@ -19,8 +29,8 @@ const cocinaBase: OpcionesCocina = {
   muroBCm: 200,
   aereos: true,
   color: 'blanco',
-  cubierta: 'postformada',
-  tirador: 'barra-acero',
+  cubierta: CUBIERTA_POR_DEFECTO,
+  tirador: TIRADOR_POR_DEFECTO,
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -37,21 +47,6 @@ describe('cotizarCloset', () => {
     expect(cotizarCloset({ ...closetBase, color: 'gris-grafito' }).min).toBeGreaterThan(
       cotizarCloset(closetBase).min,
     );
-  });
-
-  it('los colores nuevos mantienen el rango del color que reemplazan', () => {
-    const rango = (color: string) => {
-      const r = cotizarCloset({ ...closetBase, color });
-      return [r.min, r.max];
-    };
-    // Rangos del 9 dic 2026, antes del cambio: Gris humo, Grafito → $620.000 – $760.000; Cemento, Roble claro, Nogal → $640.000 – $780.000.
-    expect(rango('aluminio')).toEqual([620000, 760000]);
-    expect(rango('gris-grafito')).toEqual([620000, 760000]);
-    expect(rango('pacifico')).toEqual([640000, 780000]);
-    expect(rango('olmo-alpino')).toEqual([640000, 780000]);
-    expect(rango('nogal-amazonico')).toEqual([640000, 780000]);
-    expect(rango('lino')).toEqual([620000, 760000]);
-    expect(rango('negro')).toEqual([620000, 760000]);
   });
 
   it('un ancho fuera de rango se ajusta al máximo con aviso', () => {
@@ -111,24 +106,49 @@ describe('cotizarCocina', () => {
     expect(cotizarCocina(cocinaBase, 130).min).toBeLessThan(cotizarCocina(cocinaBase).min);
   });
 
-  it('una cubierta que no existe cuenta como postformada', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(cotizarCocina({ ...cocinaBase, cubierta: 'marmol' })).toEqual(cotizarCocina(cocinaBase));
+  it('la cocina ancla (lineal de 300 cm con los dos espacios, blanca, Fintop) da $590.000 – $720.000', () => {
+    // 70 cm del refrigerador + 60 cm de la cocina quedan libres.
+    const r = cotizarCocina(cocinaBase, 130);
+    expect([r.min, r.max]).toEqual([590000, 720000]);
   });
-});
 
-describe('tiradores', () => {
-  it('cada tirador del configurador tiene su factor en precios.json', () => {
-    for (const clave of ['barra-acero', 'barra-negra', 'sin-tirador']) {
-      expect(precios.tiradores).toHaveProperty(clave);
+  it('el cuarzo sube el precio; las 4 líneas Fintop cuestan lo mismo', () => {
+    const fintop = cotizarCocina(cocinaBase).min;
+    expect(cotizarCocina({ ...cocinaBase, cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' } }).min).toBeGreaterThan(fintop);
+    for (const l of LINEAS_CUBIERTA.filter((x) => x.material === 'fintop')) {
+      expect(cotizarCocina({ ...cocinaBase, cubierta: { linea: l.clave, diseno: l.disenos[0] } }).min).toBe(fintop);
     }
   });
 
-  it('un tirador que no existe cuenta como factor 1 y avisa', () => {
+  it('una línea de cubierta que no existe cuenta como Fintop y avisa', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(cotizarCloset({ ...closetBase, tirador: 'oro' })).toEqual(
-      cotizarCloset({ ...closetBase, tirador: 'barra-acero' }),
-    );
+    expect(cotizarCocina({ ...cocinaBase, cubierta: { linea: 'marmol', diseno: 'x' } })).toEqual(cotizarCocina(cocinaBase));
     expect(aviso).toHaveBeenCalled();
+  });
+});
+
+describe('factores', () => {
+  it('factorMelamina: blanco 1; el resto, el recargo de su familia', () => {
+    expect(factorMelamina('blanco')).toBe(1);
+    expect(factorMelamina('gris-grafito')).toBe(1.15);
+    expect(factorMelamina('roble-santana')).toBe(1.18);
+    expect(factorMelamina('lino')).toBe(1.18); // Lino es un diseño en el catálogo Masisa.
+    expect(factorMelamina('pacifico')).toBe(1.15);
+  });
+
+  it('factorMelamina de una clave que no existe es 1 y avisa', () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(factorMelamina('desconocida')).toBe(1);
+    expect(aviso).toHaveBeenCalled();
+  });
+
+  it('factorCubierta: Fintop 1 en cualquier línea; cuarzo 1,35', () => {
+    for (const l of LINEAS_CUBIERTA) {
+      expect(factorCubierta({ linea: l.clave, diseno: l.disenos[0] })).toBe(l.material === 'cuarzo' ? 1.35 : 1);
+    }
+  });
+
+  it('factorTirador: 1 para cualquier modelo', () => {
+    for (const m of MODELOS_TIRADOR) expect(factorTirador({ modelo: m.clave, acabado: 'cobre' })).toBe(1);
   });
 });

@@ -1,4 +1,5 @@
-import { mensajeWhatsApp, nombreColor, nombreOpcion, textoEspacios, validarConsulta, type Consulta } from './consulta';
+import { mensajeWhatsApp, nombreMelamina, textoCubierta, textoEspacios, validarConsulta, type Consulta } from './consulta';
+import { MODELOS_TIRADOR, textoTirador, type Tirador } from './materiales';
 import type { OpcionesCloset, OpcionesCocina } from './precios';
 
 type Dependencias = {
@@ -15,8 +16,11 @@ const json = (cuerpo: unknown, status: number) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 
-/** "tiradores barra acero" o "sin tirador". */
-const tiradores = (clave: string) => (clave === 'sin-tirador' ? 'sin tirador' : `tiradores ${nombreOpcion(clave).toLowerCase()}`);
+/** "tirador Barra tubular en Negro mate", o "tirador oculto". */
+function tiradores(t: Tirador): string {
+  const oculto = MODELOS_TIRADOR.find((m) => m.clave === t.modelo)?.forma === 'oculto';
+  return oculto ? 'tirador oculto' : `tirador ${textoTirador(t)}`;
+}
 
 function medidas(c: Consulta): string {
   if (c.mueble === 'closet') {
@@ -28,8 +32,8 @@ function medidas(c: Consulta): string {
   return [
     muros,
     `${o.aereos ? 'con' : 'sin'} aéreos`,
-    `cubierta ${nombreOpcion(o.cubierta).toLowerCase()}`,
     textoEspacios(o),
+    `cubierta ${textoCubierta(o.cubierta)}`,
     tiradores(o.tirador),
   ]
     .filter(Boolean)
@@ -48,7 +52,7 @@ export function filaPlanilla(c: Consulta): (string | number)[] {
     c.comuna,
     c.mueble === 'closet' ? 'Clóset' : 'Cocina',
     medidas(c),
-    nombreColor(color),
+    nombreMelamina(color),
     c.rango.min,
     c.rango.max,
     'nueva',

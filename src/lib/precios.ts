@@ -1,5 +1,6 @@
 import precios from '../data/precios.json';
 import type { Espacios } from './configurador/cocina';
+import { LINEAS_CUBIERTA, melamina, type Cubierta, type Tirador } from './materiales';
 
 /** Solo precios de venta y factores. Los costos internos no viven en este repo. */
 export type OpcionesCloset = {
@@ -8,9 +9,10 @@ export type OpcionesCloset = {
   fondoCm: number;
   puertas: 'batientes' | 'correderas';
   cajones: number;
+  /** Clave de una melamina (MELAMINAS). */
   color: string;
   espesor: 15 | 18;
-  tirador: string;
+  tirador: Tirador;
 };
 
 export type OpcionesCocina = {
@@ -18,9 +20,10 @@ export type OpcionesCocina = {
   muroACm: number;
   muroBCm: number;
   aereos: boolean;
+  /** Clave de una melamina (MELAMINAS). */
   color: string;
-  cubierta: string;
-  tirador: string;
+  cubierta: Cubierta;
+  tirador: Tirador;
   /** Espacios libres para el refrigerador y la cocina de pie (no llevan muebles). */
   espacios?: Espacios;
 };
@@ -48,13 +51,28 @@ export function ajustar(
   return final;
 }
 
-function factor(tabla: Record<string, number>, clave: string, que: string): number {
-  const f = tabla[clave];
-  if (typeof f !== 'number' || !Number.isFinite(f)) {
-    console.warn(`[precios] ${que} "${clave}" no está en precios.json; se usa factor 1.`);
-    return 1;
-  }
-  return f;
+function aviso(que: string, clave: string): 1 {
+  console.warn(`[precios] ${que} "${clave}" no existe; se usa factor 1.`);
+  return 1;
+}
+
+/** Recargo de la melamina: el Blanco tiene el suyo y las demás, el de su familia (unicolor, madera o diseño). */
+export function factorMelamina(clave: string): number {
+  if (clave === 'blanco') return precios.melaminas.blanco;
+  const m = melamina(clave);
+  return m ? precios.melaminas[m.familia] : aviso('Melamina', clave);
+}
+
+/** Recargo de la cubierta según su material: las 4 líneas Fintop cuestan lo mismo; el cuarzo, más. */
+export function factorCubierta(c: Cubierta): number {
+  const linea = LINEAS_CUBIERTA.find((l) => l.clave === c.linea);
+  return linea ? precios.cubiertas[linea.material] : aviso('Línea de cubierta', c.linea);
+}
+
+/** Recargo del tirador: por ahora todos cuestan lo mismo (porModelo queda para cuando Tania dé precios por modelo). */
+export function factorTirador(t: Tirador): number {
+  const porModelo: Record<string, number> = precios.tiradores.porModelo;
+  return Object.hasOwn(porModelo, t.modelo) ? porModelo[t.modelo] : precios.tiradores.porDefecto;
 }
 
 function aRango(total: number, minimo: number, ajustes: string[]): Rango {
@@ -79,8 +97,8 @@ export function cotizarCloset(o: OpcionesCloset): Rango {
   if (o.espesor === 18) mueble *= 1 + p.espesor18;
   const total =
     (mueble + cajones * p.porCajon) *
-    factor(precios.colores, o.color, 'Color') *
-    factor(precios.tiradores, o.tirador, 'Tirador');
+    factorMelamina(o.color) *
+    factorTirador(o.tirador);
 
   return aRango(total, p.minimo, ajustes);
 }
@@ -100,9 +118,9 @@ export function cotizarCocina(o: OpcionesCocina, huecosCm = 0): Rango {
   const porMetro = p.bajoPorMetro + (o.aereos ? p.aereoPorMetro : 0);
   const total =
     (porMetro * metros + (enL ? p.esquinaL : 0)) *
-    factor(precios.colores, o.color, 'Color') *
-    factor(precios.cubiertas, o.cubierta, 'Cubierta') *
-    factor(precios.tiradores, o.tirador, 'Tirador');
+    factorMelamina(o.color) *
+    factorCubierta(o.cubierta) *
+    factorTirador(o.tirador);
 
   return aRango(total, p.minimo, ajustes);
 }

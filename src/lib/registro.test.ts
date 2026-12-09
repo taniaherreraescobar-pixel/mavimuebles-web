@@ -44,7 +44,8 @@ describe('registrarConsulta', () => {
       '+56933889061',
       'Puente Alto',
       'Clóset',
-      '200 × 240 × 55 cm, batientes, 0 cajones, 15 mm, tiradores barra acero',
+      // La consulta trae las claves de antes ('barra-acero'): se traducen y la planilla lleva el nombre nuevo.
+      '200 × 240 × 55 cm, batientes, 0 cajones, 15 mm, tirador Barra tubular en Acero inoxidable',
       'Blanco',
       540000,
       660000,
@@ -113,16 +114,29 @@ describe('filaPlanilla', () => {
       ...consulta,
       mueble: 'cocina',
       opciones: {
-        forma: 'lineal', muroACm: 300, muroBCm: 200, aereos: true, color: 'blanco', cubierta: 'postformada',
-        tirador: 'sin-tirador', espacios: { refrigerador: true, cocina: false },
+        forma: 'lineal', muroACm: 300, muroBCm: 200, aereos: true, color: 'blanco',
+        cubierta: { linea: 'fintop-plus-38', diseno: 'hickory-frida' },
+        tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' }, espacios: { refrigerador: true, cocina: false },
       },
     });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(filaPlanilla(r.consulta)[7]).toBe(
-        'lineal 300 cm, con aéreos, cubierta postformada, con espacio para refrigerador, sin tirador',
+        'lineal 300 cm, con aéreos, con espacio para refrigerador, cubierta Hickory Frida (Fintop+ 38 mm postformado), tirador Barra tubular en Negro mate',
       );
     }
+  });
+
+  it('con el tirador oculto, la columna Medidas termina en "tirador oculto"', () => {
+    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, tirador: { modelo: 'tirador-oculto', acabado: 'cobre' } } });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(String(filaPlanilla(r.consulta)[7]).endsWith(', tirador oculto')).toBe(true);
+  });
+
+  it('la columna Color dice el nombre de la melamina', () => {
+    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, color: 'roble-santana' } });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(filaPlanilla(r.consulta)[8]).toBe('Roble Santana');
   });
 
   it('la columna del color lleva el nombre real de la melamina, con tildes', () => {

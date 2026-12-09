@@ -8,6 +8,9 @@ import {
   validarConsulta,
   type Consulta,
 } from './consulta';
+import { AVISO_PRECIO } from './contacto';
+import { CUBIERTA_POR_DEFECTO } from './materiales';
+import type { OpcionesCocina } from './precios';
 
 const consultaCloset: Consulta = {
   codigo: 'MV-261205-AB12',
@@ -25,21 +28,21 @@ const consultaCloset: Consulta = {
     cajones: 2,
     color: 'blanco',
     espesor: 15,
-    tirador: 'barra-acero',
+    tirador: { modelo: 'barra-tubular', acabado: 'acero-inoxidable' },
   },
   rango: { min: 540000, max: 660000, ajustes: [] },
 };
 
-const opcionesCocina = {
+const opcionesCocina: OpcionesCocina = {
   forma: 'lineal',
   muroACm: 300,
   muroBCm: 200,
   aereos: true,
   color: 'blanco',
-  cubierta: 'postformada',
-  tirador: 'barra-negra',
+  cubierta: CUBIERTA_POR_DEFECTO,
+  tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' },
   espacios: { refrigerador: true, cocina: true },
-} as const;
+};
 
 describe('normalizarTelefono', () => {
   it('acepta celulares chilenos escritos de distintas formas', () => {
@@ -141,6 +144,39 @@ describe('validarConsulta', () => {
     expect(cocina.ok && cocina.consulta.opciones.color).toBe('pacifico');
   });
 
+  it('una cubierta con un diseño de otra línea queda con el primero de su línea', () => {
+    const r = validarConsulta({
+      ...consultaCloset,
+      mueble: 'cocina',
+      opciones: { ...opcionesCocina, cubierta: { linea: 'fintop-xtrim-13', diseno: 'hickory-frida' } },
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.consulta.opciones).toMatchObject({ cubierta: { linea: 'fintop-xtrim-13', diseno: 'lecer' } });
+  });
+
+  it('una melamina, un modelo o una terminación que no existen se rechazan', () => {
+    const error = 'Faltan las medidas o las terminaciones del mueble.';
+    const con = (cambio: object) => validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, ...cambio } });
+    expect(con({ color: 'rosado' })).toEqual({ ok: false, error });
+    expect(con({ tirador: { modelo: 'inventado', acabado: 'cobre' } })).toEqual({ ok: false, error });
+    expect(con({ tirador: { modelo: 'arco', acabado: 'oro' } })).toEqual({ ok: false, error });
+  });
+
+  it('una consulta con las claves de antes se acepta y queda con las nuevas', () => {
+    const r = validarConsulta({
+      ...consultaCloset,
+      mueble: 'cocina',
+      opciones: { ...opcionesCocina, color: 'grafito', cubierta: 'cuarzo-referencial', tirador: 'sin-tirador' },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.consulta.opciones).toMatchObject({
+      color: 'gris-grafito',
+      cubierta: { linea: 'cuarzo', diseno: 'blanco-absoluto' },
+      tirador: { modelo: 'tirador-oculto', acabado: 'negro-mate' },
+    });
+  });
+
   it('acepta una cocina con sus espacios', () => {
     const r = validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: opcionesCocina });
     expect(r.ok).toBe(true);
@@ -171,7 +207,7 @@ describe('mensajeWhatsApp', () => {
     expect(m).toContain('$540.000 – $660.000');
     expect(m).toContain('MV-261205-AB12');
     expect(m).toContain('Comuna: Puente Alto');
-    expect(m).toContain('Tiradores: Barra acero');
+    expect(m).toContain('Tiradores: Barra tubular en Acero inoxidable');
   });
 
   it('arma el pedido de una cocina en L', () => {
@@ -185,7 +221,26 @@ describe('mensajeWhatsApp', () => {
     expect(m).toContain('Color: Pacífico');
     // En L, con la esquina y el refrigerador, al muro de 300 cm no le cabe además la cocina.
     expect(m).toContain('Con espacio para refrigerador\n');
-    expect(m).toContain('Tiradores: Barra negra');
+    expect(m).toContain('Tiradores: Barra tubular en Negro mate');
+  });
+
+  it('nombra la melamina, la cubierta con su línea y el tirador con su terminación, junto al aviso de precio', () => {
+    const m = mensajeWhatsApp({
+      ...consultaCloset,
+      mueble: 'cocina',
+      opciones: { ...opcionesCocina, color: 'roble-santana', cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' } },
+    });
+    expect(m).toContain('Color: Roble Santana');
+    expect(m).toContain('Cubierta: Calacatta Soft (cuarzo)');
+    expect(m).toContain('Tiradores: Barra tubular en Negro mate');
+    expect(m).toContain(`$540.000 – $660.000\n(${AVISO_PRECIO})`);
+    const fintop = mensajeWhatsApp({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, cubierta: { linea: 'fintop-plus-38', diseno: 'hickory-frida' } } });
+    expect(fintop).toContain('Cubierta: Hickory Frida (Fintop+ 38 mm postformado)');
+  });
+
+  it('con el tirador oculto el mensaje dice "Tirador oculto"', () => {
+    const m = mensajeWhatsApp({ ...consultaCloset, opciones: { ...consultaCloset.opciones, tirador: { modelo: 'tirador-oculto', acabado: 'cobre' } } });
+    expect(m).toContain('Tiradores: Tirador oculto');
   });
 
   it('solo nombra los espacios que caben en el muro', () => {
