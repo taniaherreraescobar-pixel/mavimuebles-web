@@ -1,0 +1,209 @@
+{
+  "porDefecto": {
+    "modelo": "barra-tubular",
+    "acabado": "acero-inoxidable"
+  },
+  "modelos": [
+    {
+      "clave": "milano",
+      "nombre": "Milano",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "barcelona",
+      "nombre": "Barcelona",
+      "forma": "barra",
+      "referencial": false
+    },
+    {
+      "clave": "verona",
+      "nombre": "Verona",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "roma",
+      "nombre": "Roma",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "paris",
+      "nombre": "París",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "oslo",
+      "nombre": "Oslo",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "napoles",
+      "nombre": "Nápoles",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "arco",
+      "nombre": "Arco",
+      "forma": "arco",
+      "referencial": false
+    },
+    {
+      "clave": "concha-clasica",
+      "nombre": "Concha clásica",
+      "forma": "barra",
+      "referencial": true
+    },
+    {
+      "clave": "boton-redondo",
+      "nombre": "Botón redondo",
+      "forma": "perilla",
+      "referencial": false
+    },
+    {
+      "clave": "barra-tubular",
+      "nombre": "Barra tubular",
+      "forma": "barra",
+      "referencial": false
+    },
+    {
+      "clave": "barra-cuadrada",
+      "nombre": "Barra cuadrada",
+      "forma": "barra-cuadrada",
+      "referencial": false
+    },
+    {
+      "clave": "perfil-c",
+      "nombre": "Perfil C",
+      "forma": "perfil",
+      "referencial": false
+    },
+    {
+      "clave": "perfil-j",
+      "nombre": "Perfil J",
+      "forma": "perfil",
+      "referencial": false
+    },
+    {
+      "clave": "gola-j",
+      "nombre": "Gola J",
+      "forma": "gola",
+      "referencial": false
+    },
+    {
+      "clave": "gola-c",
+      "nombre": "Gola C",
+      "forma": "gola",
+      "referencial": false
+    },
+    {
+      "clave": "tirador-embutido",
+      "nombre": "Tirador embutido",
+      "forma": "embutido",
+      "referencial": false
+    },
+    {
+      "clave": "tirador-oculto",
+      "nombre": "Tirador oculto",
+      "forma": "oculto",
+      "referencial": false
+    }
+  ],
+  "acabados": [
+    {
+      "clave": "negro-mate",
+      "nombre": "Negro mate",
+      "hex": "#1d1f22",
+      "metal": 0.6,
+      "aspereza": 0.55
+    },
+    {
+      "clave": "blanco-mate",
+      "nombre": "Blanco mate",
+      "hex": "#f1f1ef",
+      "metal": 0,
+      "aspereza": 0.7
+    },
+    {
+      "clave": "cromo-brillante",
+      "nombre": "Cromo brillante",
+      "hex": "#d9dde1",
+      "metal": 1,
+      "aspereza": 0.12
+    },
+    {
+      "clave": "niquel-satinado",
+      "nombre": "Níquel satinado",
+      "hex": "#b9b8b2",
+      "metal": 0.9,
+      "aspereza": 0.35
+    },
+    {
+      "clave": "acero-inoxidable",
+      "nombre": "Acero inoxidable",
+      "hex": "#a7acb1",
+      "metal": 0.85,
+      "aspereza": 0.32
+    },
+    {
+      "clave": "aluminio-natural",
+      "nombre": "Aluminio natural",
+      "hex": "#c4c7ca",
+      "metal": 0.8,
+      "aspereza": 0.4
+    },
+    {
+      "clave": "dorado-brillante",
+      "nombre": "Dorado brillante",
+      "hex": "#d4af37",
+      "metal": 1,
+      "aspereza": 0.15
+    },
+    {
+      "clave": "dorado-cepillado",
+      "nombre": "Dorado cepillado",
+      "hex": "#c9a85c",
+      "metal": 0.9,
+      "aspereza": 0.4
+    },
+    {
+      "clave": "laton-antiguo",
+      "nombre": "Latón antiguo",
+      "hex": "#8f7a43",
+      "metal": 0.8,
+      "aspereza": 0.5
+    },
+    {
+      "clave": "bronce",
+      "nombre": "Bronce",
+      "hex": "#8c6a3f",
+      "metal": 0.85,
+      "aspereza": 0.45
+    },
+    {
+      "clave": "cobre",
+      "nombre": "Cobre",
+      "hex": "#b87333",
+      "metal": 0.9,
+      "aspereza": 0.35
+    },
+    {
+      "clave": "gris-grafito",
+      "nombre": "Gris grafito",
+      "hex": "#4a4d52",
+      "metal": 0.6,
+      "aspereza": 0.5
+    },
+    {
+      "clave": "madera-natural",
+      "nombre": "Madera natural",
+      "hex": "#a77b4f",
+      "metal": 0,
+      "aspereza": 0.6
+    }
+  ]
+}

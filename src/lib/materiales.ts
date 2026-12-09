@@ -1,5 +1,6 @@
 import cubiertas from '../data/materiales/cubiertas.json';
 import melaminas from '../data/materiales/melaminas.json';
+import tiradores from '../data/materiales/tiradores.json';
 
 /**
  * Catálogos de materiales reales de MaviMuebles (lista de Tania, 9 dic 2026). Los tonos son
@@ -69,4 +70,25 @@ export const CUBIERTA_POR_DEFECTO: Cubierta = cubiertas.porDefecto;
 export function disenoValido(linea: string, diseno: string): string {
   const l = LINEAS_CUBIERTA.find((x) => x.clave === linea) ?? LINEAS_CUBIERTA[0];
   return l.disenos.includes(diseno) ? diseno : l.disenos[0];
+}
+
+/** Tirador elegido: primero el modelo y después la terminación. */
+export type Tirador = { modelo: string; acabado: string };
+/** Cómo se dibuja en el 3D. Los modelos sin forma conocida usan la barra y se rotulan "forma referencial". */
+export type FormaTirador = 'barra' | 'barra-cuadrada' | 'arco' | 'perilla' | 'perfil' | 'gola' | 'embutido' | 'oculto';
+export type ModeloTirador = { clave: string; nombre: string; forma: FormaTirador; referencial: boolean };
+/** Valores de presentación en pantalla (no de una marca): color, cuánto brilla como metal y qué tan áspero se ve. */
+export type AcabadoTirador = { clave: string; nombre: string; hex: string; metal: number; aspereza: number };
+
+export const MODELOS_TIRADOR = tiradores.modelos as ModeloTirador[];
+export const ACABADOS_TIRADOR = tiradores.acabados as AcabadoTirador[];
+export const TIRADOR_POR_DEFECTO: Tirador = tiradores.porDefecto;
+
+/** "Barra tubular en Negro mate"; el tirador oculto no se ve, así que no lleva terminación. */
+export function textoTirador(t: Tirador): string {
+  const modelo = MODELOS_TIRADOR.find((m) => m.clave === t.modelo);
+  const acabado = ACABADOS_TIRADOR.find((a) => a.clave === t.acabado);
+  if (!modelo) return 'Tirador por definir';
+  if (modelo.forma === 'oculto' || !acabado) return modelo.nombre;
+  return `${modelo.nombre} en ${acabado.nombre}`;
 }

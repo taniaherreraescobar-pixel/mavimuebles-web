@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACABADOS_TIRADOR,
   claveDe,
   CUBIERTA_POR_DEFECTO,
   DISENOS_CUBIERTA,
@@ -7,7 +8,10 @@ import {
   LINEAS_CUBIERTA,
   MELAMINAS,
   melamina,
+  MODELOS_TIRADOR,
   oscurecer,
+  textoTirador,
+  TIRADOR_POR_DEFECTO,
   TONO_NEUTRO,
 } from './materiales';
 
@@ -115,5 +119,54 @@ describe('cubiertas', () => {
   it('la cubierta por defecto es un diseño de Fintop+ 38 mm', () => {
     expect(CUBIERTA_POR_DEFECTO.linea).toBe('fintop-plus-38');
     expect(LINEAS_CUBIERTA[0].disenos).toContain(CUBIERTA_POR_DEFECTO.diseno);
+  });
+});
+
+describe('tiradores', () => {
+  it('los modelos y las terminaciones son las listas de la sección 9 del diseño, en ese orden', () => {
+    expect(MODELOS_TIRADOR.map((m) => m.nombre)).toEqual(['Milano', 'Barcelona', 'Verona', 'Roma', 'París', 'Oslo', 'Nápoles', 'Arco',
+      'Concha clásica', 'Botón redondo', 'Barra tubular', 'Barra cuadrada', 'Perfil C', 'Perfil J', 'Gola J', 'Gola C',
+      'Tirador embutido', 'Tirador oculto']);
+    expect(ACABADOS_TIRADOR.map((a) => a.nombre)).toEqual(['Negro mate', 'Blanco mate', 'Cromo brillante', 'Níquel satinado',
+      'Acero inoxidable', 'Aluminio natural', 'Dorado brillante', 'Dorado cepillado', 'Latón antiguo', 'Bronce', 'Cobre',
+      'Gris grafito', 'Madera natural']);
+  });
+
+  it('solo los 7 modelos sin forma conocida son referenciales', () => {
+    expect(MODELOS_TIRADOR.filter((m) => m.referencial).map((m) => m.nombre)).toEqual(['Milano', 'Verona', 'Roma', 'París', 'Oslo',
+      'Nápoles', 'Concha clásica']);
+  });
+
+  it('cada modelo tiene su forma; los referenciales usan la barra', () => {
+    const forma = Object.fromEntries(MODELOS_TIRADOR.map((m) => [m.nombre, m.forma]));
+    expect(forma).toEqual({
+      Milano: 'barra', Barcelona: 'barra', Verona: 'barra', Roma: 'barra', París: 'barra', Oslo: 'barra', Nápoles: 'barra',
+      Arco: 'arco', 'Concha clásica': 'barra', 'Botón redondo': 'perilla', 'Barra tubular': 'barra',
+      'Barra cuadrada': 'barra-cuadrada', 'Perfil C': 'perfil', 'Perfil J': 'perfil', 'Gola J': 'gola', 'Gola C': 'gola',
+      'Tirador embutido': 'embutido', 'Tirador oculto': 'oculto',
+    });
+  });
+
+  it('las terminaciones tienen los valores de pantalla del plan', () => {
+    expect(ACABADOS_TIRADOR[0]).toEqual({ clave: 'negro-mate', nombre: 'Negro mate', hex: '#1d1f22', metal: 0.6, aspereza: 0.55 });
+    expect(ACABADOS_TIRADOR.find((a) => a.clave === 'madera-natural')).toEqual({
+      clave: 'madera-natural', nombre: 'Madera natural', hex: '#a77b4f', metal: 0, aspereza: 0.6,
+    });
+    for (const a of ACABADOS_TIRADOR) expect(a.hex).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it('textoTirador nombra el modelo y la terminación; el tirador oculto no lleva terminación', () => {
+    expect(textoTirador({ modelo: 'barra-tubular', acabado: 'negro-mate' })).toBe('Barra tubular en Negro mate');
+    expect(textoTirador({ modelo: 'tirador-oculto', acabado: 'cobre' })).toBe('Tirador oculto');
+    expect(textoTirador({ modelo: 'paris', acabado: 'laton-antiguo' })).toBe('París en Latón antiguo');
+  });
+
+  it('textoTirador no se cae con un modelo o una terminación que no existen', () => {
+    expect(textoTirador({ modelo: 'no-existe', acabado: 'cobre' })).toBe('Tirador por definir');
+    expect(textoTirador({ modelo: 'arco', acabado: 'no-existe' })).toBe('Arco');
+  });
+
+  it('el tirador por defecto es la barra tubular de acero inoxidable', () => {
+    expect(TIRADOR_POR_DEFECTO).toEqual({ modelo: 'barra-tubular', acabado: 'acero-inoxidable' });
   });
 });
