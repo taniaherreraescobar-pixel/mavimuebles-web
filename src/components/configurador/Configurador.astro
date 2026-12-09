@@ -1,6 +1,9 @@
 ---
 import IconoWhatsApp from '../iconos/IconoWhatsApp.astro';
-import { COLORES } from '../../data/colores';
+import SelectorCubierta from './SelectorCubierta.astro';
+import SelectorMelamina from './SelectorMelamina.astro';
+import SelectorTirador from './SelectorTirador.astro';
+import './controles.css';
 import { AVISO_PRECIO, waLink } from '../../lib/contacto';
 import { LIMITES } from '../../lib/precios';
 import { ESTADO_INICIAL, rangoDe, textoRango } from './estado';
@@ -16,15 +19,6 @@ const medidasCloset = [
 const medidasCocina = [
   { clave: 'muroACm', nombre: 'Muro principal', limites: LIMITES.cocina.muro, valor: cocina.muroACm, soloL: false },
   { clave: 'muroBCm', nombre: 'Muro lateral', limites: LIMITES.cocina.muro, valor: cocina.muroBCm, soloL: true },
-];
-const TIRADORES = [
-  { clave: 'barra-acero', nombre: 'Barra acero' },
-  { clave: 'barra-negra', nombre: 'Barra negra' },
-  { clave: 'sin-tirador', nombre: 'Sin tirador' },
-];
-const CUBIERTAS = [
-  { clave: 'postformada', nombre: 'Postformada' },
-  { clave: 'cuarzo-referencial', nombre: 'Cuarzo' },
 ];
 ---
 <div class="configurador" data-configurador>
@@ -120,21 +114,7 @@ const CUBIERTAS = [
           </div>
         </fieldset>
 
-        <fieldset class="opcion">
-          <legend>Color</legend>
-          <div class="muestras">
-            {
-              COLORES.map((c) => (
-                <label class="muestra">
-                  <input type="radio" name="colorCloset" value={c.clave} checked={c.clave === closet.color} />
-                  <span class="muestra__chip" style={`--muestra: ${c.hex}`} />
-                  <span class="muestra__nombre">{c.nombre}</span>
-                </label>
-              ))
-            }
-          </div>
-          <p class="opcion__nota">Tonos aproximados. Hay más colores en el catálogo Masisa.</p>
-        </fieldset>
+        <SelectorMelamina nombre="colorCloset" elegida={closet.color} />
       </div>
 
       <div class="grupo" data-opciones="cocina" hidden>
@@ -172,52 +152,13 @@ const CUBIERTAS = [
           <p class="medida__aviso" data-aviso-espacio="cocina" role="status" hidden>No cabe en este muro. Alarga el muro principal o quita el espacio del refrigerador.</p>
         </fieldset>
 
-        <fieldset class="opcion">
-          <legend>Color</legend>
-          <div class="muestras">
-            {
-              COLORES.map((c) => (
-                <label class="muestra">
-                  <input type="radio" name="colorCocina" value={c.clave} checked={c.clave === cocina.color} />
-                  <span class="muestra__chip" style={`--muestra: ${c.hex}`} />
-                  <span class="muestra__nombre">{c.nombre}</span>
-                </label>
-              ))
-            }
-          </div>
-          <p class="opcion__nota">Tonos aproximados. Hay más colores en el catálogo Masisa.</p>
-        </fieldset>
+        <SelectorMelamina nombre="colorCocina" elegida={cocina.color} />
 
-        <fieldset class="opcion">
-          <legend>Cubierta</legend>
-          <div class="segmentos">
-            {
-              CUBIERTAS.map((c) => (
-                <label class="segmento">
-                  <input type="radio" name="cubierta" value={c.clave} checked={c.clave === cocina.cubierta} />
-                  <span>{c.nombre}</span>
-                </label>
-              ))
-            }
-          </div>
-        </fieldset>
+        <SelectorCubierta elegida={cocina.cubierta} />
       </div>
 
       <div class="grupo">
-        <fieldset class="opcion">
-          <legend>Tiradores</legend>
-          <div class="segmentos">
-            {
-              TIRADORES.map((t) => (
-                <label class="segmento">
-                  <input type="radio" name="tirador" value={t.clave} checked={t.clave === closet.tirador} />
-                  <span>{t.nombre}</span>
-                </label>
-              ))
-            }
-          </div>
-          <p class="opcion__nota">Sin tirador: se abre con un perfil en el borde o con un toque. Lo vemos en la visita.</p>
-        </fieldset>
+        <SelectorTirador elegido={closet.tirador} />
       </div>
     </div>
   </div>
@@ -409,17 +350,6 @@ const CUBIERTAS = [
     display: none;
   }
 
-  .opcion {
-    display: grid;
-    gap: 0.75rem;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .opcion legend,
-  .opcion__titulo,
   .medida__fila label {
     padding: 0;
     margin-bottom: 0.75rem;
@@ -427,66 +357,8 @@ const CUBIERTAS = [
     color: var(--negro);
   }
 
-  .medida__fila label,
-  .opcion__titulo {
+  .medida__fila label {
     margin-bottom: 0;
-  }
-
-  .opcion__nota {
-    font-size: var(--t-xs);
-    color: var(--texto-suave);
-  }
-
-  .segmentos {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    border: 1px solid var(--negro);
-    border-radius: var(--radio);
-    overflow: hidden;
-  }
-
-  .segmento {
-    position: relative;
-  }
-
-  .segmento + .segmento span {
-    border-left: 1px solid var(--negro);
-  }
-
-  .segmento input,
-  .muestra input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-
-  .segmento span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    height: 100%;
-    padding: 0.5rem;
-    font: 600 var(--t-xs) / 1.2 var(--font-titulo);
-    text-align: center;
-    cursor: pointer;
-  }
-
-  .segmentos--grandes .segmento span {
-    min-height: 3.25rem;
-    font-size: var(--t-s);
-  }
-
-  .segmento input:checked + span {
-    background: var(--negro);
-    color: var(--blanco);
-  }
-
-  .segmento input:focus-visible + span {
-    outline: 3px solid var(--celeste);
-    outline-offset: -3px;
   }
 
   .medida {
@@ -576,51 +448,6 @@ const CUBIERTAS = [
   .contador input::-webkit-outer-spin-button {
     appearance: none;
     margin: 0;
-  }
-
-  .muestras {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.9rem 0.5rem;
-  }
-
-  .muestra {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.4rem;
-    text-align: center;
-    cursor: pointer;
-  }
-
-  .muestra__chip {
-    width: 100%;
-    max-width: 3.25rem;
-    aspect-ratio: 1;
-    border: 1px solid rgb(0 0 0 / 0.14);
-    border-radius: var(--radio);
-    background: var(--muestra);
-  }
-
-  .muestra input:checked + .muestra__chip {
-    box-shadow:
-      0 0 0 3px var(--blanco),
-      0 0 0 5px var(--negro);
-  }
-
-  .muestra input:focus-visible + .muestra__chip {
-    outline: 3px solid var(--celeste);
-    outline-offset: 6px;
-  }
-
-  .muestra__nombre {
-    font-size: var(--t-xs);
-    line-height: 1.25;
-  }
-
-  .muestra input:checked ~ .muestra__nombre {
-    font-weight: 600;
-    color: var(--negro);
   }
 
   .casilla {

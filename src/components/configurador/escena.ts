@@ -4,6 +4,7 @@ import {
   BufferGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   DirectionalLight,
   Float32BufferAttribute,
   Group,
@@ -29,6 +30,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Hueco } from '../../lib/configurador/cocina';
 import type { Pieza } from '../../lib/configurador/pieza';
+import { type Cubierta, CUBIERTA_POR_DEFECTO, MODELOS_TIRADOR, type Tirador, TIRADOR_POR_DEFECTO } from '../../lib/materiales';
 import type { Vista } from './estado';
 import {
   materialCubierta,
@@ -38,6 +40,7 @@ import {
   materialMuro,
   materialTirador,
   materialPiso,
+  materialRanura,
   TESELA,
 } from './materiales';
 
@@ -50,9 +53,9 @@ const DURACION_CAMARA = 0.45;
 export type Modelo = {
   piezas: Pieza[];
   color: string;
-  cubierta?: string;
-  /** 'barra-acero', 'barra-negra' o 'sin-tirador' (puertas y cajones lisos). */
-  tirador?: string;
+  cubierta?: Cubierta;
+  /** Modelo y terminación; el modelo decide la forma que se dibuja (barra, perilla, gola…). */
+  tirador?: Tirador;
   /** 'atras': solo el muro del fondo; 'L': también el muro izquierdo. */
   muros: 'atras' | 'L';
   /** Refrigerador y cocina de pie: se dibujan como silueta de referencia. */
@@ -290,7 +293,7 @@ export class Escena {
   }
 
   private materialDe(p: Pieza, m: Modelo) {
-    if (p.tipo === 'cubierta') return materialCubierta(m.cubierta ?? 'postformada');
+    if (p.tipo === 'cubierta') return materialCubierta(m.cubierta ?? CUBIERTA_POR_DEFECTO);
     if (p.tipo === 'barra') return materialMetal();
     if (p.id.endsWith('-fondo')) return materialFondo();
     return materialMelamina(m.color);
@@ -338,7 +341,7 @@ export class Escena {
     pivote.position.copy(base);
     malla.position.copy(centro).sub(base);
     pivote.add(malla);
-    const tirador = m.tirador === 'sin-tirador' ? null : this.tirador(p, deFrente, m.tirador ?? 'barra-acero');
+    const tirador = this.tirador(p, deFrente, m.tirador ?? TIRADOR_POR_DEFECTO);
     if (tirador) {
       tirador.position.sub(base);
       pivote.add(tirador);
@@ -363,42 +366,94 @@ export class Escena {
     this.mueble.add(silueta, bordes, nombre);
   }
 
-  /** Tirador de barra: vertical en puertas, horizontal en cajones. */
-  private tirador(p: Pieza, deFrente: boolean, clave: string): Mesh | null {
-    const sobresale = 1.5;
-    let w: number, h: number, d: number, x: number, y: number, z: number;
-    if (p.abre === 'tira') {
-      if (p.z < 2.5) return null; // cajón interior: se abre con la mano por debajo
-      w = Math.min(p.w * 0.4, 32);
-      h = 1.2;
-      d = sobresale;
-      x = p.x + (p.w - w) / 2;
-      y = p.y + p.h - 5;
-      z = p.z - sobresale;
-    } else {
-      const largo = Math.min(20, p.h * 0.3);
-      const arriba = p.y + p.h;
-      if (p.y >= 140) y = p.y + 6; // aéreo: tirador abajo
-      else if (arriba <= 92) y = arriba - 6 - largo; // mueble bajo: tirador arriba
-      else y = Math.min(Math.max(105 - largo / 2, p.y + 6), arriba - 6 - largo);
-      h = largo;
-      if (deFrente) {
-        w = 1.2;
-        d = sobresale;
-        z = p.z - sobresale;
-        const enIzquierda = p.abre === 'der' || (p.abre === 'corre' && p.x === 0);
-        x = enIzquierda ? p.x + 3 : p.x + p.w - 3 - w;
-      } else {
-        w = sobresale;
-        d = 1.2;
-        x = p.x + p.w;
-        z = p.abre === 'izq' ? p.z + p.d - 3 - d : p.z + 3;
+  /**
+   * El tirador según la forma de su modelo, en el color de su terminación. Se arma sobre la cara del
+   * frente: u corre a lo ancho de la cara, y hacia arriba y z hacia afuera (todo en cm).
+   * Barras, arcos, perillas y embutidos: verticales en las puertas y horizontales en los cajones.
+   * Perfiles y golas: en el canto de arriba (abajo en los aéreos); en las puertas altas del clóset,
+   * a lo largo del canto que abre.
+   */
+  private tirador(p: Pieza, deFrente: boolean, t: Tirador): Group | null {
+    const forma = MODELOS_TIRADOR.find((x) => x.clave === t.modelo)?.forma ?? 'barra';
+    const cajon = p.abre === 'tira';
+    if (forma === 'oculto' || (cajon && p.z < 2.5)) return null; // cajón interior: se abre con la mano por debajo
+
+    const ancho = deFrente ? p.w : p.d; // ancho de la cara
+    // El canto que abre: al inicio de la cara (u = 0) o al final (u = ancho).
+    const alInicio = deFrente ? p.abre === 'der' || (p.abre === 'corre' && p.x === 0) : p.abre !== 'izq';
+    const aereo = p.y >= 140;
+    const alta = !cajon && p.h > 100;
+
+    const g = new Group();
+    g.position.set(this.X(deFrente ? p.x : p.x + p.w), 0, this.Z(p.z));
+    if (!deFrente) g.rotation.y = Math.PI / 2;
+    const metal = materialTirador(t.acabado);
+    const poner = (geo: BufferGeometry, mat: typeof metal, u: number, y: number, z: number) => {
+      const malla = new Mesh(geo, mat);
+      malla.position.set(u * S, y * S, z * S);
+      malla.castShadow = true;
+      g.add(malla);
+      return malla;
+    };
+    const bloque = (w: number, h: number, d: number) => new BoxGeometry(w * S, h * S, d * S);
+    const tubo = (r: number, largo: number) => new CylinderGeometry(r * S, r * S, largo * S, 20);
+
+    if (forma === 'perfil' || forma === 'gola') {
+      // Franja a lo largo del canto: 1,5 cm que sobresale (perfil) o 3 cm hundidos (gola).
+      const grosor = forma === 'perfil' ? 1.5 : 3;
+      const largo = alta ? p.h : ancho;
+      const vertical = alta;
+      const borde = (desde: number) => (vertical ? (alInicio ? desde : ancho - desde) : aereo ? p.y + desde : p.y + p.h - desde);
+      const franja = (g1: number, d: number, mat: typeof metal, desde: number, z: number) => {
+        const geo = vertical ? bloque(g1, largo, d) : bloque(largo, g1, d);
+        if (vertical) poner(geo, mat, borde(desde), p.y + p.h / 2, z);
+        else poner(geo, mat, ancho / 2, borde(desde), z);
+      };
+      if (forma === 'perfil') franja(grosor, 1, metal, grosor / 2, 0.5);
+      else {
+        franja(grosor, 0.1, materialRanura(), grosor / 2, 0.05);
+        franja(0.5, 0.2, metal, grosor - 0.25, 0.1); // el labio de la gola, en su terminación
       }
+      return g;
     }
-    const malla = new Mesh(caja(w, h, d), materialTirador(clave));
-    malla.castShadow = true;
-    malla.position.set(this.X(x + w / 2), this.Y(y + h / 2), this.Z(z + d / 2));
-    return malla;
+
+    // Barras, arcos, perillas y embutidos van en el mismo lugar que el tirador de barra de siempre.
+    const largo = cajon ? Math.min(ancho * 0.4, 32) : Math.min(20, p.h * 0.3);
+    let u: number, y: number;
+    if (cajon) {
+      u = ancho / 2;
+      y = p.y + p.h - 4.4;
+    } else {
+      const arriba = p.y + p.h;
+      let desde: number;
+      if (aereo) desde = p.y + 6; // aéreo: tirador abajo
+      else if (arriba <= 92) desde = arriba - 6 - largo; // mueble bajo: tirador arriba
+      else desde = Math.min(Math.max(105 - largo / 2, p.y + 6), arriba - 6 - largo);
+      y = desde + largo / 2;
+      u = alInicio ? 3.6 : ancho - 3.6;
+    }
+    const horizontal = cajon;
+    const acostar = (m: Mesh) => (horizontal ? (m.rotation.z = Math.PI / 2) : null);
+
+    if (forma === 'perilla') {
+      poner(tubo(1.5, 2), metal, u, y, 1).rotation.x = Math.PI / 2;
+    } else if (forma === 'embutido') {
+      const [w, h] = horizontal ? [8, 2] : [2, 8];
+      poner(bloque(w, h, 0.1), metal, u, y, 0.05);
+      poner(bloque(w - 1.2, h - 1.2, 0.1), materialRanura(), u, y, 0.1);
+    } else if (forma === 'arco') {
+      acostar(poner(tubo(0.5, largo), metal, u, y, 2.2));
+      for (const lado of [-1, 1]) {
+        const du = horizontal ? (lado * (largo - 1)) / 2 : 0;
+        const dy = horizontal ? 0 : (lado * (largo - 1)) / 2;
+        poner(tubo(0.45, 2.2), metal, u + du, y + dy, 1.1).rotation.x = Math.PI / 2;
+      }
+    } else if (forma === 'barra-cuadrada') {
+      poner(horizontal ? bloque(largo, 1.3, 1.3) : bloque(1.3, largo, 1.3), metal, u, y, 0.85);
+    } else {
+      acostar(poner(tubo(0.6, largo), metal, u, y, 0.9));
+    }
+    return g;
   }
 
   private aplicarApertura() {

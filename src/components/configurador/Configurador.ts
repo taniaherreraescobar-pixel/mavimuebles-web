@@ -7,6 +7,7 @@ import { LIMITES } from '../../lib/precios';
 import type { Escena, Modelo } from './escena';
 import { datosConsulta, ESTADO_INICIAL, type Estado, type Mueble, rangoDe, textoRango, type Vista } from './estado';
 import { enlazarCasilla, enlazarContador, enlazarMedida, enlazarOpcion, mostrarSi } from './panel';
+import { enlazarCubierta, enlazarMelamina, enlazarTirador } from './selectores';
 
 function hayWebGL(): boolean {
   try {
@@ -101,7 +102,7 @@ export function iniciarConfigurador(raiz: HTMLElement) {
   enlazarOpcion(raiz, 'puertas', (v) => ((c.puertas = v as typeof c.puertas), actualizar()));
   enlazarContador(raiz, 'cajones', LIMITES.closet.cajones, (v) => ((c.cajones = v), actualizar()));
   enlazarOpcion(raiz, 'espesor', (v) => ((c.espesor = Number(v) as typeof c.espesor), actualizar()));
-  enlazarOpcion(raiz, 'colorCloset', (v) => ((c.color = v), actualizar()));
+  enlazarMelamina(raiz, 'colorCloset', (v) => ((c.color = v), actualizar()));
 
   const k = estado.cocina;
   enlazarOpcion(raiz, 'forma', (v) => {
@@ -114,10 +115,10 @@ export function iniciarConfigurador(raiz: HTMLElement) {
   enlazarCasilla(raiz, 'aereos', (si) => ((k.aereos = si), actualizar()));
   enlazarCasilla(raiz, 'refrigerador', (si) => ((estado.espacios.refrigerador = si), actualizar()));
   enlazarCasilla(raiz, 'cocinaPie', (si) => ((estado.espacios.cocina = si), actualizar()));
-  enlazarOpcion(raiz, 'colorCocina', (v) => ((k.color = v), actualizar()));
-  enlazarOpcion(raiz, 'cubierta', (v) => ((k.cubierta = v), actualizar()));
+  enlazarMelamina(raiz, 'colorCocina', (v) => ((k.color = v), actualizar()));
+  enlazarCubierta(raiz, (v) => ((k.cubierta = v), actualizar()));
   // Los tiradores son los mismos para el clóset y la cocina.
-  enlazarOpcion(raiz, 'tirador', (v) => ((c.tirador = v), (k.tirador = v), actualizar()));
+  enlazarTirador(raiz, (v) => ((c.tirador = { ...v }), (k.tirador = { ...v }), actualizar()));
 
   // --- Visor 3D ----------------------------------------------------------------
   const sinVisor = () => {
@@ -205,8 +206,8 @@ export function iniciarConfigurador(raiz: HTMLElement) {
   const leerPanel = () => {
     const antes = iniciando;
     iniciando = true;
-    const campos = raiz.querySelectorAll<HTMLInputElement>(
-      '[data-medida] input[type="number"], input[type="radio"]:checked, input[type="checkbox"]',
+    const campos = raiz.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+      '[data-medida] input[type="number"], input[type="radio"]:checked, input[type="checkbox"], select',
     );
     for (const campo of campos) campo.dispatchEvent(new Event('change'));
     actualizar();

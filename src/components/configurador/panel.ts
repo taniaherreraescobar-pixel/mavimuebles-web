@@ -62,6 +62,13 @@ export function enlazarOpcion(raiz: HTMLElement, nombre: string, alCambiar: (val
   }
 }
 
+/** Lista desplegable (<select name=…>). */
+export function enlazarLista(raiz: HTMLElement, nombre: string, alCambiar: (valor: string) => void) {
+  const lista = raiz.querySelector<HTMLSelectElement>(`select[name="${nombre}"]`);
+  if (!lista) throw new Error(`Falta la lista ${nombre}`);
+  lista.addEventListener('change', () => alCambiar(lista.value));
+}
+
 export function enlazarCasilla(raiz: HTMLElement, nombre: string, alCambiar: (si: boolean) => void) {
   const c = raiz.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${nombre}"]`);
   c?.addEventListener('change', () => alCambiar(c.checked));

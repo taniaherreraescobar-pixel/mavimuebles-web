@@ -125,7 +125,9 @@ test('al volver atrás al diseñador, el precio y el mensaje corresponden a lo q
   await ancho.fill('280');
   await ancho.blur();
   await page.locator('label:has(input[name="puertas"][value="correderas"])').click();
-  await page.locator('label:has(input[name="tirador"][value="barra-negra"])').click();
+  // Un modelo distinto del que viene marcado, para comprobar que también se relee la lista al volver.
+  await page.locator('select[name="modeloTirador"]').selectOption('arco');
+  await elegir(page, 'acabadoTirador', 'negro-mate');
   const rango = page.locator('[data-rango]').first();
   await expect(rango).not.toHaveText('');
   const elegido = await rango.textContent();
@@ -143,5 +145,67 @@ test('al volver atrás al diseñador, el precio y el mensaje corresponden a lo q
   const texto = new URL(page.url()).searchParams.get('text') ?? '';
   expect(texto).toContain('280 × 240');
   expect(texto).toContain('Puertas correderas');
-  expect(texto).toContain('Tiradores: Barra negra');
+  expect(texto).toContain('Tiradores: Arco en Negro mate');
+});
+
+/**
+ * Marca una muestra o un botón segmentado como lo haría una persona: la lleva bajo el visor 3D, que en
+ * el celular queda fijo arriba, y toca su etiqueta.
+ */
+async function elegir(page: Page, nombre: string, valor: string) {
+  const etiqueta = page.locator(`label:has(input[name="${nombre}"][value="${valor}"])`);
+  await etiqueta.evaluate((el) => {
+    const tapa = document.querySelector<HTMLElement>('.escenario')?.offsetHeight ?? 0;
+    window.scrollBy(0, el.getBoundingClientRect().top - tapa - 16);
+  });
+  await etiqueta.click();
+  await expect(etiqueta.locator('input')).toBeChecked();
+}
+
+async function enviarConsulta(page: Page): Promise<string> {
+  await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
+  await page.getByLabel('Comuna', { exact: true }).fill('Ñuñoa');
+  await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
+  await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
+  await page.waitForURL(/wa\.me/);
+  return new URL(page.url()).searchParams.get('text') ?? '';
+}
+
+test('la cocina viaja con sus materiales reales', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
+  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+  await page.goto('/disena-tu-mueble/');
+
+  await elegir(page, 'mueble', 'cocina');
+  await elegir(page, 'colorCocinaFamilia', 'madera');
+  await elegir(page, 'colorCocina', 'roble-santana');
+  await page.locator('select[name="lineaCubierta"]').selectOption('cuarzo');
+  await elegir(page, 'disenoCubierta', 'calacatta-soft');
+  await page.locator('select[name="modeloTirador"]').selectOption('boton-redondo');
+  await elegir(page, 'acabadoTirador', 'cobre');
+
+  const texto = await enviarConsulta(page);
+  expect(texto).toContain('Color: Roble Santana');
+  expect(texto).toContain('Cubierta: Calacatta Soft (cuarzo)');
+  expect(texto).toContain('Tiradores: Botón redondo en Cobre');
+});
+
+test('los selectores de materiales caben en el celular y avisan las formas referenciales', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.goto('/disena-tu-mueble/');
+  const nota = page.getByText('Forma referencial', { exact: false });
+  await expect(nota).toBeHidden();
+
+  await elegir(page, 'mueble', 'cocina');
+  await page.locator('select[name="lineaCubierta"]').selectOption('fintop-plus-30');
+  await page.locator('select[name="modeloTirador"]').selectOption('concha-clasica');
+  for (const familia of ['unicolor', 'madera', 'diseno']) await elegir(page, 'colorCocinaFamilia', familia);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.locator('select[name="modeloTirador"]').selectOption('milano');
+  await expect(nota).toBeVisible();
+  await page.locator('select[name="modeloTirador"]').selectOption('tirador-oculto');
+  await expect(nota).toBeHidden();
+  await expect(page.locator('input[name="acabadoTirador"]').first()).toBeHidden();
 });

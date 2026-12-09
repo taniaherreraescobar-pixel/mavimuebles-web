@@ -1,0 +1,44 @@
+---
+import { type Cubierta, DISENOS_CUBIERTA, LINEAS_CUBIERTA } from '../../lib/materiales';
+import { acabadoCubierta } from './materiales';
+
+interface Props {
+  elegida: Cubierta;
+}
+
+const { elegida } = Astro.props;
+const diseno = (clave: string) => DISENOS_CUBIERTA.find((d) => d.clave === clave)!;
+/** El color de las vetas, si el diseño las tiene (el mismo que dibuja el 3D). */
+const veta = (linea: string, clave: string) => {
+  const a = acabadoCubierta({ linea, diseno: clave });
+  return a.tipo === 'vetas' ? a.veta : null;
+};
+---
+<fieldset class="opcion" data-selector-cubierta>
+  <legend>Cubierta</legend>
+  <select class="lista" name="lineaCubierta" aria-label="Línea de cubierta">
+    {LINEAS_CUBIERTA.map((l) => <option value={l.clave} selected={l.clave === elegida.linea}>{l.nombre}</option>)}
+  </select>
+  {
+    LINEAS_CUBIERTA.map((l) => (
+      <div class="muestras" data-linea={l.clave} hidden={l.clave !== elegida.linea}>
+        {l.disenos.map(diseno).map((d) => (
+          <label class="muestra">
+            <input
+              type="radio"
+              name="disenoCubierta"
+              value={d.clave}
+              checked={l.clave === elegida.linea && d.clave === elegida.diseno}
+            />
+            <span
+              class:list={['muestra__chip', { 'muestra__chip--vetas': veta(l.clave, d.clave) }]}
+              style={`--muestra: ${d.hex}${veta(l.clave, d.clave) ? `; --veta: ${veta(l.clave, d.clave)}` : ''}`}
+            />
+            <span class="muestra__nombre">{d.nombre}</span>
+          </label>
+        ))}
+      </div>
+    ))
+  }
+  <p class="opcion__nota">Tono referencial. El diseño exacto lo eliges con el muestrario.</p>
+</fieldset>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cotizar } from '../../lib/consulta';
+import { CUBIERTA_POR_DEFECTO, TIRADOR_POR_DEFECTO } from '../../lib/materiales';
 import { cotizarCloset } from '../../lib/precios';
 import { ajustarMedida, datosConsulta, ESTADO_INICIAL, rangoDe, textoRango } from './estado';
 
@@ -23,6 +24,19 @@ describe('ajustarMedida', () => {
 
   it('redondea a medio centímetro', () => {
     expect(ajustarMedida('Ancho', 180.26, [60, 300]).valor).toBe(180.5);
+  });
+});
+
+describe('estado inicial', () => {
+  it('parte con el tirador y la cubierta por defecto del catálogo', () => {
+    expect(ESTADO_INICIAL.closet.tirador).toEqual(TIRADOR_POR_DEFECTO);
+    expect(ESTADO_INICIAL.cocina.tirador).toEqual(TIRADOR_POR_DEFECTO);
+    expect(ESTADO_INICIAL.cocina.cubierta).toEqual(CUBIERTA_POR_DEFECTO);
+  });
+
+  it('el rango inicial es el mismo de antes de los materiales nuevos', () => {
+    expect(textoRango(rangoDe(ESTADO_INICIAL))).toBe('$610.000 – $740.000');
+    expect(textoRango(rangoDe({ ...ESTADO_INICIAL, mueble: 'cocina' }))).toBe('$590.000 – $720.000');
   });
 });
 

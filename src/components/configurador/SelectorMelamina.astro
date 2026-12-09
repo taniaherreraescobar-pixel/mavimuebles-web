@@ -1,0 +1,54 @@
+---
+import { type Familia, MELAMINAS, melamina } from '../../lib/materiales';
+
+interface Props {
+  /** Nombre del grupo de radios: colorCloset o colorCocina. */
+  nombre: string;
+  /** Clave de la melamina marcada al cargar. */
+  elegida: string;
+}
+
+const { nombre, elegida } = Astro.props;
+const FAMILIAS: { clave: Familia; nombre: string }[] = [
+  { clave: 'unicolor', nombre: 'Unicolores' },
+  { clave: 'madera', nombre: 'Maderas' },
+  { clave: 'diseno', nombre: 'Diseños' },
+];
+const actual = melamina(elegida);
+const familiaActual = actual?.familia ?? 'unicolor';
+---
+<fieldset class="opcion" data-selector-melamina={nombre}>
+  <legend>Color</legend>
+  <div class="segmentos" role="group" aria-label="Tipo de color">
+    {
+      FAMILIAS.map((f) => (
+        <label class="segmento">
+          <input type="radio" name={`${nombre}Familia`} value={f.clave} checked={f.clave === familiaActual} />
+          <span>{f.nombre}</span>
+        </label>
+      ))
+    }
+  </div>
+  {
+    FAMILIAS.map((f) => (
+      <div class="muestras" data-familia={f.clave} hidden={f.clave !== familiaActual}>
+        {MELAMINAS.filter((m) => m.familia === f.clave).map((m) => (
+          <label class="muestra">
+            <input type="radio" name={nombre} value={m.clave} data-nombre={m.nombre} checked={m.clave === elegida} />
+            {m.hex ? (
+              <span class="muestra__chip" style={`--muestra: ${m.hex}`} />
+            ) : (
+              <span class="muestra__chip muestra__chip--sin-tono" />
+            )}
+            <span class="muestra__nombre">
+              {m.nombre}
+              {!m.hex && <span class="muestra__detalle">(tono por confirmar)</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+    ))
+  }
+  <p class="opcion__elegido">Color elegido: <strong data-elegido>{actual?.nombre}</strong></p>
+  <p class="opcion__nota">Tono referencial. El color exacto lo eliges con el muestrario.</p>
+</fieldset>

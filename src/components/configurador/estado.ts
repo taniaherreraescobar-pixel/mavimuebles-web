@@ -1,4 +1,5 @@
 import { cotizar, formatoPesos } from '../../lib/consulta';
+import { CUBIERTA_POR_DEFECTO, TIRADOR_POR_DEFECTO } from '../../lib/materiales';
 import type { Espacios } from '../../lib/configurador/cocina';
 import type { OpcionesCloset, OpcionesCocina, Rango } from '../../lib/precios';
 
@@ -22,7 +23,7 @@ export const ESTADO_INICIAL: Estado = {
     cajones: 2,
     color: 'blanco',
     espesor: 15,
-    tirador: 'barra-acero',
+    tirador: { ...TIRADOR_POR_DEFECTO },
   },
   cocina: {
     forma: 'lineal',
@@ -30,8 +31,8 @@ export const ESTADO_INICIAL: Estado = {
     muroBCm: 200,
     aereos: true,
     color: 'blanco',
-    cubierta: 'postformada',
-    tirador: 'barra-acero',
+    cubierta: { ...CUBIERTA_POR_DEFECTO },
+    tirador: { ...TIRADOR_POR_DEFECTO },
   },
   espacios: { refrigerador: true, cocina: true },
 };

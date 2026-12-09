@@ -1,0 +1,30 @@
+---
+import { ACABADOS_TIRADOR, MODELOS_TIRADOR, type Tirador } from '../../lib/materiales';
+
+interface Props {
+  elegido: Tirador;
+}
+
+const { elegido } = Astro.props;
+const modelo = MODELOS_TIRADOR.find((m) => m.clave === elegido.modelo);
+---
+<fieldset class="opcion" data-selector-tirador>
+  <legend>Tiradores</legend>
+  <select class="lista" name="modeloTirador" aria-label="Modelo de tirador">
+    {MODELOS_TIRADOR.map((m) => <option value={m.clave} selected={m.clave === elegido.modelo}>{m.nombre}</option>)}
+  </select>
+  <p class="opcion__nota" data-referencial hidden={!modelo?.referencial}>
+    Forma referencial: el modelo exacto lo vemos en la visita.
+  </p>
+  <div class="muestras" data-acabados role="group" aria-label="Terminación" hidden={modelo?.forma === 'oculto'}>
+    {
+      ACABADOS_TIRADOR.map((a) => (
+        <label class="muestra">
+          <input type="radio" name="acabadoTirador" value={a.clave} checked={a.clave === elegido.acabado} />
+          <span class:list={['muestra__chip', { 'muestra__chip--metal': a.metal >= 0.5 }]} style={`--muestra: ${a.hex}`} />
+          <span class="muestra__nombre">{a.nombre}</span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>

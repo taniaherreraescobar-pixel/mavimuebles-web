@@ -1,0 +1,205 @@
+/*
+ * Controles del panel del diseñador: grupos de opciones, botones segmentados, muestras y listas.
+ * Van aparte (y no en los estilos con alcance de Configurador.astro) porque también los usan los
+ * selectores de materiales, que son componentes propios.
+ */
+
+.configurador .opcion legend,
+.configurador .opcion__titulo {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  font: 600 var(--t-s) / 1.3 var(--font-titulo);
+  color: var(--negro);
+}
+
+.configurador .opcion__titulo {
+  margin-bottom: 0;
+}
+
+.configurador .opcion {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.configurador .opcion__nota {
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.configurador .segmentos {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border: 1px solid var(--negro);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.configurador .segmento {
+  position: relative;
+}
+
+.configurador .segmento + .segmento span {
+  border-left: 1px solid var(--negro);
+}
+
+.configurador .segmento input,
+.configurador .muestra input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.configurador .segmento span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  height: 100%;
+  padding: 0.5rem;
+  font: 600 var(--t-xs) / 1.2 var(--font-titulo);
+  text-align: center;
+  cursor: pointer;
+}
+
+.configurador .segmentos--grandes .segmento span {
+  min-height: 3.25rem;
+  font-size: var(--t-s);
+}
+
+.configurador .segmento input:checked + span {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.configurador .segmento input:focus-visible + span {
+  outline: 3px solid var(--celeste);
+  outline-offset: -3px;
+}
+
+.configurador .muestras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem 0.5rem;
+}
+
+.configurador .muestra {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.configurador .muestra__chip {
+  width: 100%;
+  max-width: 3.25rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(0 0 0 / 0.14);
+  border-radius: var(--radio);
+  background: var(--muestra);
+}
+
+.configurador .muestra input:checked + .muestra__chip {
+  box-shadow:
+    0 0 0 3px var(--blanco),
+    0 0 0 5px var(--negro);
+}
+
+.configurador .muestra input:focus-visible + .muestra__chip {
+  outline: 3px solid var(--celeste);
+  outline-offset: 6px;
+}
+
+.configurador .muestra__nombre {
+  font-size: var(--t-xs);
+  line-height: 1.25;
+}
+
+.configurador .muestra input:checked ~ .muestra__nombre {
+  font-weight: 600;
+  color: var(--negro);
+}
+
+.configurador .muestras[hidden],
+.configurador .opcion__nota[hidden] {
+  display: none;
+}
+
+/* Las muestras son de al menos 44 × 44 px, para el dedo. */
+.configurador .muestra__chip {
+  min-width: 2.75rem;
+}
+
+/* Melamina sin muestra pública: rayada, con el nombre "(tono por confirmar)". */
+.configurador .muestra__chip--sin-tono {
+  background: repeating-linear-gradient(135deg, #eeefef 0 5px, #c4c7cb 5px 7px);
+}
+
+/* Mármoles y travertinos: dos vetas diagonales, del mismo color que en el 3D. */
+.configurador .muestra__chip--vetas {
+  background:
+    linear-gradient(118deg, transparent 38%, var(--veta) 40%, transparent 43%),
+    linear-gradient(132deg, transparent 63%, var(--veta) 64.5%, transparent 66.5%),
+    var(--muestra);
+}
+
+/* Terminaciones metálicas: un brillo diagonal sobre su color. */
+.configurador .muestra__chip--metal {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--muestra) 50%, #fff) 0%,
+    var(--muestra) 48%,
+    color-mix(in srgb, var(--muestra) 72%, #000) 100%
+  );
+}
+
+.configurador .muestra__detalle {
+  display: block;
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.configurador .opcion__elegido {
+  font-size: var(--t-xs);
+  color: var(--grafito);
+}
+
+.configurador .opcion__elegido strong {
+  color: var(--negro);
+}
+
+/* Listas (línea de cubierta y modelo de tirador): 16 px para que el iPhone no acerque la página al tocarlas. */
+.configurador .lista {
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 2.5rem 0.55rem 0.75rem;
+  border: 1px solid var(--negro);
+  border-radius: var(--radio);
+  background-color: var(--blanco);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--negro) 50%),
+    linear-gradient(135deg, var(--negro) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.15rem) 52%,
+    calc(100% - 0.8rem) 52%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  font: 600 1rem / 1.3 var(--font-titulo);
+  color: var(--negro);
+  appearance: none;
+  cursor: pointer;
+}
+
+.configurador .lista:focus-visible {
+  outline: 3px solid var(--celeste);
+  outline-offset: 2px;
+}
