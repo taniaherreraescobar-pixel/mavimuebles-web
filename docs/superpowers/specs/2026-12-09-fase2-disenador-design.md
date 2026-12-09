@@ -1,6 +1,6 @@
 # Fase 2: diseñador de muebles y renders realistas — documento de diseño
 
-Fecha: 9 dic 2026 · Dueña: Tania Herrera · Amplía la sección 6 ("Configurador 3D") de `2026-12-05-web-mavimuebles-design.md` · Estado: **borrador para aprobación de Tania**
+Fecha: 9 dic 2026 · Dueña: Tania Herrera · Amplía la sección 6 ("Configurador 3D") de `2026-12-05-web-mavimuebles-design.md` · Estado: **aprobado por Tania el 9 dic 2026**
 
 Todo lo del diseño original sigue vigente. Este documento solo agrega y cambia lo que dice aquí.
 
