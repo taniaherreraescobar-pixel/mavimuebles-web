@@ -34,7 +34,7 @@
 
 ---
 
-### Tarea 1: catálogo de melaminas con sus tonos
+### Task 1: catálogo de melaminas con sus tonos
 
 **Archivos:**
 - Crear: `scripts/tonos/tono.mjs`, `scripts/tonos/masisa.mjs`, `scripts/tonos/tono.test.ts`
@@ -115,7 +115,7 @@ git commit -m "Materiales: catálogo de las 49 melaminas Masisa de Tania con su 
 
 ---
 
-### Tarea 2 (etapa 0): los 4 colores que no son reales
+### Task 2 (etapa 0): los 4 colores que no son reales
 
 **Archivos:**
 - Crear: `scripts/tonos/reemplazos.mjs`, `src/lib/claves-antiguas.ts`, `src/lib/claves-antiguas.test.ts`
@@ -175,7 +175,7 @@ Busca el enlace de prueba de esa rama en Vercel (proyecto `prj_iWs9X1bFW5eKFUWgk
 
 ---
 
-### Tarea 3: catálogo de cubiertas (Fintop y cuarzo)
+### Task 3: catálogo de cubiertas (Fintop y cuarzo)
 
 **Archivos:**
 - Crear: `scripts/tonos/fintop.mjs`, `src/data/materiales/cubiertas.json`
@@ -275,7 +275,7 @@ git commit -m "Materiales: cubiertas Fintop en sus 4 líneas y los 26 cuarzos de
 
 ---
 
-### Tarea 4: catálogo de tiradores
+### Task 4: catálogo de tiradores
 
 **Archivos:**
 - Crear: `src/data/materiales/tiradores.json`
@@ -341,7 +341,7 @@ git commit -m "Materiales: los 18 modelos de tirador y sus 13 terminaciones"
 
 ---
 
-### Tarea 5: precios, consulta y registro con los materiales nuevos
+### Task 5: precios, consulta y registro con los materiales nuevos
 
 **Archivos:**
 - Modificar: `src/data/precios.json`, `src/data/colores.test.ts`, `src/lib/precios.ts`, `src/lib/precios.test.ts`, `src/lib/consulta.ts`, `src/lib/consulta.test.ts`, `src/lib/registro.ts`, `src/lib/registro.test.ts`, `src/lib/claves-antiguas.ts`, `src/lib/claves-antiguas.test.ts`
@@ -405,7 +405,7 @@ git commit -m "Precios y consultas: melaminas, cubiertas y tiradores reales, con
 
 ---
 
-### Tarea 6: el diseñador con los materiales reales
+### Task 6: el diseñador con los materiales reales
 
 **Archivos:**
 - Crear: `src/components/configurador/SelectorMelamina.astro`, `SelectorCubierta.astro` y `SelectorTirador.astro`
@@ -492,7 +492,7 @@ git commit -m "Diseñador: las 49 melaminas, Fintop y cuarzos, y los tiradores p
 
 ---
 
-### Tarea 7: páginas Cocinas y Clósets con los colores reales
+### Task 7: páginas Cocinas y Clósets con los colores reales
 
 **Archivos:**
 - Modificar: `src/components/Colores.astro`, `src/pages/cocinas.astro` (línea "Cubierta postformada u otras opciones…"), `e2e/humo.spec.ts`
