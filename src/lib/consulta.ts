@@ -1,5 +1,7 @@
 import precios from '../data/precios.json';
+import { colorActual } from './claves-antiguas';
 import { huecosCocina } from './configurador/cocina';
+import { melamina } from './materiales';
 import { AVISO_PRECIO } from './contacto';
 import {
   ajustar,
@@ -90,7 +92,9 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const descartados: string[] = [];
-  if (!esClave(precios.colores, o.color) || !esClave(precios.tiradores, o.tirador)) return null;
+  // Un enlace o consulta antigua puede traer un color que ya no existe: se traduce a su reemplazo.
+  const color = typeof o.color === 'string' ? colorActual(o.color) : o.color;
+  if (!esClave(precios.colores, color) || !esClave(precios.tiradores, o.tirador)) return null;
 
   if (mueble === 'closet') {
     const { ancho, alto, fondo, cajones } = LIMITES.closet;
@@ -103,7 +107,7 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
       fondoCm: ajustar(o.fondoCm, fondo, 'fondo', descartados),
       puertas: o.puertas,
       cajones: Math.round(ajustar(o.cajones, cajones, 'cajones', descartados, '')),
-      color: o.color,
+      color,
       espesor: o.espesor,
       tirador: o.tirador,
     };
@@ -122,7 +126,7 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
     muroACm: ajustar(o.muroACm, muro, 'muro A', descartados),
     muroBCm: ajustar(o.muroBCm, muro, 'muro B', descartados),
     aereos: o.aereos,
-    color: o.color,
+    color,
     cubierta: o.cubierta,
     tirador: o.tirador,
     espacios: { refrigerador: e.refrigerador === true, cocina: e.cocina === true },
@@ -179,6 +183,9 @@ export function nombreOpcion(clave: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+/** Nombre del color tal como lo escribe Masisa ("Nogal Amazónico"); si no es una melamina, sale de la clave. */
+export const nombreColor = (clave: string): string => melamina(clave)?.nombre ?? nombreOpcion(clave);
+
 export function mensajeWhatsApp(c: Consulta): string {
   const lineas: string[] = [];
   if (c.mueble === 'closet') {
@@ -188,7 +195,7 @@ export function mensajeWhatsApp(c: Consulta): string {
       '',
       `Clóset: ${o.anchoCm} × ${o.altoCm} × ${o.fondoCm} cm (ancho × alto × fondo)`,
       `Puertas ${o.puertas}, ${o.cajones} ${o.cajones === 1 ? 'cajón' : 'cajones'}, melamina de ${o.espesor} mm`,
-      `Color: ${nombreOpcion(o.color)}`,
+      `Color: ${nombreColor(o.color)}`,
       `Tiradores: ${nombreOpcion(o.tirador)}`,
     );
   } else {
@@ -200,7 +207,7 @@ export function mensajeWhatsApp(c: Consulta): string {
       `Cocina ${o.forma === 'L' ? 'en L' : 'lineal'}: ${medidas}`,
       o.aereos ? 'Con muebles aéreos' : 'Sin muebles aéreos',
       ...(textoEspacios(o) ? [nombreOpcion(textoEspacios(o))] : []),
-      `Color: ${nombreOpcion(o.color)}`,
+      `Color: ${nombreColor(o.color)}`,
       `Cubierta: ${nombreOpcion(o.cubierta)}`,
       `Tiradores: ${nombreOpcion(o.tirador)}`,
     );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claveDe, MELAMINAS, melamina, TONO_NEUTRO } from './materiales';
+import { claveDe, MELAMINAS, melamina, TONO_NEUTRO, oscurecer } from './materiales';
 
 const LISTA_TANIA = ['Blanco', 'Blanco Frosty', 'Negro', 'Gris Grafito', 'Gris Ceniza', 'Aluminio', 'Pacífico',
   'Verde Glaciar', 'Verde Boreal', 'Terracota Charyn', 'Uyuni', 'Manglar', 'Gres', 'Acacia Arena', 'Lino',
@@ -43,5 +43,12 @@ describe('claveDe', () => {
     expect(claveDe('Ciprés Dorado')).toBe('cipres-dorado');
     expect(claveDe('Fogón')).toBe('fogon');
     expect(claveDe('  Gris   Grafito ')).toBe('gris-grafito');
+  });
+});
+
+describe('oscurecer', () => {
+  it('multiplica cada canal por 1 − cuánto', () => {
+    expect(oscurecer('#ffffff', 0.5)).toBe('#808080');
+    expect(oscurecer('#000000', 0.3)).toBe('#000000');
   });
 });

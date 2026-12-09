@@ -1,4 +1,4 @@
-import { mensajeWhatsApp, nombreOpcion, textoEspacios, validarConsulta, type Consulta } from './consulta';
+import { mensajeWhatsApp, nombreColor, nombreOpcion, textoEspacios, validarConsulta, type Consulta } from './consulta';
 import type { OpcionesCloset, OpcionesCocina } from './precios';
 
 type Dependencias = {
@@ -48,7 +48,7 @@ export function filaPlanilla(c: Consulta): (string | number)[] {
     c.comuna,
     c.mueble === 'closet' ? 'Clóset' : 'Cocina',
     medidas(c),
-    nombreOpcion(color),
+    nombreColor(color),
     c.rango.min,
     c.rango.max,
     'nueva',

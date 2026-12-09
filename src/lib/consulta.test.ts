@@ -129,6 +129,18 @@ describe('validarConsulta', () => {
     expect(sinRango.ok).toBe(true);
   });
 
+  it('traduce un color antiguo a su reemplazo y el mensaje dice el nombre nuevo', () => {
+    const r = validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, color: 'gris-humo' } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.consulta.opciones.color).toBe('aluminio');
+    expect(mensajeWhatsApp(r.consulta)).toContain('Color: Aluminio');
+    const n = validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, color: 'nogal' } });
+    expect(n.ok && mensajeWhatsApp(n.consulta)).toContain('Color: Nogal Amazónico');
+    const cocina = validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, color: 'cemento' } });
+    expect(cocina.ok && cocina.consulta.opciones.color).toBe('pacifico');
+  });
+
   it('acepta una cocina con sus espacios', () => {
     const r = validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: opcionesCocina });
     expect(r.ok).toBe(true);
@@ -166,11 +178,11 @@ describe('mensajeWhatsApp', () => {
     const m = mensajeWhatsApp({
       ...consultaCloset,
       mueble: 'cocina',
-      opciones: { ...opcionesCocina, forma: 'L', color: 'gris-humo' },
+      opciones: { ...opcionesCocina, forma: 'L', color: 'pacifico' },
     });
     expect(m).toContain('Cocina en L');
     expect(m).toContain('300 cm + 200 cm');
-    expect(m).toContain('Gris humo');
+    expect(m).toContain('Color: Pacífico');
     // En L, con la esquina y el refrigerador, al muro de 300 cm no le cabe además la cocina.
     expect(m).toContain('Con espacio para refrigerador\n');
     expect(m).toContain('Tiradores: Barra negra');

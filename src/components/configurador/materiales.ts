@@ -1,5 +1,5 @@
 import { CanvasTexture, Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
-import { COLORES } from '../../data/colores';
+import { melamina, oscurecer } from '../../lib/materiales';
 
 /** Tamaño en cm que cubre una repetición de las texturas (las UV de cada caja van en cm / TESELA). */
 export const TESELA = 80;
@@ -8,11 +8,6 @@ type Acabado =
   | { tipo: 'liso'; color: string; aspereza: number }
   | { tipo: 'madera'; base: string; veta: string; aspereza: number }
   | { tipo: 'grano'; base: string; puntos: string[]; aspereza: number };
-
-const MADERAS: Record<string, [string, string]> = {
-  'roble-claro': ['#c8a878', '#a4824f'],
-  nogal: ['#7a5537', '#553823'],
-};
 
 const CUBIERTAS: Record<string, Acabado> = {
   postformada: { tipo: 'grano', base: '#d8d4cc', puntos: ['#c2bdb3', '#e6e2db', '#b2ada3'], aspereza: 0.45 },
@@ -97,9 +92,10 @@ function material(clave: string, a: Acabado): MeshStandardMaterial {
 
 /** Melamina del color elegido (claves de precios.json). */
 export function materialMelamina(clave: string): MeshStandardMaterial {
-  const madera = MADERAS[clave];
-  if (madera) return material(`melamina-${clave}`, { tipo: 'madera', base: madera[0], veta: madera[1], aspereza: 0.55 });
-  const hex = COLORES.find((c) => c.clave === clave)?.hex ?? '#f4f4f2';
+  const m = melamina(clave);
+  const hex = m?.hex ?? '#f4f4f2';
+  if (m?.familia === 'madera')
+    return material(`melamina-${clave}`, { tipo: 'madera', base: hex, veta: oscurecer(hex, 0.18), aspereza: 0.55 });
   return material(`melamina-${clave}`, { tipo: 'liso', color: hex, aspereza: 0.6 });
 }
 
