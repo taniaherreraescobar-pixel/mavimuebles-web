@@ -124,4 +124,10 @@ describe('filaPlanilla', () => {
       );
     }
   });
+
+  it('la columna del color lleva el nombre real de la melamina, con tildes', () => {
+    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, color: 'nogal' } });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(filaPlanilla(r.consulta)[8]).toBe('Nogal Amazónico');
+  });
 });

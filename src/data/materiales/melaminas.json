@@ -1,0 +1,345 @@
+[
+  {
+    "clave": "blanco",
+    "nombre": "Blanco",
+    "familia": "unicolor",
+    "hex": "#f7f7f8",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "blanco-frosty",
+    "nombre": "Blanco Frosty",
+    "familia": "unicolor",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "negro",
+    "nombre": "Negro",
+    "familia": "unicolor",
+    "hex": "#252729",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "gris-grafito",
+    "nombre": "Gris Grafito",
+    "familia": "unicolor",
+    "hex": "#5b5b5e",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "gris-ceniza",
+    "nombre": "Gris Ceniza",
+    "familia": "unicolor",
+    "hex": "#5a5956",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "aluminio",
+    "nombre": "Aluminio",
+    "familia": "unicolor",
+    "hex": "#a3a8b1",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "pacifico",
+    "nombre": "Pacífico",
+    "familia": "unicolor",
+    "hex": "#939898",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "verde-glaciar",
+    "nombre": "Verde Glaciar",
+    "familia": "unicolor",
+    "hex": "#c5c9b8",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "verde-boreal",
+    "nombre": "Verde Boreal",
+    "familia": "unicolor",
+    "hex": "#657867",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "terracota-charyn",
+    "nombre": "Terracota Charyn",
+    "familia": "unicolor",
+    "hex": "#b67e6e",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "uyuni",
+    "nombre": "Uyuni",
+    "familia": "unicolor",
+    "hex": "#d2c4b3",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "manglar",
+    "nombre": "Manglar",
+    "familia": "unicolor",
+    "hex": "#a59888",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "gres",
+    "nombre": "Gres",
+    "familia": "unicolor",
+    "hex": "#d7c5bc",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "acacia-arena",
+    "nombre": "Acacia Arena",
+    "familia": "madera",
+    "hex": "#d3c5b1",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "lino",
+    "nombre": "Lino",
+    "familia": "diseno",
+    "hex": "#dacfc6",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "carvalo",
+    "nombre": "Carvalo",
+    "familia": "madera",
+    "hex": "#ceb293",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "olmo-alpino",
+    "nombre": "Olmo Alpino",
+    "familia": "madera",
+    "hex": "#c6ab84",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "roble-santana",
+    "nombre": "Roble Santana",
+    "familia": "madera",
+    "hex": "#a48b78",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "roble-milano",
+    "nombre": "Roble Milano",
+    "familia": "madera",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "roble-antracita",
+    "nombre": "Roble Antracita",
+    "familia": "madera",
+    "hex": "#2f2e2c",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "roble-moro",
+    "nombre": "Roble Moro",
+    "familia": "madera",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "castano-blanco",
+    "nombre": "Castaño Blanco",
+    "familia": "madera",
+    "hex": "#f0e7de",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "nogal-amazonico",
+    "nombre": "Nogal Amazónico",
+    "familia": "madera",
+    "hex": "#76503c",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "nogal-biloba",
+    "nombre": "Nogal Biloba",
+    "familia": "madera",
+    "hex": "#9e7a5b",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "nogal-ceniza",
+    "nombre": "Nogal Ceniza",
+    "familia": "madera",
+    "hex": "#c3b4a8",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "fresno-humo",
+    "nombre": "Fresno Humo",
+    "familia": "madera",
+    "hex": "#4f403c",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "cipres-dorado",
+    "nombre": "Ciprés Dorado",
+    "familia": "madera",
+    "hex": "#b1977f",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "bosco",
+    "nombre": "Bosco",
+    "familia": "madera",
+    "hex": "#936d5e",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "savia",
+    "nombre": "Savia",
+    "familia": "madera",
+    "hex": "#d5c2b3",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "sahara",
+    "nombre": "Sahara",
+    "familia": "madera",
+    "hex": "#a08469",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "colina",
+    "nombre": "Colina",
+    "familia": "madera",
+    "hex": "#b28b62",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "valle",
+    "nombre": "Valle",
+    "familia": "madera",
+    "hex": "#cfb79b",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "cava",
+    "nombre": "Cava",
+    "familia": "madera",
+    "hex": "#968a7d",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "sierra",
+    "nombre": "Sierra",
+    "familia": "diseno",
+    "hex": "#aca8a0",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "cumbre",
+    "nombre": "Cumbre",
+    "familia": "diseno",
+    "hex": "#838383",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "santorini",
+    "nombre": "Santorini",
+    "familia": "madera",
+    "hex": "#f0dcc4",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "teca-limo",
+    "nombre": "Teca Limo",
+    "familia": "madera",
+    "hex": "#8d7b71",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "teca-italia",
+    "nombre": "Teca Italia",
+    "familia": "madera",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "cedro",
+    "nombre": "Cedro",
+    "familia": "madera",
+    "hex": "#66321b",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "magma",
+    "nombre": "Magma",
+    "familia": "diseno",
+    "hex": "#454445",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "fibra",
+    "nombre": "Fibra",
+    "familia": "diseno",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "concreto",
+    "nombre": "Concreto",
+    "familia": "diseno",
+    "hex": "#cfcecf",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "enigma",
+    "nombre": "Enigma",
+    "familia": "madera",
+    "hex": "#e3e3de",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "fogon",
+    "nombre": "Fogón",
+    "familia": "diseno",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "maple",
+    "nombre": "Maple",
+    "familia": "madera",
+    "hex": null,
+    "fuente": null
+  },
+  {
+    "clave": "coihue",
+    "nombre": "Coihue",
+    "familia": "madera",
+    "hex": "#c68c5f",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "peral",
+    "nombre": "Peral",
+    "familia": "madera",
+    "hex": "#ad622d",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "cerezo",
+    "nombre": "Cerezo",
+    "familia": "madera",
+    "hex": "#662805",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  },
+  {
+    "clave": "coihue-chocolate",
+    "nombre": "Coihue Chocolate",
+    "familia": "madera",
+    "hex": "#49332c",
+    "fuente": "https://www.masisa.com/productos/tableros"
+  }
+]

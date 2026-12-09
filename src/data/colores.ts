@@ -1,15 +1,14 @@
+import { melamina } from '../lib/materiales';
+
 /**
- * Colores de melamina que se muestran en la web y en el configurador.
- * Las claves son las de precios.json. Los tonos son aproximados para la
- * pantalla: el color real se elige con el muestrario.
+ * Los 8 colores de melamina que se muestran en la web y en el configurador:
+ * melaminas reales de la lista de Tania. Las claves son las de precios.json.
+ * Los tonos son aproximados para la pantalla: el color real se elige con el muestrario.
  */
-export const COLORES: { clave: string; nombre: string; hex: string }[] = [
-  { clave: 'blanco', nombre: 'Blanco', hex: '#f4f4f2' },
-  { clave: 'lino', nombre: 'Lino', hex: '#ddd6c8' },
-  { clave: 'gris-humo', nombre: 'Gris humo', hex: '#b8babb' },
-  { clave: 'cemento', nombre: 'Cemento', hex: '#9b9993' },
-  { clave: 'grafito', nombre: 'Grafito', hex: '#4a4d52' },
-  { clave: 'negro', nombre: 'Negro', hex: '#1f1f1f' },
-  { clave: 'roble-claro', nombre: 'Roble claro', hex: '#c8a878' },
-  { clave: 'nogal', nombre: 'Nogal', hex: '#7a5537' },
-];
+const CLAVES = ['blanco', 'lino', 'aluminio', 'pacifico', 'gris-grafito', 'negro', 'olmo-alpino', 'nogal-amazonico'];
+
+export const COLORES: { clave: string; nombre: string; hex: string }[] = CLAVES.map((clave) => {
+  const m = melamina(clave);
+  if (!m?.hex) throw new Error(`Color sin melamina o sin tono: ${clave}`);
+  return { clave, nombre: m.nombre, hex: m.hex };
+});

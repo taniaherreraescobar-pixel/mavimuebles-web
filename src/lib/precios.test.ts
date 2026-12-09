@@ -34,9 +34,24 @@ describe('cotizarCloset', () => {
   });
 
   it('un color con recargo sube el rango', () => {
-    expect(cotizarCloset({ ...closetBase, color: 'grafito' }).min).toBeGreaterThan(
+    expect(cotizarCloset({ ...closetBase, color: 'gris-grafito' }).min).toBeGreaterThan(
       cotizarCloset(closetBase).min,
     );
+  });
+
+  it('los colores nuevos mantienen el rango del color que reemplazan', () => {
+    const rango = (color: string) => {
+      const r = cotizarCloset({ ...closetBase, color });
+      return [r.min, r.max];
+    };
+    // Rangos del 9 dic 2026, antes del cambio: Gris humo, Grafito → $620.000 – $760.000; Cemento, Roble claro, Nogal → $640.000 – $780.000.
+    expect(rango('aluminio')).toEqual([620000, 760000]);
+    expect(rango('gris-grafito')).toEqual([620000, 760000]);
+    expect(rango('pacifico')).toEqual([640000, 780000]);
+    expect(rango('olmo-alpino')).toEqual([640000, 780000]);
+    expect(rango('nogal-amazonico')).toEqual([640000, 780000]);
+    expect(rango('lino')).toEqual([620000, 760000]);
+    expect(rango('negro')).toEqual([620000, 760000]);
   });
 
   it('un ancho fuera de rango se ajusta al máximo con aviso', () => {
