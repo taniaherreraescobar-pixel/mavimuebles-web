@@ -209,3 +209,17 @@ test('los selectores de materiales caben en el celular y avisan las formas refer
   await expect(nota).toBeHidden();
   await expect(page.locator('input[name="acabadoTirador"]').first()).toBeHidden();
 });
+
+test('Clósets y Cocinas muestran las 49 melaminas reales por familia y las cubiertas Fintop y de cuarzo', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  for (const ruta of ['/closets/', '/cocinas/']) {
+    await page.goto(ruta);
+    await expect(page.locator('.color')).toHaveCount(49);
+    for (const familia of ['Unicolores', 'Maderas', 'Diseños']) {
+      await expect(page.getByRole('heading', { name: familia, exact: true })).toBeVisible();
+    }
+    await expect(page.getByText('(tono por confirmar)').first()).toBeVisible();
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+  await expect(page.getByText(/Cubierta Fintop \(4 líneas\) o de cuarzo/)).toBeVisible();
+});
