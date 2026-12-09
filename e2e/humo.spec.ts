@@ -202,6 +202,10 @@ test('los selectores de materiales caben en el celular y avisan las formas refer
   await page.locator('select[name="modeloTirador"]').selectOption('concha-clasica');
   for (const familia of ['unicolor', 'madera', 'diseno']) await elegir(page, 'colorCocinaFamilia', familia);
   expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+  // Los cuarzos traen los nombres más largos ("Green Apple Pulido").
+  await page.locator('select[name="lineaCubierta"]').selectOption('cuarzo');
+  await expect(page.getByText('Green Apple Pulido')).toBeVisible();
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
 
   await page.locator('select[name="modeloTirador"]').selectOption('milano');
   await expect(nota).toBeVisible();
