@@ -1,0 +1,65 @@
+---
+/** Los muebles que se pueden armar en el diseñador, con su dibujo. Cada uno abre el diseñador en ese mueble. */
+import { MUEBLES } from '../lib/disenador/catalogo';
+import { codificar } from '../lib/disenador/enlace';
+import { nuevoDiseno } from '../lib/disenador/diseno';
+import { imagenModelo } from './disenador/miniaturas';
+---
+<div>
+  <ul class="muebles" role="list">
+    {
+      MUEBLES.map((m) => (
+        <li>
+          <a href={`/disena-tu-mueble/#d=${codificar(nuevoDiseno(m.clave))}`} data-evento="clic_configurador" data-origen="portada-muebles">
+            <img src={imagenModelo(m.modelos[0].clave)} alt="" width="720" height="540" loading="lazy" decoding="async" />
+            <span>{m.nombre}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="nota">Imágenes referenciales, hechas con el diseñador 3D.</p>
+</div>
+
+<style>
+  .muebles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: grid;
+    gap: 0.6rem;
+    text-decoration: none;
+    font: 600 var(--t-s) / 1.3 var(--font-titulo);
+    color: var(--negro);
+  }
+
+  a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  img {
+    width: 100%;
+    border-radius: var(--radio);
+    background: var(--niebla);
+  }
+
+  .nota {
+    margin-top: 1rem;
+    font-size: var(--t-xs);
+    color: var(--texto-suave);
+  }
+
+  @media (min-width: 48rem) {
+    .muebles {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.5rem 1.25rem;
+    }
+  }
+</style>

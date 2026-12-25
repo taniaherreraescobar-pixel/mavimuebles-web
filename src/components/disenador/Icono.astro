@@ -1,0 +1,20 @@
+---
+/** Íconos del diseñador, de línea y dibujados para esta web. */
+interface Props {
+  nombre: keyof typeof TRAZOS;
+}
+const TRAZOS = {
+  modelo: 'M4 20V6l8-3 8 3v14M4 20h16M9 20v-8h6v8',
+  medidas: 'M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4',
+  modulos: 'M4 4h7v7H4zM13 4h7v16h-7zM4 13h7v7H4z',
+  colores: 'M5 4h5v16H5zM10 8l5-3.5 3 4.2L10 20M12 20h8v-5h-4',
+  cubierta: 'M3 8l4-3h14v3l-4 3H3zM3 8v3h14V8M5 11v8M15 11v8M17 11l4-3v8',
+  manillas: 'M6 3h12v18H6zM14.5 9v6',
+  volver: 'M14 5l-7 7 7 7',
+  deshacer: 'M9 6L4 10.5 9 15M4 10.5h10a5.5 5.5 0 010 11h-3',
+  compartir: 'M12 15V3M7.5 7L12 3l4.5 4M5 12v8h14v-8',
+  guardar: 'M12 4v11M7.5 11L12 15.500l4.500-4.500M5 19.500h14',
+  cerrar: 'M5 5l14 14M19 5L5 19',
+};
+---
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TRAZOS[Astro.props.nombre]} /></svg>

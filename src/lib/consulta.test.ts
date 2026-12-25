@@ -1,48 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import {
   codigoConsulta,
-  cotizar,
+  enlaceMiDiseno,
   mensajeWhatsApp,
   normalizarTelefono,
   origenDesdeUrl,
   validarConsulta,
-  type Consulta,
 } from './consulta';
-import { AVISO_PRECIO } from './contacto';
+import { MUEBLES } from './disenador/catalogo';
+import { type Diseno, nuevoDiseno } from './disenador/diseno';
+import { codificar, decodificar } from './disenador/enlace';
 import { CUBIERTA_POR_DEFECTO } from './materiales';
-import type { OpcionesCocina } from './precios';
 
-const consultaCloset: Consulta = {
+const SITIO = 'https://mavimuebles-web.vercel.app';
+const enviada = {
   codigo: 'MV-261205-AB12',
   fecha: '2026-12-05T15:00:00.000Z',
   origen: 'instagram',
   nombre: 'Carolina',
   telefono: '+56933889061',
   comuna: 'Puente Alto',
-  mueble: 'closet',
-  opciones: {
-    anchoCm: 200,
-    altoCm: 240,
-    fondoCm: 55,
-    puertas: 'batientes',
-    cajones: 2,
-    color: 'blanco',
-    espesor: 15,
-    tirador: { modelo: 'barra-tubular', acabado: 'acero-inoxidable' },
-  },
-  rango: { min: 540000, max: 660000, ajustes: [] },
+  diseno: codificar(nuevoDiseno('closet')),
 };
-
-const opcionesCocina: OpcionesCocina = {
-  forma: 'lineal',
-  muroACm: 300,
-  muroBCm: 200,
-  aereos: true,
-  color: 'blanco',
-  cubierta: CUBIERTA_POR_DEFECTO,
-  tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' },
-  espacios: { refrigerador: true, cocina: true },
+const leer = (c: unknown) => {
+  const r = validarConsulta(c);
+  if (!r.ok) throw new Error(r.error);
+  return r.consulta;
 };
+const con = (d: Diseno) => leer({ ...enviada, diseno: codificar(d) });
 
 describe('normalizarTelefono', () => {
   it('acepta celulares chilenos escritos de distintas formas', () => {
@@ -81,215 +66,126 @@ describe('origenDesdeUrl', () => {
 
 describe('validarConsulta', () => {
   it('acepta una consulta completa y normaliza el teléfono', () => {
-    const r = validarConsulta({ ...consultaCloset, telefono: '9 3388 9061' });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.consulta.telefono).toBe('+56933889061');
+    const c = leer({ ...enviada, telefono: '9 3388 9061' });
+    expect(c.telefono).toBe('+56933889061');
+    expect(c.diseno).toEqual(nuevoDiseno('closet'));
+  });
+
+  it('acepta los 10 muebles', () => {
+    for (const m of MUEBLES) expect(con(nuevoDiseno(m.clave)).diseno.tipo).toBe(m.clave);
   });
 
   it('rechaza si falta el nombre, la comuna o un teléfono válido', () => {
-    expect(validarConsulta({ ...consultaCloset, nombre: '  ' }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, comuna: '' }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, telefono: '123' }).ok).toBe(false);
+    expect(validarConsulta({ ...enviada, nombre: '  ' }).ok).toBe(false);
+    expect(validarConsulta({ ...enviada, comuna: '' }).ok).toBe(false);
+    expect(validarConsulta({ ...enviada, telefono: '123' }).ok).toBe(false);
   });
 
   it('explica el error en palabras simples', () => {
-    const r = validarConsulta({ ...consultaCloset, telefono: '123' });
+    const r = validarConsulta({ ...enviada, telefono: '123' });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/celular/);
   });
 
   it('rechaza cuerpos que no son una consulta', () => {
-    expect(validarConsulta(null).ok).toBe(false);
-    expect(validarConsulta('hola').ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, mueble: 'mesa' }).ok).toBe(false);
+    for (const c of [null, 'hola', { ...enviada, codigo: 'x' }]) expect(validarConsulta(c).ok).toBe(false);
   });
 
-  it('rechaza opciones vacías, inventadas o que no son del mueble elegido', () => {
-    expect(validarConsulta({ ...consultaCloset, opciones: {} }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, color: 'Llama al 9 1111 1111' } }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, puertas: 'plegables' } }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, tirador: 'oro' } }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, anchoCm: 'mucho' } }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, mueble: 'cocina' }).ok).toBe(false);
-    expect(validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, cubierta: 'oro' } }).ok).toBe(false);
-  });
-
-  it('solo deja pasar las opciones conocidas y lleva las medidas a sus límites', () => {
-    const r = validarConsulta({
-      ...consultaCloset,
-      opciones: { ...consultaCloset.opciones, anchoCm: 500, cajones: 2.4, nota: 'texto suelto' },
-    });
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.consulta.opciones).toEqual({ ...consultaCloset.opciones, anchoCm: 300, cajones: 2 });
-  });
-
-  it('recalcula el rango: no confía en el que manda el navegador', () => {
-    const r = validarConsulta({ ...consultaCloset, rango: { min: 1, max: 2, ajustes: ['x'] } });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.consulta.rango).toEqual(cotizar('closet', consultaCloset.opciones));
-    const sinRango = validarConsulta({ ...consultaCloset, rango: undefined });
-    expect(sinRango.ok).toBe(true);
-  });
-
-  it('traduce un color antiguo a su reemplazo y el mensaje dice el nombre nuevo', () => {
-    const r = validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, color: 'gris-humo' } });
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.consulta.opciones.color).toBe('aluminio');
-    expect(mensajeWhatsApp(r.consulta)).toContain('Color: Aluminio');
-    const n = validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, color: 'nogal' } });
-    expect(n.ok && mensajeWhatsApp(n.consulta)).toContain('Color: Nogal Amazónico');
-    const cocina = validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, color: 'cemento' } });
-    expect(cocina.ok && cocina.consulta.opciones.color).toBe('pacifico');
-  });
-
-  it('una cubierta con un diseño de otra línea queda con el primero de su línea', () => {
-    const r = validarConsulta({
-      ...consultaCloset,
-      mueble: 'cocina',
-      opciones: { ...opcionesCocina, cubierta: { linea: 'fintop-xtrim-13', diseno: 'hickory-frida' } },
-    });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.consulta.opciones).toMatchObject({ cubierta: { linea: 'fintop-xtrim-13', diseno: 'lecer' } });
-  });
-
-  it('una melamina, un modelo o una terminación que no existen se rechazan', () => {
+  it('rechaza un diseño vacío, inventado o con texto suelto', () => {
     const error = 'Faltan las medidas o las terminaciones del mueble.';
-    const con = (cambio: object) => validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, ...cambio } });
-    expect(con({ color: 'rosado' })).toEqual({ ok: false, error });
-    expect(con({ tirador: { modelo: 'inventado', acabado: 'cobre' } })).toEqual({ ok: false, error });
-    expect(con({ tirador: { modelo: 'arco', acabado: 'oro' } })).toEqual({ ok: false, error });
+    const bueno = enviada.diseno;
+    for (const diseno of [
+      undefined,
+      '',
+      7,
+      { tipo: 'closet' },
+      bueno.replace('closet', 'mesa'),
+      bueno.replace('blanco', 'Llama al 9 1111 1111'),
+      bueno.replace('blanco', '=IMPORTXML("x")'),
+      bueno.replace('barra-tubular', 'inventado'),
+      bueno.replace('negro-mate', 'oro'),
+      bueno.replace('colgador', 'lavaplatos'),
+    ]) {
+      expect(diseno).not.toBe(bueno);
+      expect(validarConsulta({ ...enviada, diseno }), String(diseno)).toEqual({ ok: false, error });
+    }
   });
 
-  it('una consulta con las claves de antes se acepta y queda con las nuevas', () => {
-    const r = validarConsulta({
-      ...consultaCloset,
-      mueble: 'cocina',
-      opciones: { ...opcionesCocina, color: 'grafito', cubierta: 'cuarzo-referencial', tirador: 'sin-tirador' },
-    });
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.consulta.opciones).toMatchObject({
-      color: 'gris-grafito',
+  it('lleva las medidas a sus límites y bota lo que no conoce', () => {
+    const c = leer({ ...enviada, diseno: enviada.diseno.replace('240.60', '9000.1'), nota: 'texto suelto' });
+    expect(c.diseno.medidas).toEqual({ alto: 260, fondo: 55 });
+    expect(c).not.toHaveProperty('nota');
+  });
+});
+
+describe('consultas de la versión anterior (una página que quedó abierta)', () => {
+  const closet = {
+    anchoCm: 200, altoCm: 240, fondoCm: 55, puertas: 'batientes', cajones: 2, color: 'blanco', espesor: 15,
+    tirador: { modelo: 'barra-tubular', acabado: 'acero-inoxidable' },
+  };
+  const cocina = {
+    forma: 'lineal', muroACm: 300, muroBCm: 200, aereos: true, color: 'blanco', cubierta: CUBIERTA_POR_DEFECTO,
+    tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' }, espacios: { refrigerador: true, cocina: true },
+  };
+  const antigua = (mueble: string, opciones: object) => ({ ...enviada, diseno: undefined, mueble, opciones, rango: { min: 1, max: 2, ajustes: [] } });
+
+  it('se aceptan y quedan como un diseño', () => {
+    expect(leer(antigua('closet', closet)).diseno).toMatchObject({ tipo: 'closet', medidas: { alto: 240, fondo: 55 } });
+    expect(leer(antigua('cocina', cocina)).diseno.tipo).toBe('cocina-lineal');
+    expect(leer(antigua('cocina', { ...cocina, forma: 'L' })).diseno.tipo).toBe('cocina-l');
+  });
+
+  it('un color antiguo se traduce a su reemplazo y el mensaje dice el nombre nuevo', () => {
+    const c = leer(antigua('closet', { ...closet, color: 'gris-humo' }));
+    expect(c.diseno.materiales.frentes).toBe('aluminio');
+    expect(mensajeWhatsApp(c, SITIO)).toContain('Color: Aluminio');
+    expect(leer(antigua('cocina', { ...cocina, color: 'cemento', cubierta: 'cuarzo-referencial', tirador: 'sin-tirador' })).diseno.materiales).toMatchObject({
+      frentes: 'pacifico',
       cubierta: { linea: 'cuarzo', diseno: 'blanco-absoluto' },
       tirador: { modelo: 'tirador-oculto', acabado: 'negro-mate' },
     });
   });
 
-  it('acepta una cocina con sus espacios', () => {
-    const r = validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: opcionesCocina });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.consulta.opciones).toEqual(opcionesCocina);
-  });
-});
-
-describe('cotizar', () => {
-  it('en la cocina descuenta los espacios que caben en el muro', () => {
-    const conEspacios = cotizar('cocina', opcionesCocina);
-    const sinEspacios = cotizar('cocina', { ...opcionesCocina, espacios: { refrigerador: false, cocina: false } });
-    const muroCorto = cotizar('cocina', { ...opcionesCocina, muroACm: 170, espacios: { refrigerador: false, cocina: false } });
-    expect(conEspacios).toEqual(muroCorto);
-    expect(conEspacios.min).toBeLessThan(sinEspacios.min);
-  });
-
-  it('un espacio que no cabe no se descuenta', () => {
-    const corto = { ...opcionesCocina, muroACm: 120, espacios: { refrigerador: true, cocina: true } };
-    expect(cotizar('cocina', corto)).toEqual(cotizar('cocina', { ...corto, espacios: { refrigerador: false, cocina: false } }));
+  it('rechaza opciones vacías o inventadas', () => {
+    for (const c of [antigua('closet', {}), antigua('mesa', closet), antigua('closet', { ...closet, color: 'rosado' }), antigua('closet', { ...closet, colorCuerpo: 7 })]) {
+      expect(validarConsulta(c).ok).toBe(false);
+    }
   });
 });
 
 describe('mensajeWhatsApp', () => {
-  it('arma el pedido de un clóset', () => {
-    const m = mensajeWhatsApp(consultaCloset);
-    expect(m).toContain('Clóset');
-    expect(m).toContain('200 × 240 × 55 cm');
-    expect(m).toContain('$540.000 – $660.000');
-    expect(m).toContain('MV-261205-AB12');
-    expect(m).toContain('Comuna: Puente Alto');
-    expect(m).toContain('Tiradores: Barra tubular en Acero inoxidable');
+  it('lleva el enlace al diseño, los módulos, las terminaciones y los datos de contacto', () => {
+    expect(mensajeWhatsApp(con(nuevoDiseno('mueble-tv')), SITIO)).toBe(
+      `Hola, quiero cotizar un mueble de TV a medida.
+
+Mi diseño: ${SITIO}/disena-tu-mueble/#d=${codificar(nuevoDiseno('mueble-tv'))}
+
+Mueble de TV, modelo "Rack de 1,8 m"
+Medidas: 180 × 50 × 40 cm (ancho × alto × fondo)
+
+Módulos, de izquierda a derecha:
+1. Cajonera de 60 cm, 2 cajones
+2. Abierto de 60 cm, 1 repisa
+3. Cajonera de 60 cm, 2 cajones
+
+Color: Nogal Amazónico
+Color del cuerpo: Gris Grafito
+Manillas: Tirador oculto
+
+Nombre: Carolina
+Comuna: Puente Alto
+Código: MV-261205-AB12`,
+    );
   });
 
-  it('arma el pedido de una cocina en L', () => {
-    const m = mensajeWhatsApp({
-      ...consultaCloset,
-      mueble: 'cocina',
-      opciones: { ...opcionesCocina, forma: 'L', color: 'pacifico' },
-    });
-    expect(m).toContain('Cocina en L');
-    expect(m).toContain('300 cm + 200 cm');
-    expect(m).toContain('Color: Pacífico');
-    // En L, con la esquina y el refrigerador, al muro de 300 cm no le cabe además la cocina.
-    expect(m).toContain('Con espacio para refrigerador\n');
-    expect(m).toContain('Tiradores: Barra tubular en Negro mate');
+  it('nunca lleva un precio', () => {
+    for (const m of MUEBLES) expect(mensajeWhatsApp(con(nuevoDiseno(m.clave)), SITIO)).not.toMatch(/\$|precio|rango/i);
   });
 
-  it('nombra la melamina, la cubierta con su línea y el tirador con su terminación, junto al aviso de precio', () => {
-    const m = mensajeWhatsApp({
-      ...consultaCloset,
-      mueble: 'cocina',
-      opciones: { ...opcionesCocina, color: 'roble-santana', cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' } },
-    });
-    expect(m).toContain('Color: Roble Santana');
-    expect(m).toContain('Cubierta: Calacatta Soft (cuarzo)');
-    expect(m).toContain('Tiradores: Barra tubular en Negro mate');
-    expect(m).toContain(`$540.000 – $660.000\n(${AVISO_PRECIO})`);
-    const fintop = mensajeWhatsApp({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, cubierta: { linea: 'fintop-plus-38', diseno: 'hickory-frida' } } });
-    expect(fintop).toContain('Cubierta: Hickory Frida (Fintop+ 38 mm postformado)');
-  });
-
-  it('con el tirador oculto el mensaje dice "Tirador oculto"', () => {
-    const m = mensajeWhatsApp({ ...consultaCloset, opciones: { ...consultaCloset.opciones, tirador: { modelo: 'tirador-oculto', acabado: 'cobre' } } });
-    expect(m).toContain('Tiradores: Tirador oculto');
-  });
-
-  it('solo nombra los espacios que caben en el muro', () => {
-    const m = mensajeWhatsApp({
-      ...consultaCloset,
-      mueble: 'cocina',
-      opciones: { ...opcionesCocina, muroACm: 200 },
-    });
-    expect(m).toContain('Con espacio para refrigerador\n');
-    const ambos = mensajeWhatsApp({ ...consultaCloset, mueble: 'cocina', opciones: opcionesCocina });
-    expect(ambos).toContain('Con espacio para refrigerador y cocina');
-    const sin = mensajeWhatsApp({
-      ...consultaCloset,
-      mueble: 'cocina',
-      opciones: { ...opcionesCocina, espacios: { refrigerador: false, cocina: false } },
-    });
-    expect(sin).not.toContain('espacio para');
-  });
-});
-
-describe('dos o más colores en la consulta', () => {
-  const con = (opciones: object) => validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, ...opciones } });
-  const cocinaCon = (opciones: object) =>
-    validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, aereos: true, color: 'gris-grafito', ...opciones } });
-
-  it('el mensaje dice qué color va en cada parte', () => {
-    const r = cocinaCon({ colorAereos: 'blanco', colorCuerpo: 'roble-santana' });
-    if (!r.ok) throw new Error(r.error);
-    const m = mensajeWhatsApp(r.consulta);
-    expect(m).toContain('Color: Gris Grafito');
-    expect(m).toContain('Color de los aéreos: Blanco');
-    expect(m).toContain('Color del cuerpo: Roble Santana');
-  });
-
-  it('un color repetido, o de aéreos que no lleva, no viaja', () => {
-    const r = cocinaCon({ aereos: false, colorAereos: 'blanco', colorCuerpo: 'gris-grafito' });
-    if (!r.ok) throw new Error(r.error);
-    expect(r.consulta.opciones).not.toHaveProperty('colorAereos');
-    expect(r.consulta.opciones).not.toHaveProperty('colorCuerpo');
-  });
-
-  it('el cuerpo igual a las puertas sí viaja si los aéreos son de otro color', () => {
-    const r = cocinaCon({ colorAereos: 'blanco', colorCuerpo: 'gris-grafito' });
-    if (!r.ok) throw new Error(r.error);
-    expect(r.consulta.opciones).toMatchObject({ colorAereos: 'blanco', colorCuerpo: 'gris-grafito' });
-  });
-
-  it('rechaza un color que no existe', () => {
-    expect(con({ colorCuerpo: '=IMPORTXML("x")' }).ok).toBe(false);
-    expect(con({ colorCuerpo: 7 }).ok).toBe(false);
+  it('el enlace abre el mismo diseño y no lleva datos de la persona', () => {
+    const c = con(nuevoDiseno('cocina-l'));
+    const enlace = enlaceMiDiseno(c.diseno, SITIO);
+    expect(decodificar(new URL(enlace).hash.replace('#d=', ''))).toEqual(c.diseno);
+    expect(enlace).not.toMatch(/Carolina|Puente|933889061/);
   });
 });

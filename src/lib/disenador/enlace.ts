@@ -101,6 +101,13 @@ export function desdeOpciones(cual: 'closet' | 'cocina', v: unknown): Diseno | n
   return sanear({ ...armar(cual, o), materiales: { frentes: color, aereos: colorAereos, cuerpo: colorCuerpo, cubierta, tirador } });
 }
 
+/** Los nombres que entiende `desdeParametros`: la página los saca de la dirección después de leerlos. */
+export const PARAMETROS = [
+  'mueble', 'puertas', 'espesor', 'forma', 'anchoCm', 'altoCm', 'fondoCm', 'cajones', 'muroACm', 'muroBCm',
+  'colorCloset', 'colorClosetCuerpo', 'colorCocina', 'colorCocinaAereos', 'colorCocinaCuerpo',
+  'lineaCubierta', 'disenoCubierta', 'modeloTirador', 'acabadoTirador',
+];
+
 /** Abre el diseñador desde un color, una cubierta, una manilla o una combinación. Lo que no existe se ignora. */
 export function desdeParametros(p: URLSearchParams): Diseno | null {
   const pedido = p.get('mueble');

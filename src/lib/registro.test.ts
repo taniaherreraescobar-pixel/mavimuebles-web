@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { filaPlanilla, registrarConsulta } from './registro';
 import { validarConsulta } from './consulta';
+import { type Diseno, nuevoDiseno } from './disenador/diseno';
+import { codificar } from './disenador/enlace';
 
 const consulta = {
   codigo: 'MV-261205-AB12',
@@ -9,9 +11,7 @@ const consulta = {
   nombre: 'Carolina',
   telefono: '9 3388 9061',
   comuna: 'Puente Alto',
-  mueble: 'closet',
-  opciones: { anchoCm: 200, altoCm: 240, fondoCm: 55, puertas: 'batientes', cajones: 0, color: 'blanco', espesor: 15, tirador: 'barra-acero' },
-  rango: { min: 540000, max: 660000, ajustes: [] },
+  diseno: codificar(nuevoDiseno('closet')),
 };
 
 const pedir = (cuerpo: unknown) =>
@@ -43,15 +43,15 @@ describe('registrarConsulta', () => {
       'Carolina',
       '+56933889061',
       'Puente Alto',
-      'Clóset',
-      // La consulta trae las claves de antes ('barra-acero'): se traducen y la planilla lleva el nombre nuevo.
-      '200 × 240 × 55 cm, batientes, 0 cajones, 15 mm, tirador Barra tubular en Acero inoxidable',
-      'Blanco',
-      540000,
-      660000,
+      'Clóset con puertas',
+      '200 × 240 × 60 cm (ancho × alto × fondo). Puertas batientes. Melamina de 15 mm. Módulos, de izquierda a derecha: 1) Cajones y barra de 100 cm, 2 cajones; 2) Para colgar de 100 cm, 1 barra',
+      'Blanco, Manillas: Barra tubular en Negro mate',
+      '',
+      '',
       'nueva',
     ]);
     expect(enviado.resumen).toContain('https://wa.me/56933889061');
+    expect(enviado.resumen).toContain('https://mavimuebles-web.vercel.app/disena-tu-mueble/#d=1~closet');
   });
 
   it('una consulta inválida responde 400 con el motivo y no se envía', async () => {
@@ -100,56 +100,37 @@ describe('registrarConsulta', () => {
     expect(JSON.parse(fetchFalso.mock.calls[0][1].body).fila[0]).toBe('2026-12-05T15:00:00.000Z');
   });
 
-  it('opciones vacías responden 400 y no se pierden en silencio', async () => {
+  it('un diseño vacío responde 400 y no se pierden en silencio', async () => {
     const fetchFalso = vi.fn();
-    const r = await registrarConsulta(pedir({ ...consulta, opciones: {} }), { webhook: WEBHOOK, fetch: fetchFalso, ahora });
+    const r = await registrarConsulta(pedir({ ...consulta, diseno: '' }), { webhook: WEBHOOK, fetch: fetchFalso, ahora });
     expect(r.status).toBe(400);
     expect(fetchFalso).not.toHaveBeenCalled();
   });
 });
 
 describe('filaPlanilla', () => {
-  it('la fila de una cocina dice sus espacios y los tiradores', () => {
-    const r = validarConsulta({
-      ...consulta,
-      mueble: 'cocina',
-      opciones: {
-        forma: 'lineal', muroACm: 300, muroBCm: 200, aereos: true, color: 'blanco',
-        cubierta: { linea: 'fintop-plus-38', diseno: 'hickory-frida' },
-        tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' }, espacios: { refrigerador: true, cocina: false },
-      },
-    });
-    expect(r.ok).toBe(true);
-    if (r.ok) {
-      expect(filaPlanilla(r.consulta)[7]).toBe(
-        'lineal 300 cm, con aéreos, con espacio para refrigerador, cubierta Hickory Frida (Fintop+ 38 mm postformado), tirador Barra tubular en Negro mate',
-      );
-    }
-  });
-
-  it('con el tirador oculto, la columna Medidas termina en "tirador oculto"', () => {
-    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, tirador: { modelo: 'tirador-oculto', acabado: 'cobre' } } });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(String(filaPlanilla(r.consulta)[7]).endsWith(', tirador oculto')).toBe(true);
-  });
-
-  it('la columna Color dice el nombre de la melamina', () => {
-    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, color: 'roble-santana' } });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(filaPlanilla(r.consulta)[8]).toBe('Roble Santana');
-  });
-
-  it('la columna del color lleva el nombre real de la melamina, con tildes', () => {
-    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, color: 'nogal' } });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(filaPlanilla(r.consulta)[8]).toBe('Nogal Amazónico');
-  });
-});
-
-describe('columna del color con más de un color', () => {
-  it('nombra cada parte', () => {
-    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, color: 'roble-santana', colorCuerpo: 'blanco' } });
+  const fila = (d: Diseno) => {
+    const r = validarConsulta({ ...consulta, diseno: codificar(d) });
     if (!r.ok) throw new Error(r.error);
-    expect(filaPlanilla(r.consulta)[8]).toBe('Roble Santana, cuerpo Blanco');
+    return filaPlanilla(r.consulta);
+  };
+
+  it('la fila de una cocina en L dice sus muros, sus módulos y sus terminaciones', () => {
+    const f = fila(nuevoDiseno('cocina-l'));
+    expect(f).toHaveLength(12);
+    expect(f[6]).toBe('Cocina en L');
+    expect(f[7]).toContain('300 + 200 cm de largo');
+    expect(f[7]).toContain('Muro lateral (200 cm), de izquierda a derecha: 1) Con puertas de 30 cm');
+    expect(f[8]).toBe('Gris Grafito, Color de los aéreos: Blanco, Cubierta: Blanco Absoluto (cuarzo), Manillas: Perfil J en Negro mate');
+  });
+
+  it('nombra la melamina como en el catálogo, y cada parte si hay más de un color', () => {
+    const d = nuevoDiseno('closet');
+    d.materiales = { ...d.materiales, frentes: 'nogal-amazonico', cuerpo: 'blanco', tirador: { modelo: 'tirador-oculto', acabado: 'cobre' } };
+    expect(fila(d)[8]).toBe('Nogal Amazónico, Color del cuerpo: Blanco, Manillas: Tirador oculto');
+  });
+
+  it('el precio queda en blanco: se conversa con cada cliente', () => {
+    expect(fila(nuevoDiseno('walk-in')).slice(9, 11)).toEqual(['', '']);
   });
 });

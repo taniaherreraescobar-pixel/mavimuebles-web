@@ -7,7 +7,7 @@ import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
 import Preguntas from '../components/Preguntas.astro';
 import Probador from '../components/Probador.astro';
-import { AVISO_PRECIO, COBERTURA, PLAZO } from '../lib/contacto';
+import { COBERTURA, PLAZO } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
 import { porTipo } from '../lib/proyectos';
 
@@ -17,7 +17,7 @@ const mensaje = 'Hola, quiero cotizar una cocina a medida.';
 const preguntas = [
   {
     pregunta: '¿Cuánto cuesta una cocina a medida?',
-    respuesta: `Depende del largo de los muros, de si lleva muebles aéreos, del color y de la cubierta. En "Diseña tu mueble" ves un rango con tus medidas. ${AVISO_PRECIO}`,
+    respuesta: 'Depende del largo de los muros, de si lleva muebles aéreos, del color y de la cubierta. Cotizamos cada cocina por separado: arma la tuya en "Diseña tu mueble", mándanosla por WhatsApp y te respondemos con el precio.',
   },
   {
     pregunta: '¿Cuánto se demoran?',
@@ -30,7 +30,7 @@ const preguntas = [
   {
     pregunta: '¿Tengo que tener las medidas exactas para cotizar?',
     respuesta:
-      'No. Con medidas aproximadas te damos un rango. Las medidas exactas las tomamos nosotros en la visita, antes de fabricar.',
+      'No. Con medidas aproximadas podemos partir. Las medidas exactas las tomamos nosotros en la visita, antes de fabricar.',
   },
   {
     pregunta: '¿Qué garantía tiene?',
@@ -138,7 +138,7 @@ const preguntas = [
 
   <Llamado
     titulo="Arma tu cocina"
-    texto="Elige si es lineal o en L, pon el largo de cada muro y ve un rango de precio al instante."
+    texto="Elige si es lineal, en L o con isla, arma cada módulo y mírala en 3D con tus colores."
     origen="cierre-cocinas"
     mensaje={mensaje}
   />

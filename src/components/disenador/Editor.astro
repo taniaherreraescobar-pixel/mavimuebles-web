@@ -1,0 +1,117 @@
+---
+import IconoWhatsApp from '../iconos/IconoWhatsApp.astro';
+import Icono from './Icono.astro';
+import SelectorCubierta from './SelectorCubierta.astro';
+import SelectorMelamina from './SelectorMelamina.astro';
+import SelectorTirador from './SelectorTirador.astro';
+import './controles.css';
+import './editor.css';
+import { CUBIERTA_POR_DEFECTO, TIRADOR_POR_DEFECTO } from '../../lib/materiales';
+
+/** Las partes del panel. El orden es el de armar un mueble: primero la forma, después las terminaciones. */
+const SECCIONES = [
+  { clave: 'modelo', nombre: 'Modelo', titulo: 'Parte de un modelo' },
+  { clave: 'medidas', nombre: 'Medidas', titulo: 'Medidas' },
+  { clave: 'modulos', nombre: 'Módulos', titulo: 'Módulos' },
+  { clave: 'colores', nombre: 'Colores', titulo: 'Colores' },
+  { clave: 'cubierta', nombre: 'Cubierta', titulo: 'Cubierta' },
+  { clave: 'manillas', nombre: 'Manillas', titulo: 'Manillas' },
+] as const;
+const VISTAS = [
+  ['inicial', 'Inicio'],
+  ['frente', 'Frente'],
+  ['lateral', 'Lado'],
+  ['aerea', 'Arriba'],
+];
+---
+<section class="configurador editor" data-editor hidden aria-label="Diseñador 3D">
+  <div class="lienzo" data-visor role="group" aria-label="Tu mueble en 3D">
+    <img class="lienzo__respaldo" data-respaldo src="" alt="Imagen referencial del modelo" hidden />
+    <p class="lienzo__cargando" data-cargando>Cargando el 3D…</p>
+
+    <div class="flota flota--arriba">
+      <div class="flota__lado">
+        <button class="pildora" type="button" data-accion="volver" aria-label="Volver a elegir mueble"><Icono nombre="volver" /><span data-nombre-mueble></span></button>
+        <button class="pildora pildora--icono" type="button" data-accion="deshacer" aria-label="Deshacer" disabled><Icono nombre="deshacer" /></button>
+      </div>
+      <div class="flota__lado">
+        <button class="pildora" type="button" data-accion="compartir" aria-label="Compartir"><Icono nombre="compartir" /><span>Compartir</span></button>
+        <button class="pildora" type="button" data-accion="guardar" aria-label="Guardar imagen" data-solo-3d><Icono nombre="guardar" /><span>Guardar imagen</span></button>
+        <button class="pildora pildora--negra" type="button" data-accion="resumen">Resumen</button>
+      </div>
+    </div>
+
+    <div class="flota flota--abajo" data-solo-3d>
+      <button class="pildora pildora--chica" type="button" data-accion="abrir" aria-pressed="false">Abrir puertas</button>
+      <button class="pildora pildora--chica" type="button" data-accion="cotas" aria-pressed="false">Ver medidas</button>
+      <div class="vistas" role="group" aria-label="Vista">
+        {VISTAS.map(([v, nombre]) => <button class="pildora pildora--chica" type="button" data-vista={v}>{nombre}</button>)}
+      </div>
+      <button class="pildora pildora--chica" type="button" data-accion="calidad" aria-pressed="true">Alta calidad</button>
+    </div>
+    <p class="lienzo__nota">Imagen referencial. Los artefactos no van incluidos.</p>
+    <p class="aviso" data-aviso role="status" hidden></p>
+  </div>
+
+  <div class="riel" role="tablist" aria-label="Partes del diseño">
+    {
+      SECCIONES.map((s) => (
+        <button type="button" role="tab" id={`tab-${s.clave}`} aria-controls={`panel-${s.clave}`} aria-selected="false" data-tab={s.clave}>
+          <Icono nombre={s.clave} />
+          <span>{s.nombre}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="panel" data-panel>
+    {
+      SECCIONES.map((s) => (
+        <div class="parte" role="tabpanel" id={`panel-${s.clave}`} aria-labelledby={`tab-${s.clave}`} data-seccion={s.clave} hidden>
+          <h2 class="parte__titulo">{s.titulo}</h2>
+          {s.clave === 'colores' && (
+            <>
+              <div data-partes />
+              <SelectorMelamina nombre="color" elegida="blanco" titulo="Color" />
+            </>
+          )}
+          {s.clave === 'cubierta' && <SelectorCubierta elegida={CUBIERTA_POR_DEFECTO} />}
+          {s.clave === 'manillas' && <SelectorTirador elegido={TIRADOR_POR_DEFECTO} />}
+          {!['colores', 'cubierta', 'manillas'].includes(s.clave) && <div class="parte__cuerpo" data-cuerpo />}
+        </div>
+      ))
+    }
+  </div>
+
+  <dialog class="resumen" data-resumen aria-labelledby="titulo-resumen">
+    <div class="resumen__cabeza">
+      <h2 id="titulo-resumen">Tu diseño</h2>
+      <button class="pildora pildora--icono" type="button" data-accion="cerrar" aria-label="Cerrar"><Icono nombre="cerrar" /></button>
+    </div>
+    <div class="resumen__cuerpo">
+      <div class="incluye" data-incluye></div>
+      <p class="incluye__nota">
+        El refrigerador, la cocina, el horno y los demás artefactos se dibujan para que te ubiques: no van incluidos. Las medidas finales las tomamos en tu casa.
+      </p>
+      <form class="consulta" data-formulario novalidate aria-labelledby="titulo-consulta">
+        <h3 id="titulo-consulta">Pide tu cotización</h3>
+        <p>Te abrimos WhatsApp con tu diseño listo para enviar. Por ahí te damos el precio y coordinamos la visita para medir.</p>
+        <div class="campo">
+          <label for="consulta-nombre">Nombre</label>
+          <input id="consulta-nombre" name="nombre" autocomplete="name" maxlength="80" required />
+        </div>
+        <div class="campo">
+          <label for="consulta-comuna">Comuna</label>
+          <input id="consulta-comuna" name="comuna" autocomplete="address-level2" maxlength="60" required />
+        </div>
+        <div class="campo">
+          <label for="consulta-telefono">Celular</label>
+          <input id="consulta-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678" required />
+        </div>
+        <p class="consulta__error" data-error role="alert" hidden></p>
+        <button class="boton boton-principal" type="submit"><IconoWhatsApp />Enviar por WhatsApp</button>
+        <p class="consulta__nota">Usamos estos datos solo para responder tu consulta.</p>
+      </form>
+    </div>
+  </dialog>
+</section>

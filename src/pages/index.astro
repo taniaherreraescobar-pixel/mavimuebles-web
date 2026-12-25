@@ -6,6 +6,7 @@ import AntesDespues from '../components/AntesDespues.astro';
 import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
 import Manillas from '../components/Manillas.astro';
+import Muebles from '../components/Muebles.astro';
 import Muestra from '../components/Muestra.astro';
 import Pasos from '../components/Pasos.astro';
 import Probador from '../components/Probador.astro';
@@ -83,9 +84,13 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     <div class="contenedor">
       <div class="cabeza">
         <h2 id="titulo-probador">Tú lo diseñas y nosotros lo hacemos realidad</h2>
-        <p>Elige una combinación, ábrela en 3D y ajústala a tus medidas. Ves un rango de precio al instante.</p>
+        <p>Elige una combinación, ábrela en 3D y ajústala a tus medidas.</p>
       </div>
       <Probador />
+      <div class="tipos">
+        <h3>O parte desde el mueble que necesitas</h3>
+        <Muebles />
+      </div>
     </div>
   </section>
 
@@ -180,7 +185,7 @@ const conTono = MELAMINAS.filter((m) => m.hex);
 
   <Llamado
     titulo="Cuéntanos qué necesitas"
-    texto="Arma tu clóset o tu cocina con tus medidas y ve un rango de precio al instante. O escríbenos por WhatsApp y lo vemos juntos."
+    texto="Arma tu mueble con tus medidas, míralo en 3D y mándanos el diseño. O escríbenos por WhatsApp y lo vemos juntos."
     origen="cierre"
   />
 </Base>
@@ -279,6 +284,12 @@ const conTono = MELAMINAS.filter((m) => m.hex);
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 2.5rem;
     }
+  }
+
+  .tipos {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
   /* La carta de colores, junta como un muestrario. */

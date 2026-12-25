@@ -397,3 +397,15 @@ Tania pidió integrar la variedad de manillas, colores y materiales, subir la ca
 - **Etapa 4 (renders):** en vez de Blender, las manillas se modelaron en 3D Builds (`herramientas/manillas`) y los renders salen del mismo visor (`herramientas/renders`). Hay 7 combinaciones en `src/data/combinaciones.json`, que abren el diseñador con esos materiales puestos.
 - **Página:** portada nueva, `/materiales/`, y foto real y combinaciones en Cocinas y Clósets.
 - **Pendiente:** etapa 2 (10 muebles por módulos), etapa 5 (propuestas por cliente) y las confirmaciones de Tania: formas reales de Milano, Verona, Roma, París, Oslo, Nápoles y Concha clásica; puertas de vidrio, luces LED y panel listonado.
+
+## Diseñador de 10 muebles, sin precios (25 dic 2026, rama `web/fase2-disenador-modulos`)
+
+Tania pidió que el diseñador se parezca en uso al de IKEA "arma tu escritorio", que sirva para distintos muebles y que **no muestre precios**: cada cotización se maneja aparte con cada cliente. Esto reemplaza todo lo que este documento dice sobre mostrar un rango de precio.
+
+- **Forma de uso:** primero se elige el mueble (10, por ambiente) y se abre el editor a pantalla completa: 3D grande, partes (Modelo, Medidas, Módulos, Colores, Cubierta, Manillas) y tarjetas con dibujo. Tocar un módulo en el 3D abre sus opciones. "Resumen" lista qué incluye y manda el diseño por WhatsApp. Se tomó la forma de uso, no la marca: ni imágenes, ni íconos, ni nombres, ni colores de IKEA.
+- **Sin precios:** salieron del diseñador, del mensaje de WhatsApp, del correo, de la planilla (las columnas Desde y Hasta quedan vacías) y de los textos de la web. `src/lib/precios.ts` y `src/data/precios.json` siguen en el repo, sin uso en la web.
+- **El diseño viaja en el enlace** (`/disena-tu-mueble/#d=…`): sirve para seguir otro día, para compartir y para que Tania abra desde WhatsApp lo mismo que armó el cliente.
+- **Decisiones propias, por confirmar con Víctor:** anchos mínimos y máximos de cada módulo (`src/lib/disenador/catalogo.ts`). No hay paso para dibujar la pieza: el largo del muro es el deslizador de Medidas. Los artefactos y el televisor son de referencia y no van incluidos.
+- **No se ofrece hasta que Tania confirme:** puertas de vidrio, luces LED y panel listonado.
+- **Dibujos de las tarjetas:** `node herramientas/renders/sacar.mjs <carpeta> --web` y después `node herramientas/renders/miniaturas.mjs <carpeta>`.
+- **Pendiente:** etapa 5 (propuestas por cliente).

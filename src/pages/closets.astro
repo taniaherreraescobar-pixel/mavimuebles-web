@@ -7,7 +7,7 @@ import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
 import Preguntas from '../components/Preguntas.astro';
 import Probador from '../components/Probador.astro';
-import { AVISO_PRECIO, COBERTURA, PLAZO } from '../lib/contacto';
+import { COBERTURA, PLAZO } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
 import { porTipo } from '../lib/proyectos';
 
@@ -17,7 +17,7 @@ const mensaje = 'Hola, quiero cotizar un clóset a medida.';
 const preguntas = [
   {
     pregunta: '¿Cuánto cuesta un clóset a medida?',
-    respuesta: `Depende del ancho y el alto, del tipo de puertas, de los cajones y del color. En "Diseña tu mueble" ves un rango con tus medidas. ${AVISO_PRECIO}`,
+    respuesta: 'Depende del ancho y el alto, del tipo de puertas, de los cajones y del color. Cotizamos cada clóset por separado: arma el tuyo en "Diseña tu mueble", mándanoslo por WhatsApp y te respondemos con el precio.',
   },
   {
     pregunta: '¿Puertas batientes o correderas?',
@@ -139,7 +139,7 @@ const preguntas = [
 
   <Llamado
     titulo="Arma tu clóset"
-    texto="Pon el ancho y el alto, elige puertas y cajones, y ve un rango de precio al instante."
+    texto="Pon el ancho y el alto, elige puertas, cajones y repisas, y míralo en 3D con tus colores."
     origen="cierre-closets"
     mensaje={mensaje}
   />

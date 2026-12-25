@@ -1,5 +1,4 @@
 import precios from '../data/precios.json';
-import type { Espacios } from './configurador/cocina';
 import { LINEAS_CUBIERTA, melamina, type Cubierta, type Tirador } from './materiales';
 
 /** Solo precios de venta y factores. Los costos internos no viven en este repo. */
@@ -30,7 +29,7 @@ export type OpcionesCocina = {
   cubierta: Cubierta;
   tirador: Tirador;
   /** Espacios libres para el refrigerador y la cocina de pie (no llevan muebles). */
-  espacios?: Espacios;
+  espacios?: { refrigerador?: boolean; cocina?: boolean };
 };
 
 export type Rango = { min: number; max: number; ajustes: string[] };

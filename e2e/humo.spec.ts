@@ -81,88 +81,54 @@ test('los clics en WhatsApp y el uso del diseñador quedan medidos', async ({ pa
   await page.waitForTimeout(300);
   expect(eventos).toEqual([]); // cargar la página no cuenta como uso
 
-  // El diseñador: el primer cambio cuenta una sola vez.
-  await page.locator('label:has(input[name="mueble"][value="cocina"])').click();
-  await page.locator('label:has(input[name="mueble"][value="closet"])').click();
+  // Partir un mueble cuenta una sola vez, aunque después cambie de mueble.
+  await partir(page, 'cocina-lineal');
+  await page.getByRole('button', { name: 'Volver a elegir mueble' }).click();
+  await partir(page, 'closet');
+  await page.goBack();
   // El botón flotante, sin abrir WhatsApp de verdad.
   await page.locator('.wa-flotante').evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()));
   await page.locator('.wa-flotante').click();
 
   await expect.poll(() => eventos.length).toBe(2);
   expect(eventos).toEqual([
-    { name: 'configurador_usado', data: { mueble: 'cocina' } },
+    { name: 'configurador_usado', data: { mueble: 'cocina-lineal' } },
     { name: 'clic_whatsapp', data: { origen: 'flotante' } },
   ]);
   expect(await page.evaluate(() => sessionStorage.getItem('mv-origen'))).toBe('instagram');
 });
 
-test('la consulta enviada queda medida con el origen de la visita', async ({ page }) => {
-  const eventos = await medir(page);
-  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
-  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
-  await page.goto('/?utm_source=marketplace');
-  await page.goto('/disena-tu-mueble/');
-  await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
-  await page.getByLabel('Comuna', { exact: true }).fill('Maipú');
-  await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
-  await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
-  await page.waitForURL(/wa\.me/);
-  expect(eventos).toContainEqual({ name: 'consulta_enviada', data: { mueble: 'closet', origen: 'marketplace' } });
-});
-
-test('al volver atrás al diseñador, el precio y el mensaje corresponden a lo que se ve', async ({ page }) => {
+/** Página del diseñador sin salir a internet: la medición, WhatsApp y el registro responden vacío. */
+async function sinRed(page: Page) {
   await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-  // Sin caché de ida y vuelta, como pasa en muchos celulares: el navegador repone el formulario y el script parte de nuevo.
-  await page.route('**/disena-tu-mueble/', async (r) => {
-    const respuesta = await r.fetch();
-    await r.fulfill({ response: respuesta, headers: { ...respuesta.headers(), 'cache-control': 'no-store' } });
-  });
   await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
   await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+}
 
-  await page.goto('/disena-tu-mueble/');
-  const ancho = page.locator('[data-medida="anchoCm"] input[type="number"]');
-  await ancho.fill('280');
-  await ancho.blur();
-  await page.locator('label:has(input[name="puertas"][value="correderas"])').click();
-  // Un modelo distinto del que viene marcado, para comprobar que también se relee al volver.
-  await elegir(page, 'modeloTirador', 'arco');
-  await elegir(page, 'acabadoTirador', 'negro-mate');
-  const rango = page.locator('[data-rango]').first();
-  await expect(rango).not.toHaveText('');
-  const elegido = await rango.textContent();
+/** Elige un mueble de la lista, como lo haría una persona. */
+async function partir(page: Page, mueble: string) {
+  await page.locator(`[data-mueble="${mueble}"]`).click();
+  await expect(page.locator('[data-editor]')).toBeVisible();
+}
 
-  await page.goto('/contacto/');
-  await page.goBack();
-  await expect(ancho).toHaveValue('280');
-  await expect(rango).toHaveText(elegido!);
+const parte = (page: Page, nombre: string) => page.getByRole('tab', { name: nombre, exact: true }).click();
 
-  await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
-  await page.getByLabel('Comuna', { exact: true }).fill('Ñuñoa');
-  await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
-  await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
-  await page.waitForURL(/wa\.me/);
-  const texto = new URL(page.url()).searchParams.get('text') ?? '';
-  expect(texto).toContain('280 × 240');
-  expect(texto).toContain('Puertas correderas');
-  expect(texto).toContain('Tiradores: Arco en Negro mate');
-});
-
-/**
- * Marca una muestra o un botón segmentado como lo haría una persona: la lleva bajo el visor 3D, que en
- * el celular queda fijo arriba, y toca su etiqueta.
- */
+/** Marca una muestra o un botón segmentado tocando su etiqueta. */
 async function elegir(page: Page, nombre: string, valor: string) {
   const etiqueta = page.locator(`label:has(input[name="${nombre}"][value="${valor}"])`);
-  await etiqueta.evaluate((el) => {
-    const tapa = document.querySelector<HTMLElement>('.escenario')?.offsetHeight ?? 0;
-    window.scrollBy(0, el.getBoundingClientRect().top - tapa - 16);
-  });
   await etiqueta.click();
   await expect(etiqueta.locator('input')).toBeChecked();
 }
 
+/** El panel cabe en el celular, sin desplazarse hacia el lado. */
+async function sinDesborde(page: Page) {
+  const [ancho, contenido] = await page.locator('[data-panel]').evaluate((p) => [p.clientWidth, p.scrollWidth]);
+  expect(contenido).toBeLessThanOrEqual(ancho);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+}
+
 async function enviarConsulta(page: Page): Promise<string> {
+  await page.getByRole('button', { name: 'Resumen', exact: true }).click();
   await page.getByLabel('Nombre', { exact: true }).fill('Prueba');
   await page.getByLabel('Comuna', { exact: true }).fill('Ñuñoa');
   await page.getByLabel('Celular', { exact: true }).fill('9 1234 5678');
@@ -171,42 +137,200 @@ async function enviarConsulta(page: Page): Promise<string> {
   return new URL(page.url()).searchParams.get('text') ?? '';
 }
 
-test('la cocina viaja con sus materiales reales', async ({ page }) => {
-  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+test('la consulta enviada queda medida con el origen de la visita', async ({ page }) => {
+  const eventos = await medir(page);
   await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
   await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+  await page.goto('/?utm_source=marketplace');
   await page.goto('/disena-tu-mueble/');
+  await partir(page, 'closet');
+  await enviarConsulta(page);
+  expect(eventos).toContainEqual({ name: 'consulta_enviada', data: { mueble: 'closet', origen: 'marketplace' } });
+});
 
-  await elegir(page, 'mueble', 'cocina');
-  await elegir(page, 'colorCocinaFamilia', 'madera');
-  await elegir(page, 'colorCocina', 'roble-santana');
+test('se pueden diseñar los 10 muebles, y ninguna parte del diseñador muestra precios', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  const claves = await page.locator('[data-mueble]').evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.mueble!));
+  expect(claves).toHaveLength(10);
+  for (const clave of claves) {
+    await partir(page, clave);
+    for (const t of await page.getByRole('tab').all()) {
+      await t.click();
+      await sinDesborde(page);
+    }
+    await page.getByRole('button', { name: 'Resumen', exact: true }).click();
+    const texto = await page.locator('[data-editor]').innerText();
+    expect(texto).not.toMatch(/\$\s?\d|rango de precio|referencial\. El valor/i);
+    await expect(page.locator('[data-incluye] li').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await page.goBack();
+    await expect(page.locator('[data-elegir]')).toBeVisible();
+  }
+});
+
+test('las tarjetas del diseñador tienen todas su dibujo', async ({ page }) => {
+  await sinRed(page);
+  const rotos: string[] = [];
+  page.on('response', (r) => r.status() === 404 && rotos.push(r.url()));
+  await page.goto('/disena-tu-mueble/');
+  for (const clave of await page.locator('[data-mueble]').evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.mueble!))) {
+    await partir(page, clave);
+    await parte(page, 'Módulos');
+    const modulos = await page.locator('.plano__modulo').count();
+    for (let i = 0; i < modulos; i++) {
+      await page.locator('.plano__modulo').nth(i).click();
+      await page.locator('.tarjeta img').evaluateAll((l) => Promise.all((l as HTMLImageElement[]).map((i) => ((i.loading = 'eager'), i.decode().catch(() => {})))));
+      expect(await page.locator('.tarjeta img').evaluateAll((l) => (l as HTMLImageElement[]).filter((i) => !i.naturalWidth).map((i) => i.src))).toEqual([]);
+    }
+    await page.goBack();
+  }
+  expect(rotos).toEqual([]);
+});
+
+test('agregar, mover, angostar y quitar módulos queda en el diseño, y se puede deshacer', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'escritorio');
+  await parte(page, 'Módulos');
+  const plano = page.locator('.plano__modulo');
+  const anchos = () => plano.locator('b').allTextContents();
+  const antes = await anchos();
+
+  await page.locator('.tarjeta[data-clave="cajonera"]').click();
+  await expect(plano).toHaveCount(antes.length + 1);
+  await page.getByRole('button', { name: 'Mover a la izquierda' }).click();
+  await expect(plano.nth(antes.length - 1)).toHaveAttribute('aria-pressed', 'true');
+  const ancho = page.locator('[data-medida="ancho"] input[type="number"]');
+  await ancho.fill('30');
+  await ancho.press('Enter');
+  await expect(plano.nth(antes.length - 1).locator('b')).not.toHaveText('60');
+  await page.getByRole('button', { name: 'Más: Cajones' }).click();
+  await expect(page.locator('[data-contador="cantidad"] output')).toHaveText('4');
+  await page.getByRole('button', { name: 'Quitar', exact: true }).click();
+  await expect(plano).toHaveCount(antes.length);
+  expect(await anchos()).toEqual(antes);
+
+  const deshacer = page.getByRole('button', { name: 'Deshacer' });
+  await deshacer.click();
+  await expect(plano).toHaveCount(antes.length + 1);
+  while (await deshacer.isEnabled()) await deshacer.click();
+  expect(await anchos()).toEqual(antes);
+});
+
+test('tocar un módulo en el 3D abre sus opciones', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'closet');
+  await expect(page.locator('[data-cargando]')).toBeHidden({ timeout: 20_000 });
+  await page.waitForTimeout(500);
+  const { x, y, width, height } = (await page.locator('.lienzo canvas').boundingBox())!;
+  await page.mouse.click(x + width * 0.4, y + height * 0.5);
+  await expect(page.getByRole('tab', { name: 'Módulos' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.plano__modulo[aria-pressed="true"]')).toHaveCount(1);
+});
+
+test('al volver atrás o recargar, el diseño y el mensaje corresponden a lo que se ve', async ({ page }) => {
+  await sinRed(page);
+  // Sin caché de ida y vuelta, como pasa en muchos celulares: la página parte de nuevo.
+  await page.route('**/disena-tu-mueble/', async (r) => {
+    const respuesta = await r.fetch();
+    await r.fulfill({ response: respuesta, headers: { ...respuesta.headers(), 'cache-control': 'no-store' } });
+  });
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'closet');
+  await parte(page, 'Medidas');
+  const ancho = page.locator('[data-medida="largo-a"] input[type="number"]');
+  await ancho.fill('280');
+  await ancho.blur();
+  await page.locator('label:has(input[value="correderas"])').click();
+  await parte(page, 'Manillas');
+  await elegir(page, 'modeloTirador', 'arco');
+  await elegir(page, 'acabadoTirador', 'negro-mate');
+
+  // Se va justo después del último cambio, antes de que alcance a guardarse solo.
+  await page.goto('/contacto/');
+  await page.goBack();
+  await parte(page, 'Medidas');
+  await expect(ancho).toHaveValue('280');
+  await page.reload();
+  await parte(page, 'Medidas');
+  await expect(ancho).toHaveValue('280');
+
+  const texto = await enviarConsulta(page);
+  expect(texto).toContain('280 × 240');
+  expect(texto.toLowerCase()).toContain('puertas correderas');
+  expect(texto).toContain('Arco en Negro mate');
+  expect(texto).not.toMatch(/\$\s?\d|rango/i);
+
+  // El enlace que viaja en el mensaje abre el mismo diseño.
+  await page.goto(`/disena-tu-mueble/${texto.match(/#d=\S+/)![0]}`);
+  await parte(page, 'Medidas');
+  await expect(ancho).toHaveValue('280');
+});
+
+test('un diseño empezado se puede seguir desde la lista de muebles', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  const seguir = page.locator('[data-seguir]');
+  await expect(seguir).toBeHidden();
+  await partir(page, 'repisas');
+  await parte(page, 'Colores');
+  await elegir(page, 'colorFamilia', 'unicolor');
+  await elegir(page, 'color', 'verde-boreal');
+  await page.goto('/');
+  await page.goto('/disena-tu-mueble/');
+  await expect(seguir).toContainText('Repisas');
+  await seguir.click();
+  await parte(page, 'Colores');
+  await expect(page.locator('input[name="color"]:checked')).toHaveValue('verde-boreal');
+});
+
+test('la cocina viaja con sus materiales reales, y los aéreos de otro color', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'cocina-lineal');
+  await parte(page, 'Colores');
+  await elegir(page, 'colorFamilia', 'madera');
+  await elegir(page, 'color', 'roble-santana');
+  await page.locator('[data-partes] label:has(input[value="aereos"])').click();
+  await elegir(page, 'colorFamilia', 'unicolor');
+  await elegir(page, 'color', 'blanco');
+  await parte(page, 'Cubierta');
   await page.locator('select[name="lineaCubierta"]').selectOption('cuarzo');
   await elegir(page, 'disenoCubierta', 'calacatta-soft');
+  await parte(page, 'Manillas');
   await elegir(page, 'modeloTirador', 'boton-redondo');
   await elegir(page, 'acabadoTirador', 'cobre');
 
   const texto = await enviarConsulta(page);
   expect(texto).toContain('Color: Roble Santana');
-  expect(texto).toContain('Cubierta: Calacatta Soft (cuarzo)');
-  expect(texto).toContain('Tiradores: Botón redondo en Cobre');
+  expect(texto).toContain('Color de los aéreos: Blanco');
+  expect(texto).toContain('Calacatta Soft (cuarzo)');
+  expect(texto).toContain('Botón redondo en Cobre');
 });
 
 test('los selectores de materiales caben en el celular y avisan las formas referenciales', async ({ page }) => {
-  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await sinRed(page);
   await page.goto('/disena-tu-mueble/');
-  const nota = page.getByText('Forma referencial', { exact: false });
-  await expect(nota).toBeHidden();
-
-  await elegir(page, 'mueble', 'cocina');
-  await page.locator('select[name="lineaCubierta"]').selectOption('fintop-plus-30');
-  await elegir(page, 'modeloTirador', 'concha-clasica');
-  for (const familia of ['unicolor', 'madera', 'diseno']) await elegir(page, 'colorCocinaFamilia', familia);
-  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-  // Los cuarzos traen los nombres más largos ("Green Apple Pulido").
-  await page.locator('select[name="lineaCubierta"]').selectOption('cuarzo');
+  await partir(page, 'cocina-l');
+  await parte(page, 'Colores');
+  for (const familia of ['madera', 'diseno', 'unicolor']) {
+    await elegir(page, 'colorFamilia', familia);
+    await sinDesborde(page);
+  }
+  await parte(page, 'Cubierta');
+  for (const linea of ['fintop-plus-30', 'cuarzo']) {
+    await page.locator('select[name="lineaCubierta"]').selectOption(linea);
+    await sinDesborde(page);
+  }
+  // Los cuarzos traen los nombres más largos.
   await expect(page.getByText('Green Apple Pulido')).toBeVisible();
-  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
 
+  await parte(page, 'Manillas');
+  await sinDesborde(page);
+  const nota = page.getByText('Forma referencial', { exact: false });
+  await elegir(page, 'modeloTirador', 'concha-clasica');
   await elegir(page, 'modeloTirador', 'milano');
   await expect(nota).toBeVisible();
   await elegir(page, 'modeloTirador', 'tirador-oculto');
@@ -214,45 +338,25 @@ test('los selectores de materiales caben en el celular y avisan las formas refer
   await expect(page.locator('input[name="acabadoTirador"]').first()).toBeHidden();
 });
 
-test('una cocina con aéreos y cuerpo de otro color viaja completa, y el precio usa el promedio', async ({ page }) => {
-  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
-  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
-  await page.goto('/disena-tu-mueble/');
-  await elegir(page, 'mueble', 'cocina');
-  await elegir(page, 'colorCocina', 'gris-grafito');
-  const rango = page.locator('[data-rango]').first();
-  const unColor = await rango.textContent();
-  const casilla = page.locator('label:has(input[name="colorCocinaAereosOtro"])');
-  await casilla.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await casilla.click();
-  await elegir(page, 'colorCocinaAereos', 'blanco');
-  await expect(rango).not.toHaveText(unColor!);
-  const texto = await enviarConsulta(page);
-  expect(texto).toContain('Color: Gris Grafito');
-  expect(texto).toContain('Color de los aéreos: Blanco');
-});
-
 test('el diseñador muestra las 18 manillas con dibujo y guarda la imagen del diseño', async ({ page }) => {
-  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await sinRed(page);
   await page.goto('/disena-tu-mueble/');
+  await partir(page, 'closet');
+  await parte(page, 'Manillas');
   const dibujos = page.locator('.manilla img');
   await expect(dibujos).toHaveCount(18);
   await dibujos.last().scrollIntoViewIfNeeded();
   await expect.poll(() => dibujos.evaluateAll((l) => (l as HTMLImageElement[]).filter((i) => i.complete && !i.naturalWidth).length)).toBe(0);
-  const guardar = page.getByRole('button', { name: 'Guardar imagen' });
-  await expect(guardar).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-cargando]')).toBeHidden({ timeout: 20_000 });
   // Sin menú de compartir, como en el computador: baja el archivo.
   await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
   const bajada = page.waitForEvent('download');
-  await guardar.click();
+  await page.getByRole('button', { name: 'Guardar imagen' }).click();
   expect((await bajada).suggestedFilename()).toBe('mavimuebles-closet.jpg');
 });
 
 test('una combinación de la portada abre el diseñador con esos materiales puestos', async ({ page }) => {
-  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
-  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+  await sinRed(page);
   await page.goto('/');
   const probador = page.locator('[data-probador]');
   await probador.scrollIntoViewIfNeeded();
@@ -262,9 +366,9 @@ test('una combinación de la portada abre el diseñador con esos materiales pues
   await expect(ficha).toContainText('Verde Boreal');
   await ficha.getByRole('link', { name: 'Diseñar con estos materiales' }).click();
   await page.waitForURL('**/disena-tu-mueble/**');
-  await expect(page.locator('input[name="colorCocina"]:checked')).toHaveValue('verde-boreal');
-  await expect(page.locator('input[name="colorCocinaAereosOtro"]')).toBeChecked();
-  // La dirección queda limpia: al volver con "Atrás" manda lo que la persona dejó elegido.
+  await parte(page, 'Colores');
+  await expect(page.locator('input[name="color"]:checked')).toHaveValue('verde-boreal');
+  // La dirección queda limpia: el diseño va en el enlace, y al volver con "Atrás" manda lo que la persona dejó.
   expect(new URL(page.url()).search).toBe('');
   const texto = await enviarConsulta(page);
   expect(texto).toContain('Color de los aéreos: Roble Santana');
@@ -272,13 +376,25 @@ test('una combinación de la portada abre el diseñador con esos materiales pues
   expect(texto).toContain('Barra tubular en Dorado cepillado');
 });
 
-test('un enlace con valores que no existen deja el diseñador como siempre', async ({ page }) => {
-  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+test('un mueble de la portada abre el diseñador en ese mueble', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Mueble de TV' }).click();
+  await expect(page.getByRole('button', { name: 'Volver a elegir mueble' })).toContainText('Mueble de TV');
+  await page.getByRole('button', { name: 'Volver a elegir mueble' }).click();
+  await expect(page.locator('[data-mueble]')).toHaveCount(10);
+});
+
+test('un enlace con valores que no existen abre el diseñador igual', async ({ page }) => {
+  await sinRed(page);
   await page.goto('/disena-tu-mueble/?mueble=cocina&colorCocina=rosado&muroACm=99999&utm_source=instagram');
-  await expect(page.locator('input[name="mueble"]:checked')).toHaveValue('cocina');
-  await expect(page.locator('input[name="colorCocina"]:checked')).toHaveValue('blanco');
-  await expect(page.locator('[data-medida="muroACm"] input[type="number"]')).toHaveValue('450');
+  await parte(page, 'Medidas');
+  await expect(page.locator('[data-medida="largo-a"] input[type="number"]')).toHaveValue('450');
   expect(new URL(page.url()).search).toBe('?utm_source=instagram');
+
+  await page.goto('/contacto/');
+  await page.goto('/disena-tu-mueble/#d=cualquier-cosa');
+  await expect(page.locator('[data-mueble]').first()).toBeVisible();
 });
 
 test('Clósets y Cocinas muestran las 49 melaminas reales por familia y las cubiertas Fintop y de cuarzo', async ({ page }) => {

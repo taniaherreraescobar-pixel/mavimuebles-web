@@ -159,7 +159,7 @@ export const MUEBLES: DefMueble[] = [
     clave: 'torre-despensa', nombre: 'Torre o despensa', articulo: 'una torre o despensa', ambiente: 'Cocina',
     filas: [{ id: 'a', nombre: 'Muro', largo: [40, 300], modulos: ['torre', 'torre-horno', 'torre-refri', 'libre'], relleno: 'torre', arriba: [] }],
     alto: { nombre: 'Alto', limites: [200, 240], normal: 220 }, fondo: { nombre: 'Fondo', limites: [40, 60], normal: 60 }, opciones: {}, cubierta: false,
-    materiales: { frentes: 'olmo-alpino', cuerpo: 'blanco', tirador: { modelo: 'barra-cuadrada', acabado: 'negro-mate' } },
+    materiales: { frentes: 'olmo-alpino', tirador: { modelo: 'barra-cuadrada', acabado: 'negro-mate' } },
     modelos: [
       { clave: 'despensa-60', nombre: 'Despensa de 60 cm', filas: { a: [m('torre', 60)] } },
       { clave: 'torre-horno', nombre: 'Horno y microondas', filas: { a: [m('torre-horno', 60), m('torre', 60)] } },

@@ -416,7 +416,7 @@ export function armar(d: Diseno): Armado {
     }
   }
 
-  const cajas: Caja[] = [...piezas, ...equipos.filter((x) => x.tipo !== 'campana'), ...zonas.filter((z) => z.parte === 'abajo')];
+  const cajas: Caja[] = [...piezas, ...equipos, ...zonas.filter((z) => z.parte === 'abajo')];
   return {
     piezas,
     equipos,
