@@ -13,9 +13,12 @@ const { titulo, texto, origen, mensaje } = Astro.props;
 ---
 <section class="llamado oscuro" aria-labelledby={`llamado-${origen}`}>
   <div class="contenedor llamado__interior">
-    <h2 id={`llamado-${origen}`}>{titulo}</h2>
-    <p>{texto}</p>
-    <Acciones origen={origen} mensaje={mensaje} />
+    <div class="llamado__principal">
+      <h2 id={`llamado-${origen}`}>{titulo}</h2>
+      <p>{texto}</p>
+      <Acciones origen={origen} mensaje={mensaje} />
+    </div>
+    <slot />
   </div>
 </section>
 
@@ -28,8 +31,21 @@ const { titulo, texto, origen, mensaje } = Astro.props;
 
   .llamado__interior {
     display: grid;
+    gap: 2.5rem;
+  }
+
+  .llamado__principal {
+    display: grid;
     gap: 1.25rem;
+    align-content: start;
     justify-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .llamado__interior:has(> :nth-child(2)) {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 5rem;
+    }
   }
 
   p {

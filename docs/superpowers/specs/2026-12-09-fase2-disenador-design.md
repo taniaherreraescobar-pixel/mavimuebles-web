@@ -425,3 +425,12 @@ Tania pidió que el diseñador se parezca en uso al de IKEA "arma tu escritorio"
 - **Render final:** el botón "Ver render" reemplaza a "Guardar imagen" en el editor. Toma la vista actual, suaviza luces y sombras y agrega decoración en las cocinas (planta, frutero, tablas y pisos si hay barra). Se puede cancelar, guardar o pasar a cotizar. Va rotulado "Imagen referencial. Los artefactos y la decoración no van incluidos." Se hace en el equipo de la persona, sin servicios externos y con un tope cercano a 20 segundos.
 - **Evento nuevo de medición:** `render_visto`, con el mueble.
 - **Falta que Víctor revise:** largos y anchos de las distribuciones nuevas, el pasillo mínimo de 90 cm y la altura mínima de las ventanas.
+
+## Portada nueva y fotos limpias (25 dic 2026)
+
+Pedido de Tania: una portada más profesional, con fotos más limpias, tomando ideas de sfm-nn.ru (solo ideas: nada de su marca, textos ni imágenes).
+
+- **Qué se tomó:** foto grande que manda, tarjetas por ambiente, proceso mitad foto y mitad negro, y cierre con las dos acciones. **Qué no:** carrusel automático, cifras inventadas y locales con dirección.
+- **Orden:** foto principal, cuatro datos, ambientes, trabajos, antes y después, diseñador, proceso, opiniones, cierre con cobertura.
+- **Fotos:** `herramientas/fotos/limpiar.py` con `herramientas/fotos/fotos.json` reemplaza a `scripts/optimizar-fotos.mjs`. Endereza verticales, corrige el tono, aclara y recorta. No agrega ni borra partes del trabajo. Lo único que se tapa son datos personales (`tapar`): las fotos familiares del refrigerador de la cocina con isla.
+- **Celular:** el botón flotante de WhatsApp se aparta mientras el botón de WhatsApp de la página está a la vista.

@@ -37,7 +37,18 @@ for (const ruta of rutas) {
 
     const respuesta = await page.goto(ruta, { waitUntil: 'load' });
     expect(respuesta?.status()).toBe(200);
-    await expect(page.locator('.wa-flotante')).toBeVisible();
+    await page.waitForTimeout(400);
+    // Siempre hay un WhatsApp en pantalla, y el botón flotante no tapa a otro.
+    const aMano = await page.locator('a[href^="https://wa.me/56933889061"]').evaluateAll((enlaces) =>
+      enlaces
+        .filter((a) => getComputedStyle(a).visibility === 'visible')
+        .map((a) => ({ flotante: a.classList.contains('wa-flotante'), ...(a.getBoundingClientRect().toJSON() as DOMRect) }))
+        .filter((c) => c.width > 0 && c.top < innerHeight && c.bottom > 0),
+    );
+    expect(aMano.length).toBeGreaterThan(0);
+    const flotante = aMano.find((c) => c.flotante);
+    const tapados = aMano.filter((c) => flotante && !c.flotante && c.right > flotante.left && c.left < flotante.right && c.bottom > flotante.top && c.top < flotante.bottom);
+    expect(tapados).toEqual([]);
     await expect(page.locator('.wa-flotante')).toHaveAttribute('href', /^https:\/\/wa\.me\/56933889061/);
     // Recorre la página hasta el final para que carguen las imágenes y visores diferidos.
     await page.evaluate(async () => {
@@ -50,6 +61,14 @@ for (const ruta of rutas) {
     expect(errores).toEqual([]);
   });
 }
+
+test('el botón flotante de WhatsApp vuelve al bajar por la portada', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.goto('/');
+  await expect(page.locator('.wa-flotante')).toBeHidden();
+  await page.locator('#titulo-trabajos').scrollIntoViewIfNeeded();
+  await expect(page.locator('.wa-flotante')).toBeVisible();
+});
 
 test('una ruta que no existe muestra la página 404', async ({ page }) => {
   const respuesta = await page.goto('/no-existe/');

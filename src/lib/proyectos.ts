@@ -4,7 +4,7 @@ export type TipoProyecto = 'cocina' | 'closet' | 'otro';
 
 /**
  * Un trabajo real de MaviMuebles. Las rutas de `fotos` y `antes` son
- * relativas a src/assets/proyectos (las genera scripts/optimizar-fotos.mjs).
+ * relativas a src/assets/proyectos (las genera herramientas/fotos/limpiar.py).
  */
 export type Proyecto = {
   slug: string;

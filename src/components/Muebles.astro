@@ -4,11 +4,19 @@ import { MUEBLES } from '../lib/disenador/catalogo';
 import { codificar } from '../lib/disenador/enlace';
 import { nuevoDiseno } from '../lib/disenador/diseno';
 import { imagenModelo } from './disenador/miniaturas';
+
+interface Props {
+  /** Solo estos muebles, en este orden. Sin este valor, todos. */
+  claves?: string[];
+}
+
+const { claves } = Astro.props;
+const lista = claves ? claves.map((c) => MUEBLES.find((m) => m.clave === c)!) : MUEBLES;
 ---
 <div>
   <ul class="muebles" role="list">
     {
-      MUEBLES.map((m) => (
+      lista.map((m) => (
         <li>
           <a href={`/disena-tu-mueble/#d=${codificar(nuevoDiseno(m.clave))}`} data-evento="clic_configurador" data-origen="portada-muebles">
             <img src={imagenModelo(m.modelos[0].clave)} alt="" width="720" height="540" loading="lazy" decoding="async" />

@@ -2,6 +2,13 @@
 /** Cómo trabajamos, en 4 pasos. Es una secuencia real, por eso va numerada. */
 import { PLAZO } from '../lib/contacto';
 
+interface Props {
+  /** En una sola columna, para ir al lado de una foto y sobre fondo oscuro. */
+  vertical?: boolean;
+}
+
+const { vertical = false } = Astro.props;
+
 const pasos = [
   {
     titulo: 'Visita y medición',
@@ -21,7 +28,7 @@ const pasos = [
   },
 ];
 ---
-<ol class="pasos" role="list">
+<ol class:list={['pasos', { 'pasos--fila': !vertical, 'pasos--vertical': vertical }]} role="list">
   {
     pasos.map((p, i) => (
       <li class="paso">
@@ -46,7 +53,7 @@ const pasos = [
   }
 
   @media (min-width: 48rem) {
-    .pasos {
+    .pasos--fila {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1.5rem;
     }
@@ -61,7 +68,7 @@ const pasos = [
   }
 
   @media (min-width: 48rem) {
-    .paso {
+    .pasos--fila .paso {
       grid-template-columns: 1fr;
       padding-top: 1.25rem;
       border-top: 1px solid var(--linea);
@@ -81,7 +88,7 @@ const pasos = [
   }
 
   @media (min-width: 48rem) {
-    .paso__numero {
+    .pasos--fila .paso__numero {
       grid-row: auto;
       margin-bottom: 0.75rem;
     }
@@ -93,5 +100,9 @@ const pasos = [
 
   .paso__texto {
     color: var(--texto);
+  }
+
+  .pasos--vertical .paso__texto {
+    color: #d5d8dc;
   }
 </style>

@@ -43,13 +43,6 @@
     "destacado": true
   },
   {
-    "slug": "cocina-vitrina-led",
-    "titulo": "Torre de cocina grafito con vitrina iluminada",
-    "tipo": "cocina",
-    "fotos": ["cocina-vitrina-led/1.jpg", "cocina-vitrina-led/2.jpg"],
-    "destacado": true
-  },
-  {
     "slug": "recibidor-led",
     "titulo": "Mueble de recibidor con luz LED y panel varillado",
     "tipo": "otro",
@@ -85,13 +78,6 @@
     "destacado": false
   },
   {
-    "slug": "cocina-verde-salvia",
-    "titulo": "Cocina verde salvia con focos sobre riel",
-    "tipo": "cocina",
-    "fotos": ["cocina-verde-salvia/1.jpg", "cocina-verde-salvia/2.jpg"],
-    "destacado": false
-  },
-  {
     "slug": "closet-blanco-led-lateral",
     "titulo": "Clóset blanco sin tiradores con luz LED lateral",
     "tipo": "closet",
@@ -116,14 +102,7 @@
     "slug": "closet-grafito",
     "titulo": "Clóset grafito con tiradores negros",
     "tipo": "closet",
-    "fotos": ["closet-grafito/1.jpg", "closet-grafito/2.jpg", "closet-grafito/3.jpg"],
-    "destacado": false
-  },
-  {
-    "slug": "cocina-granito",
-    "titulo": "Mueble de cocina color madera con cubierta de granito",
-    "tipo": "cocina",
-    "fotos": ["cocina-granito/1.jpg", "cocina-granito/2.jpg"],
+    "fotos": ["closet-grafito/3.jpg", "closet-grafito/2.jpg", "closet-grafito/1.jpg"],
     "destacado": false
   },
   {
@@ -138,13 +117,6 @@
     "titulo": "Clóset color madera clara con cajonera",
     "tipo": "closet",
     "fotos": ["closet-madera-clara/1.jpg", "closet-madera-clara/2.jpg"],
-    "destacado": false
-  },
-  {
-    "slug": "cocina-blanca-cuarzo",
-    "titulo": "Cocina blanca con cubierta de cuarzo",
-    "tipo": "cocina",
-    "fotos": ["cocina-blanca-cuarzo/1.jpg"],
     "destacado": false
   },
   {
@@ -179,7 +151,7 @@
     "slug": "recibidor-panel-varillado",
     "titulo": "Recibidor con panel varillado y repisas negras",
     "tipo": "otro",
-    "fotos": ["recibidor-panel-varillado/1.jpg", "recibidor-panel-varillado/2.jpg"],
+    "fotos": ["recibidor-panel-varillado/1.jpg"],
     "destacado": false
   },
   {
@@ -194,6 +166,34 @@
     "titulo": "Cajonera con panel para TV",
     "tipo": "otro",
     "fotos": ["cajonera-panel-tv/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-vitrina-led",
+    "titulo": "Torre de cocina grafito con vitrina iluminada",
+    "tipo": "cocina",
+    "fotos": ["cocina-vitrina-led/1.jpg", "cocina-vitrina-led/2.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cocina-verde-salvia",
+    "titulo": "Cocina verde salvia con focos sobre riel",
+    "tipo": "cocina",
+    "fotos": ["cocina-verde-salvia/1.jpg", "cocina-verde-salvia/2.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-blanca-cuarzo",
+    "titulo": "Cocina blanca con cubierta de cuarzo",
+    "tipo": "cocina",
+    "fotos": ["cocina-blanca-cuarzo/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "cocina-granito",
+    "titulo": "Mueble de cocina color madera con cubierta de granito",
+    "tipo": "cocina",
+    "fotos": ["cocina-granito/1.jpg", "cocina-granito/2.jpg"],
     "destacado": false
   }
 ]

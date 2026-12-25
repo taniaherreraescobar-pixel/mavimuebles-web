@@ -5,7 +5,6 @@ import Acciones from '../components/Acciones.astro';
 import AntesDespues from '../components/AntesDespues.astro';
 import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
-import Manillas from '../components/Manillas.astro';
 import Muebles from '../components/Muebles.astro';
 import Muestra from '../components/Muestra.astro';
 import Pasos from '../components/Pasos.astro';
@@ -13,20 +12,51 @@ import Probador from '../components/Probador.astro';
 import SchemaNegocio from '../components/SchemaNegocio.astro';
 import Testimonios from '../components/Testimonios.astro';
 import { COBERTURA, PLAZO } from '../lib/contacto';
+import { MUEBLES } from '../lib/disenador/catalogo';
 import { fotoProyecto } from '../lib/imagenes';
 import { DISENOS_CUBIERTA, MELAMINAS, MODELOS_TIRADOR } from '../lib/materiales';
-import { PROYECTOS, destacados } from '../lib/proyectos';
+import { PROYECTOS } from '../lib/proyectos';
 import { TESTIMONIOS, hayTestimonios } from '../lib/testimonios';
 
-const cocina = fotoProyecto('cocina-isla-cuarzo/1.jpg');
-const closet = fotoProyecto('closet-ocho-puertas/1.jpg');
-const og = await getImage({ src: cocina, width: 1200, format: 'jpeg', quality: 80 });
+const portada = fotoProyecto('cocina-isla-cuarzo/2.jpg');
+const og = await getImage({ src: portada, width: 1200, format: 'jpeg', quality: 80 });
 
-// El proyecto con antes y después va aparte y la cocina ya está en la portada; de los demás destacados, cinco.
+const ambientes = [
+  {
+    nombre: 'Cocinas',
+    texto: 'Lineales, en L, en U o con isla.',
+    href: '/cocinas',
+    foto: 'cocina-logia-grafito/1.jpg',
+    alt: 'Cocina grafito con cubierta de madera y lavaplatos negro',
+  },
+  {
+    nombre: 'Clósets',
+    texto: 'De muro a muro y de piso a cielo.',
+    href: '/closets',
+    foto: 'closet-grafito/3.jpg',
+    alt: 'Clóset grafito de muro a muro con tiradores negros',
+  },
+  {
+    nombre: 'Walk-in',
+    texto: 'Repisas, cajones y barras a la vista.',
+    href: '/closets',
+    foto: 'walk-in-led-zapatero/1.jpg',
+    alt: 'Walk-in clóset con repisas iluminadas y cajoneras',
+  },
+  {
+    nombre: 'Recibidores y TV',
+    texto: 'Hechos a la medida de tu muro.',
+    href: '/proyectos',
+    foto: 'recibidor-led/1.jpg',
+    alt: 'Mueble flotante de recibidor con luz cálida y espejo redondo',
+  },
+];
+
+// El proyecto con antes y después va aparte. Los demás, elegidos para no repetir las fotos de arriba.
 const conAntes = PROYECTOS.find((p) => p.antes);
-const grilla = destacados()
-  .filter((p) => p !== conAntes && p.slug !== 'cocina-isla-cuarzo')
-  .slice(0, 5);
+const grilla = ['walk-in-repisas-iluminadas', 'closet-nicho-tv', 'cocina-l-cuarzo', 'walk-in-led-marmol', 'walk-in-techo-madera'].map(
+  (slug) => PROYECTOS.find((p) => p.slug === slug)!,
+);
 
 const conTono = MELAMINAS.filter((m) => m.hex);
 ---
@@ -37,37 +67,26 @@ const conTono = MELAMINAS.filter((m) => m.hex);
 >
   <SchemaNegocio slot="head" imagen={og.src} />
 
-  <section class="portada contenedor" aria-labelledby="titulo-portada">
-    <div class="portada__texto">
-      <h1 id="titulo-portada">Cocinas y clósets a medida en Santiago</h1>
-      <p class="entradilla">
-        Los fabricamos en nuestro taller y los instalamos en tu casa. Instalación en {PLAZO}.
-      </p>
-      <Acciones origen="portada" />
-    </div>
-    <div class="portada__fotos">
-      <div class="portada__marco">
-        <Image
-          src={cocina}
-          alt="Cocina gris con isla de cuarzo, instalada en una casa con piso de madera"
-          widths={[420, 640, 860, 1100]}
-          sizes="(min-width: 64rem) 27rem, 58vw"
-          format="webp"
-          quality={78}
-          loading="eager"
-          fetchpriority="high"
-        />
-      </div>
+  <section class="portada" aria-labelledby="titulo-portada">
+    <figure class="portada__foto">
       <Image
-        src={closet}
-        alt="Clóset de ocho puertas instalado en un dormitorio con luz de tarde"
-        widths={[300, 480, 700]}
-        sizes="(min-width: 64rem) 17rem, 36vw"
+        src={portada}
+        alt="Cocina grafito con isla de cuarzo blanco y ventanal al patio"
+        widths={[640, 860, 1100, 1500, 2000, 2400]}
+        sizes="(min-width: 64rem) 100vw, 130vw"
         format="webp"
         quality={76}
         loading="eager"
-        class="portada__segunda"
+        fetchpriority="high"
       />
+      <figcaption>Cocina hecha e instalada por nosotros</figcaption>
+    </figure>
+    <div class="portada__fila contenedor">
+      <div class="portada__panel oscuro">
+        <h1 id="titulo-portada">Cocinas y clósets a medida en Santiago</h1>
+        <p>Los fabricamos en nuestro taller y los instalamos en tu casa.</p>
+        <Acciones origen="portada" />
+      </div>
     </div>
   </section>
 
@@ -80,7 +99,60 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     </ul>
   </section>
 
-  <section class="seccion" aria-labelledby="titulo-probador">
+  <section class="ambientes" aria-labelledby="titulo-ambientes">
+    <h2 id="titulo-ambientes" class="visualmente-oculto">Qué hacemos</h2>
+    <ul role="list">
+      {
+        ambientes.map((a) => (
+          <li>
+            <a href={a.href}>
+              <Image
+                src={fotoProyecto(a.foto)}
+                alt={a.alt}
+                widths={[320, 480, 640, 860]}
+                sizes="(min-width: 64rem) 25vw, 50vw"
+                format="webp"
+                quality={76}
+                loading="lazy"
+              />
+              <span class="ambientes__rotulo">
+                <strong>{a.nombre}</strong>
+                <span>{a.texto}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-trabajos">
+    <div class="contenedor">
+      <div class="cabeza cabeza--fila">
+        <div>
+          <h2 id="titulo-trabajos">Trabajos recientes</h2>
+          <p>Fotos reales, tomadas al terminar cada instalación.</p>
+        </div>
+        <a class="enlace" href="/proyectos">Ver los {PROYECTOS.length} proyectos</a>
+      </div>
+
+      <Galeria proyectos={grilla} destacarPrimero />
+
+      {
+        conAntes && (
+          <div class="destacado">
+            <div class="destacado__texto">
+              <h3>De una pared vacía a un clóset de ocho puertas</h3>
+              <p>El mismo dormitorio, antes y después. De muro a muro y de piso a cielo.</p>
+            </div>
+            <AntesDespues proyecto={conAntes} />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte disenador" aria-labelledby="titulo-probador">
     <div class="contenedor">
       <div class="cabeza">
         <h2 id="titulo-probador">Tú lo diseñas y nosotros lo hacemos realidad</h2>
@@ -88,66 +160,40 @@ const conTono = MELAMINAS.filter((m) => m.hex);
       </div>
       <Probador />
       <div class="tipos">
-        <h3>O parte desde el mueble que necesitas</h3>
-        <Muebles />
+        <div class="cabeza--fila">
+          <h3>O parte desde el mueble que necesitas</h3>
+          <a class="enlace" href="/disena-tu-mueble">Ver los {MUEBLES.length} muebles</a>
+        </div>
+        <Muebles claves={['cocina-l', 'cocina-isla', 'closet', 'walk-in', 'mueble-tv', 'escritorio']} />
       </div>
-    </div>
-  </section>
-
-  <section class="seccion seccion--tinte" aria-labelledby="titulo-carta">
-    <div class="contenedor carta">
-      <div class="carta__texto">
-        <h2 id="titulo-carta">Tu color, tu cubierta, tu manilla</h2>
-        <p>
-          {MELAMINAS.length} colores de melamina, {DISENOS_CUBIERTA.length} diseños de cubierta y {MODELOS_TIRADOR.length} manillas en
-          13 terminaciones. Todo se puede probar en el diseñador.
-        </p>
-        <p><a class="enlace" href="/materiales">Ver todos los materiales</a></p>
-      </div>
-      <div class="carta__muestras">
+      <div class="carta">
         <div class="abanico" aria-hidden="true">
           {conTono.map((m) => <Muestra hex={m.hex} madera={m.familia === 'madera'} />)}
         </div>
-        <Manillas claves={['barra-tubular', 'arco', 'concha-clasica', 'boton-redondo', 'perfil-j', 'tirador-embutido']} />
+        <p>
+          {MELAMINAS.length} colores de melamina, {DISENOS_CUBIERTA.length} diseños de cubierta y {MODELOS_TIRADOR.length} manillas.{' '}
+          <a class="enlace" href="/materiales">Ver los materiales</a>
+        </p>
       </div>
     </div>
   </section>
 
-  <section class="seccion" aria-labelledby="titulo-trabajos">
-    <div class="contenedor">
-      <div class="cabeza">
-        <h2 id="titulo-trabajos">Trabajos recientes</h2>
-        <p>Fotos reales, tomadas al terminar cada instalación.</p>
-      </div>
-
-      {
-        conAntes && (
-          <div class="destacado">
-            <AntesDespues proyecto={conAntes} despues={1} />
-            <div class="destacado__texto">
-              <h3>{conAntes.titulo}</h3>
-              <p>Una pared vacía convertida en un clóset de ocho puertas, de muro a muro y de piso a cielo.</p>
-            </div>
-          </div>
-        )
-      }
-
-      <Galeria proyectos={grilla} destacarPrimero />
-
-      <p class="mas">
-        <a class="enlace" href="/proyectos">Ver todos los proyectos</a>
-      </p>
+  <section class="proceso oscuro" aria-labelledby="titulo-pasos">
+    <div class="proceso__foto">
+      <Image
+        src={fotoProyecto('cocina-logia-grafito/2.jpg')}
+        alt="Cajones abiertos de una cocina grafito recién instalada"
+        widths={[480, 760, 1100, 1390]}
+        sizes="(min-width: 64rem) 50vw, 100vw"
+        format="webp"
+        quality={76}
+        loading="lazy"
+      />
     </div>
-  </section>
-
-  <section class="seccion seccion--tinte" aria-labelledby="titulo-pasos">
-    <div class="contenedor">
-      <div class="cabeza">
-        <h2 id="titulo-pasos">Cómo trabajamos</h2>
-        <p>Desde la primera visita hasta el mueble instalado, en cuatro pasos.</p>
-      </div>
-      <Pasos />
-      <p class="mas">
+    <div class="proceso__texto">
+      <h2 id="titulo-pasos">Cómo trabajamos</h2>
+      <Pasos vertical />
+      <p>
         <a class="enlace" href="/como-trabajamos">Anticipo, garantía y plazos</a>
       </p>
     </div>
@@ -157,133 +203,262 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     hayTestimonios && (
       <section class="seccion" aria-labelledby="titulo-opiniones">
         <div class="contenedor">
-          <div class="cabeza">
+          <div class="cabeza cabeza--fila">
             <h2 id="titulo-opiniones">Lo que dicen nuestros clientes</h2>
-          </div>
-          <Testimonios cantidad={3} />
-          {TESTIMONIOS.length > 3 && (
-            <p class="mas">
+            {TESTIMONIOS.length > 3 && (
               <a class="enlace" href="/opiniones">
                 Ver todas las opiniones
               </a>
-            </p>
-          )}
+            )}
+          </div>
+          <Testimonios cantidad={3} />
         </div>
       </section>
     )
   }
 
-  <section class="seccion" aria-labelledby="titulo-cobertura">
-    <div class="contenedor cobertura">
-      <h2 id="titulo-cobertura">Dónde trabajamos</h2>
-      <p class="entradilla">{COBERTURA}.</p>
-      <p>
-        Vamos a tu casa a medir y volvemos a instalar. Si vives fuera de esa zona, escríbenos y lo conversamos.
-      </p>
-    </div>
-  </section>
-
   <Llamado
     titulo="Cuéntanos qué necesitas"
     texto="Arma tu mueble con tus medidas, míralo en 3D y mándanos el diseño. O escríbenos por WhatsApp y lo vemos juntos."
     origen="cierre"
-  />
+  >
+    <div class="cobertura">
+      <h3>Dónde trabajamos</h3>
+      <p>{COBERTURA}. Vamos a tu casa a medir y volvemos a instalar.</p>
+      <p>Si vives fuera de esa zona, escríbenos y lo conversamos.</p>
+    </div>
+  </Llamado>
 </Base>
 
 <style>
-  /* Portada: la cocina va dentro del marco celeste del logo, abierto hacia abajo; el clóset la acompaña. */
+  /* Portada: la foto manda. El texto va en un panel negro sólido, para no oscurecer el trabajo,
+     con el marco celeste del logo abierto hacia abajo. */
   .portada {
-    display: grid;
-    gap: 2.25rem;
-    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) 0;
-  }
-
-  .portada__texto {
-    display: grid;
-    gap: 1.25rem;
-    align-content: center;
-  }
-
-  .portada__fotos {
-    display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: end;
-  }
-
-  .portada__marco {
     position: relative;
-    padding: calc(var(--marco) + 0.75rem) calc(var(--marco) + 0.75rem) 0;
   }
 
-  .portada__marco::before {
+  .portada__foto {
+    position: relative;
+    margin: 0;
+  }
+
+  .portada__foto :global(img) {
+    width: 100%;
+    height: clamp(17rem, 46svh, 26rem);
+    object-fit: cover;
+    object-position: 68% 50%;
+    background: var(--niebla);
+  }
+
+  .portada__foto figcaption {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.4rem 0.75rem;
+    background: var(--blanco);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--grafito);
+  }
+
+  .portada__fila {
+    padding-inline: 0;
+  }
+
+  .portada__panel {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: calc(var(--marco) + 1.4rem) var(--margen) 1.75rem;
+  }
+
+  .portada__panel::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 38%;
+    height: 4.5rem;
     border: var(--marco) solid var(--celeste);
     border-bottom: 0;
     pointer-events: none;
   }
 
-  .portada__fotos :global(img) {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    background: var(--niebla);
+  .portada__panel p {
+    color: #d5d8dc;
   }
 
-  .portada__fotos :global(.portada__segunda) {
-    aspect-ratio: 3 / 5;
+  @media (max-width: 63.99rem) {
+    .portada__panel {
+      padding-inline: calc(var(--margen) + 0.5rem);
+    }
   }
 
   @media (min-width: 64rem) {
-    .portada {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
-      gap: 3.5rem;
-      align-items: center;
+    .portada__foto :global(img) {
+      height: clamp(32rem, calc(100svh - 9.5rem), 50rem);
+      object-position: 50% 74%;
     }
 
-    .portada__fotos {
+    .portada__foto figcaption {
+      top: auto;
+      bottom: 0;
+    }
+
+    .portada__fila {
+      position: absolute;
+      inset: auto 0 0;
+      padding-inline: var(--margen);
+      pointer-events: none;
+    }
+
+    .portada__panel {
+      width: 35rem;
       gap: 1.25rem;
+      padding: 3.25rem 2.75rem 2.5rem;
+      pointer-events: auto;
+    }
+
+    .portada__panel::before {
+      height: 7rem;
+    }
+
+    .portada__panel h1 {
+      font-size: 2.125rem;
+      line-height: 1.22;
     }
   }
 
   /* Cuatro datos concretos, en una línea bajo la portada. */
-  .datos {
-    margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-    background: var(--negro);
-    color: #d5d8dc;
-  }
-
   .datos ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem 1.25rem;
-    padding-block: 1.75rem;
+    margin-block: 0;
+    padding-block: 2rem;
     list-style: none;
     font-size: var(--t-xs);
     line-height: 1.45;
-  }
-
-  .datos ul {
-    margin-block: 0;
   }
 
   .datos strong {
     display: block;
     margin-bottom: 0.2rem;
     font-family: var(--font-titulo);
-    font-size: var(--t-s);
+    font-size: var(--t-m);
     font-weight: 600;
-    color: var(--blanco);
+    color: var(--negro);
   }
 
   @media (min-width: 64rem) {
     .datos ul {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 2.5rem;
+      padding-block: 2.5rem;
+      font-size: var(--t-s);
     }
+  }
+
+  /* Ambientes: cuatro fotos altas, de borde a borde, con su rótulo. */
+  .ambientes ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ambientes a {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    text-decoration: none;
+    background: var(--niebla);
+  }
+
+  .ambientes a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .ambientes :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .ambientes a:hover :global(img) {
+    transform: scale(1.025);
+  }
+
+  .ambientes__rotulo {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.7rem 1rem 0.6rem var(--margen);
+    background: var(--blanco);
+    color: var(--texto);
+    font-size: var(--t-xs);
+    line-height: 1.4;
+  }
+
+  .ambientes li:nth-child(even) .ambientes__rotulo {
+    padding-left: 1rem;
+  }
+
+  .ambientes strong {
+    display: block;
+    font-family: var(--font-titulo);
+    font-size: var(--t-s);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--negro);
+  }
+
+  .ambientes a:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--celeste);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 47.99rem) {
+    .ambientes__rotulo > span {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .ambientes ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ambientes :global(img) {
+      aspect-ratio: 5 / 7;
+    }
+
+    .ambientes__rotulo,
+    .ambientes li:nth-child(even) .ambientes__rotulo {
+      padding: 1rem 1.5rem 0.85rem;
+    }
+
+    .ambientes strong {
+      font-size: var(--t-l);
+    }
+  }
+
+  /* Título a la izquierda y el enlace a la derecha, en la misma línea. */
+  .cabeza--fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .cabeza--fila > div {
+    display: grid;
+    gap: 0.85rem;
   }
 
   .tipos {
@@ -292,71 +467,129 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
+  .disenador {
+    --fondo-seccion: var(--niebla);
+  }
+
+  .disenador :global(.muebles img) {
+    background: var(--blanco);
+  }
+
+  @media (min-width: 64rem) {
+    .disenador :global(.muebles) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
   /* La carta de colores, junta como un muestrario. */
   .carta {
     display: grid;
-    gap: 2rem;
+    gap: 1.25rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
-  .carta__texto {
-    display: grid;
-    gap: 1.1rem;
-    align-content: center;
-  }
-
-  .carta__muestras {
-    display: grid;
-    gap: 1.5rem;
+  .carta p {
+    max-width: none;
   }
 
   .abanico {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(14, minmax(0, 1fr));
   }
 
   .abanico :global(.muestra-color) {
     aspect-ratio: 1;
   }
 
-  @media (min-width: 48rem) {
-    .abanico {
-      grid-template-columns: repeat(14, minmax(0, 1fr));
-    }
-  }
-
   @media (min-width: 64rem) {
-    .carta {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      gap: 4rem;
+    .abanico {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .abanico :global(.muestra-color) {
+      aspect-ratio: 1 / 2.4;
     }
   }
 
-  /* Antes y después destacado. */
+  /* Antes y después. */
   .destacado {
     display: grid;
-    gap: 1.25rem;
-    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 2.5rem + 2vw, 5rem);
   }
 
   .destacado__texto {
     display: grid;
     gap: 0.6rem;
-    align-content: end;
+    align-content: center;
   }
 
   @media (min-width: 64rem) {
     .destacado {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      gap: 2.5rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 3.5rem;
     }
   }
 
-  .mas {
-    margin-top: 2.25rem;
+  /* Proceso: mitad foto, mitad negro. */
+  .proceso {
+    display: grid;
+  }
+
+  .proceso__foto :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  .proceso__texto {
+    display: grid;
+    gap: 2.25rem;
+    align-content: center;
+    padding: 3rem var(--margen) 3.5rem;
+  }
+
+  .proceso .enlace {
+    color: var(--blanco);
+  }
+
+  .proceso .enlace:hover {
+    text-decoration-color: var(--blanco);
+  }
+
+  @media (min-width: 64rem) {
+    .proceso {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 44rem;
+    }
+
+    .proceso__foto {
+      position: relative;
+    }
+
+    .proceso__foto :global(img) {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .proceso__texto {
+      max-width: calc(var(--ancho) / 2);
+      padding: var(--seccion) var(--margen) var(--seccion) 5rem;
+    }
   }
 
   .cobertura {
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .cobertura p {
+    color: #d5d8dc;
   }
 </style>
