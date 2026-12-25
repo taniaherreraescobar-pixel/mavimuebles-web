@@ -22,6 +22,7 @@ SR = 48000
 ficha = json.load(open(sys.argv[1]))
 SALIDA = sys.argv[2]
 PULSO = ficha["pulso"]
+TRANSPONE = ficha.get("transpone", 0)  # semitonos, para que dos videos no suenen igual
 N = int(ficha["duracion"] * SR)
 azar = np.random.default_rng(7)
 
@@ -65,7 +66,7 @@ def sobre(n, sube=0.005, baja=0.05):
 def hz(nota):
     m = re.match(r"([A-G]#?)(\d)", nota)
     escala = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    return 440 * 2 ** ((escala.index(m[1]) + 12 * (int(m[2]) + 1) - 69) / 12)
+    return 440 * 2 ** ((escala.index(m[1]) + 12 * (int(m[2]) + 1) - 69 + TRANSPONE) / 12)
 
 
 class Pista:
@@ -278,7 +279,7 @@ COMPASES = [
     (42, "A2", ["A3", "C#4", "E4", "B4"], []),
     (44, "D2", ["A3", "D4", "F#4", "E4"], ["D5", "F#5", "A5", "E5"]),
 ]
-DIBUJO = [0, 2, 1, None, 3, 1, None, 2, 0, None, 1, 2, 3, None, 1, 2]  # semicorcheas de la marimba
+DIBUJO = ficha.get("dibujo") or [0, 2, 1, None, 3, 1, None, 2, 0, None, 1, 2, 3, None, 1, 2]  # semicorcheas de la marimba
 
 colchones, melodia, ritmo, graves, efectos = (Pista() for _ in range(5))
 GOLPES_BOMBO = [u for u in range(8, 42) if not 24 <= u < 30] + [44, 46]

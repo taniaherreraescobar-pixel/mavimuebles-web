@@ -15,27 +15,27 @@ type Linea = { texto: string; resalta?: boolean };
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 export class Rotulos {
-  private parado: boolean;
+  protected parado: boolean;
   /** Columna del texto. Deja libres los bordes que tapan los botones de Instagram y TikTok. */
-  private zona: { x: number; y: number; w: number };
+  protected zona: { x: number; y: number; w: number };
 
   constructor(
-    private c: CanvasRenderingContext2D,
-    private ancho: number,
-    private alto: number,
-    private escala: number,
+    protected c: CanvasRenderingContext2D,
+    protected ancho: number,
+    protected alto: number,
+    protected escala: number,
   ) {
     this.parado = alto > ancho;
     this.zona = this.parado ? { x: 72, y: 270, w: 936 } : { x: 110, y: 330, w: 690 };
   }
 
-  private fuente(peso: number, tam: number, familia: 'Montserrat' | 'Inter', aire = 0) {
+  protected fuente(peso: number, tam: number, familia: 'Montserrat' | 'Inter', aire = 0) {
     this.c.font = `${peso} ${tam}px ${familia}`;
     this.c.letterSpacing = `${(aire * tam).toFixed(2)}px`;
   }
 
   /** Un título de una o dos líneas: cada línea sube desde abajo de un borde invisible, y la destacada va sobre celeste. */
-  private titulo(u: number, desde: number, hasta: number, lineas: Linea[], bajada?: string, color = NEGRO) {
+  protected titulo(u: number, desde: number, hasta: number, lineas: Linea[], bajada?: string, color = NEGRO) {
     if (u < desde || u > hasta + 0.5) return;
     const { c, zona } = this;
     const aire = 0.035;
@@ -76,7 +76,7 @@ export class Rotulos {
   }
 
   /** Un velo claro detrás del título, para que se lea sobre los muebles. */
-  private velo(u: number, desde: number, hasta: number, color: string) {
+  protected velo(u: number, desde: number, hasta: number, color: string) {
     const a = suave(tramo(u, desde, desde + 0.8)) * (1 - tramo(u, hasta, hasta + 0.4));
     if (a <= 0) return;
     const { c, zona } = this;
@@ -222,7 +222,7 @@ export class Rotulos {
     c.fillText('Imagen referencial', x + 18, y + 1);
   }
 
-  private cierre(u: number) {
+  protected cierre(u: number, titulo = 'DISEÑA EL TUYO EN 3D') {
     if (u < E.cierre) return;
     const { c } = this;
     const [x, w] = this.parado ? [this.ancho / 2, 800] : [1330, 800];
@@ -236,7 +236,7 @@ export class Rotulos {
     c.globalAlpha = k;
     this.fuente(800, 62, 'Montserrat', 0.035);
     c.fillStyle = BLANCO;
-    c.fillText('DISEÑA EL TUYO EN 3D', x, base + 40 * (1 - k));
+    c.fillText(titulo, x, base + 40 * (1 - k));
     // WhatsApp
     k = entra(0.3);
     const late = 1 + 0.02 * Math.sin((u - 45) * Math.PI) * tramo(u, 45, 45.5);

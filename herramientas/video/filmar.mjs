@@ -2,12 +2,13 @@
  * Filma el video: pide cada cuadro a la página y los une con ffmpeg.
  *   node herramientas/video/filmar.mjs --salida <carpeta> [--formato 9x16|16x9] [--escala 1] [--tomas 10]
  *        [--cuadros 0:750 | --lista 0,30,60] [--paginas 4] [--video archivo.mp4] [--portada]
+ *        [--pagina herramientas/otra/index.html] [--carpeta <imágenes que usa la página>]
  * Con --portada, los cuadros salen con el título de la portada en lugar del guion.
  * Los cuadros quedan en la carpeta; si se corta, al repetir la orden sigue donde iba.
  */
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'vite';
 
@@ -15,23 +16,25 @@ const { chromium } = createRequire(import.meta.url)('@playwright/test');
 const dato = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 const salida = dato('salida');
 const [formato, escala, tomas, paginas] = [dato('formato', '9x16'), dato('escala', '1'), dato('tomas', '10'), Number(dato('paginas', '4'))];
+const pagina = dato('pagina', 'herramientas/video/index.html');
+const carpeta = dato('carpeta') && resolve(dato('carpeta'));
 mkdirSync(salida, { recursive: true });
 const raiz = new URL('../../', import.meta.url).pathname;
-const vite = await createServer({ root: raiz, configFile: false, logLevel: 'error', server: { port: Number(process.env.PUERTO ?? 4600), hmr: false, watch: null } });
+const vite = await createServer({ root: raiz, configFile: false, logLevel: 'error', server: { port: Number(process.env.PUERTO ?? 4600), hmr: false, watch: null, fs: { allow: [raiz, ...(carpeta ? [carpeta] : [])] } } });
 await vite.listen();
-const url = `${vite.resolvedUrls.local[0]}herramientas/video/index.html?formato=${formato}&escala=${escala}&tomas=${tomas}`;
+const url = `${vite.resolvedUrls.local[0]}${pagina}?formato=${formato}&escala=${escala}&tomas=${tomas}${carpeta ? `&carpeta=${encodeURIComponent(`/@fs${carpeta}`)}` : ''}`;
 
 async function abrir() {
   const navegador = await chromium.launch({
     executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium',
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
-  const pagina = await navegador.newPage();
-  pagina.on('pageerror', (e) => console.error('ERROR', e.message));
-  pagina.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|parameter 'side'/i.test(m.text()) && console.error('consola:', m.text().slice(0, 400)));
-  await pagina.goto(url);
-  await pagina.waitForFunction(() => 'seek' in window, null, { timeout: 120_000 });
-  return { navegador, pagina };
+  const pestana = await navegador.newPage();
+  pestana.on('pageerror', (e) => console.error('ERROR', e.message));
+  pestana.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|parameter 'side'/i.test(m.text()) && console.error('consola:', m.text().slice(0, 400)));
+  await pestana.goto(url);
+  await pestana.waitForFunction(() => 'seek' in window, null, { timeout: 120_000 });
+  return { navegador, pagina: pestana };
 }
 
 const primera = await abrir();
