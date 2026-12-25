@@ -881,8 +881,12 @@ def lampara(x, y):
     return bola
 
 
+# x, y, ancho y alto de cada letrero en la foto, y a cuántos píxeles está el pedazo que lo tapa.
+LETREROS = ((2859, 966, 21, 17, -24), (3295, 985, 14, 13, 16), (3462, 995, 7, 8, -14), (3566, 1005, 8, 8, -10), (329, 988, 13, 10, 16))
+
+
 def vista_exterior(clave):
-    """El jardín que se ve por la ventana. A uno le tapa, una sola vez, dos letreros naranjos entre los árboles."""
+    """El jardín que se ve por la ventana. A uno le tapa, una sola vez, los letreros naranjos de la reja vecina."""
     original, limpio = REC / f"{clave}.hdr", REC / f"{clave}-limpio.hdr"
     if clave != "suburban_garden":
         return original
@@ -892,7 +896,7 @@ def vista_exterior(clave):
         px = np.empty(ancho * alto * 4, dtype=np.float32)
         im.pixels.foreach_get(px)
         px = px.reshape(alto, ancho, 4)[::-1, :, :3].copy()
-        for x, y, w, h, al_lado in ((2859, 966, 21, 17, -24), (3295, 985, 14, 13, 16)):
+        for x, y, w, h, al_lado in LETREROS:
             px[y : y + h, x : x + w] = px[y : y + h, x + al_lado : x + al_lado + w]
         # Se escribe a mano en formato Radiance: Blender lo guardaría con otra curva de color.
         mantisa, exponente = np.frexp(px.max(-1))
