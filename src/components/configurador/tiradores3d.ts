@@ -1,37 +1,148 @@
 import { BoxGeometry, type BufferGeometry, CylinderGeometry, Group, Mesh } from 'three';
 import type { Pieza } from '../../lib/configurador/pieza';
-import { MODELOS_TIRADOR, type Tirador } from '../../lib/materiales';
+import { type FormaTirador, MODELOS_TIRADOR, type Tirador } from '../../lib/materiales';
 import { materialRanura, materialTirador } from './materiales';
+import type { HuecoPlaca } from './visor/geometrias';
 
 /** Las piezas vienen en cm; la escena trabaja en metros (igual que en escena.ts). */
 const S = 0.01;
+/** Alto de la gola: lo que se acorta el frente para que quepa la mano. */
+const ALTO_GOLA = 4;
+/** En una puerta alta la gola va a lo largo, compartida con la puerta vecina: media gola por puerta. */
+const MEDIA_GOLA = 2;
+/** Sin tirador, la mano entra por una rendija. */
+const RENDIJA = 2;
+/** Boca del tirador embutido. */
+const EMBUTIDO = { largo: 14, alto: 4 };
+
+const formaDe = (t: Tirador): FormaTirador => MODELOS_TIRADOR.find((x) => x.clave === t.modelo)?.forma ?? 'barra';
+/** Cajón interior del clóset: queda detrás de la puerta y se abre con la mano por debajo. */
+const esInterior = (p: Pieza) => p.abre === 'tira' && p.z < 2.5;
+const esAereo = (p: Pieza) => p.y >= 140;
+const esAlta = (p: Pieza) => p.abre !== 'tira' && p.h > 100;
+/** El canto que abre: al inicio de la cara (u = 0) o al final (u = ancho). */
+const abreAlInicio = (p: Pieza, deFrente: boolean) => (deFrente ? p.abre === 'der' || (p.abre === 'corre' && p.x === 0) : p.abre !== 'izq');
+
+/** Dónde va el centro de una barra, una perilla o un embutido, en cm sobre la cara (u a lo ancho, y desde el piso). */
+export function centroTirador(p: Pieza, deFrente: boolean): { u: number; y: number; largo: number } {
+  const ancho = deFrente ? p.w : p.d;
+  const cajon = p.abre === 'tira';
+  const largo = cajon ? Math.min(ancho * 0.4, 32) : Math.min(20, p.h * 0.3);
+  if (cajon) return { u: ancho / 2, y: p.y + p.h - 4.4, largo };
+  const arriba = p.y + p.h;
+  let desde: number;
+  if (esAereo(p)) desde = p.y + 6; // aéreo: tirador abajo
+  else if (arriba <= 92) desde = arriba - 6 - largo; // mueble bajo: tirador arriba
+  else desde = Math.min(Math.max(105 - largo / 2, p.y + 6), arriba - 6 - largo);
+  return { u: abreAlInicio(p, deFrente) ? 3.6 : ancho - 3.6, y: desde + largo / 2, largo };
+}
+
+/** El frente como se dibuja: la gola y el tirador oculto le quitan una franja para que entre la mano. */
+export function frentePara(p: Pieza, deFrente: boolean, t: Tirador): Pieza {
+  const forma = formaDe(t);
+  if ((forma !== 'gola' && forma !== 'oculto') || esInterior(p) || !p.abre) return p;
+  if (esAereo(p)) return { ...p, y: p.y - RENDIJA, h: p.h + RENDIJA }; // se toma por debajo
+  if (esAlta(p)) {
+    const quita = forma === 'gola' ? MEDIA_GOLA : RENDIJA;
+    const corre = abreAlInicio(p, deFrente) ? quita : 0;
+    return deFrente ? { ...p, x: p.x + corre, w: p.w - quita } : { ...p, z: p.z + (corre ? 0 : quita), d: p.d - quita };
+  }
+  return { ...p, h: p.h - (forma === 'gola' ? ALTO_GOLA : RENDIJA) };
+}
+
+/** Calado del tirador embutido, medido desde la esquina de abajo a la izquierda de la cara. */
+export function calado(p: Pieza, deFrente: boolean, t: Tirador): HuecoPlaca | null {
+  if (formaDe(t) !== 'embutido' || esInterior(p) || !p.abre) return null;
+  const { u, y } = centroTirador(p, deFrente);
+  const parado = p.abre !== 'tira';
+  const [largo, alto] = [EMBUTIDO.largo - 0.4, EMBUTIDO.alto - 0.4];
+  return { x: u, y: y - p.y, w: parado ? alto : largo, h: parado ? largo : alto, radio: 0.6 };
+}
 
 /**
- * El tirador según la forma de su modelo, en el color de su terminación. Se arma sobre la cara del
- * frente: u corre a lo ancho de la cara, y hacia arriba y z hacia afuera (en cm, y el grupo en metros).
- * El grupo sale con el origen a nivel del piso, en el canto u = 0 de la cara; quien lo usa lo pone en su lugar.
- * Barras, arcos, perillas y embutidos: verticales en las puertas y horizontales en los cajones.
- * Perfiles y golas: en el canto de arriba (abajo en los aéreos); en las puertas altas del clóset,
- * a lo largo del canto que abre.
+ * El tirador en su terminación, sobre la cara del frente: u corre a lo ancho de la cara, y hacia
+ * arriba y z hacia afuera (en cm, y el grupo en metros). El grupo sale con el origen a nivel del
+ * piso, en el canto u = 0 de la cara; quien lo usa lo pone en su lugar. `p` es la pieza original,
+ * sin acortar. Con `manilla` usa la manilla modelada (x a lo largo, z = 0 en la puerta); sin ella,
+ * una forma simple mientras baja.
  */
-export function armarTirador(p: Pieza, deFrente: boolean, t: Tirador): Group | null {
-  const forma = MODELOS_TIRADOR.find((x) => x.clave === t.modelo)?.forma ?? 'barra';
-  const cajon = p.abre === 'tira';
-  if (forma === 'oculto' || (cajon && p.z < 2.5)) return null; // cajón interior: se abre con la mano por debajo
-
-  const ancho = deFrente ? p.w : p.d; // ancho de la cara
-  // El canto que abre: al inicio de la cara (u = 0) o al final (u = ancho).
-  const alInicio = deFrente ? p.abre === 'der' || (p.abre === 'corre' && p.x === 0) : p.abre !== 'izq';
-  const aereo = p.y >= 140;
-  const alta = !cajon && p.h > 100;
-
-  const g = new Group();
+export function armarTirador(p: Pieza, deFrente: boolean, t: Tirador, manilla?: BufferGeometry): Group | null {
+  const forma = formaDe(t);
+  if (forma === 'oculto' || esInterior(p)) return null;
+  if (forma === 'gola' && esAereo(p)) return null; // el aéreo se toma por debajo
+  const g = manilla ? modelada(p, deFrente, t, forma, manilla) : simple(p, deFrente, t, forma);
   if (!deFrente) g.rotation.y = Math.PI / 2;
+  g.traverse((o) => (o.castShadow = o.receiveShadow = true));
+  return g;
+}
+
+/** Centro de la manilla modelada, en cm sobre la cara. */
+function lugarManilla(p: Pieza, deFrente: boolean, t: Tirador): { u: number; y: number } {
+  const { u, y } = centroTirador(p, deFrente);
+  if (t.modelo !== 'concha-clasica' || p.abre === 'tira') return { u, y };
+  // La concha es más ancha que alta: se corre hacia adentro para no salirse de la puerta, y va pegada al canto.
+  const ancho = deFrente ? p.w : p.d;
+  const desdeElCanto = Math.min(ancho / 2, 7.3);
+  return {
+    u: abreAlInicio(p, deFrente) ? desdeElCanto : ancho - desdeElCanto,
+    y: esAereo(p) ? p.y + 5 : esAlta(p) ? y : p.y + p.h - 5,
+  };
+}
+
+/** Hacia dónde apunta la vista de cerca: la manilla, o el canto donde va el perfil, la gola o la rendija. */
+export function lugarParaMirar(p: Pieza, deFrente: boolean, t: Tirador): { u: number; y: number } {
+  const forma = formaDe(t);
+  if (forma !== 'perfil' && forma !== 'gola' && forma !== 'oculto') return lugarManilla(p, deFrente, t);
+  const ancho = deFrente ? p.w : p.d;
+  const canto = abreAlInicio(p, deFrente) ? 0 : ancho;
+  return esAlta(p) ? { u: canto, y: 110 } : { u: canto, y: p.y + p.h - 3 };
+}
+
+function modelada(p: Pieza, deFrente: boolean, t: Tirador, forma: FormaTirador, manilla: BufferGeometry): Group {
+  const ancho = deFrente ? p.w : p.d;
+  const g = new Group();
+  const m = new Mesh(manilla, materialTirador(t.acabado));
+  // La geometría es compartida entre todas las puertas: no se libera al cambiar el mueble.
+  m.userData.compartida = true;
+  g.add(m);
+
+  if (forma === 'perfil' || forma === 'gola') {
+    // La muestra se estira a lo largo del canto; su borde de arriba está en y = 0 y el cuerpo va hacia abajo.
+    manilla.computeBoundingBox();
+    const caja = manilla.boundingBox!;
+    const muestra = caja.max.x - caja.min.x;
+    const alta = esAlta(p);
+    m.scale.x = ((alta ? p.h : ancho) * S) / muestra;
+    // La gola no puede ser más honda que la puerta: detrás está el canto del mueble.
+    if (forma === 'gola') m.scale.z = Math.min(1, ((deFrente ? p.d : p.w) * S - 0.001) / -caja.min.z);
+    if (alta) {
+      const alInicio = abreAlInicio(p, deFrente);
+      if (forma === 'gola') m.scale.y = MEDIA_GOLA / ALTO_GOLA;
+      m.rotation.z = alInicio ? Math.PI / 2 : -Math.PI / 2;
+      m.position.set((alInicio ? 0 : ancho) * S, (p.y + p.h / 2) * S, 0);
+    } else if (esAereo(p)) {
+      m.rotation.z = Math.PI;
+      m.position.set((ancho / 2) * S, p.y * S, 0);
+    } else m.position.set((ancho / 2) * S, (p.y + p.h) * S, 0);
+    return g;
+  }
+
+  const { u, y } = lugarManilla(p, deFrente, t);
+  m.position.set(u * S, y * S, 0);
+  if (p.abre !== 'tira' && t.modelo !== 'concha-clasica') m.rotation.z = Math.PI / 2;
+  return g;
+}
+
+/** Forma simple de respaldo: se ve mientras baja la manilla modelada, o si no se puede bajar. */
+function simple(p: Pieza, deFrente: boolean, t: Tirador, forma: FormaTirador): Group {
+  const ancho = deFrente ? p.w : p.d;
+  const cajon = p.abre === 'tira';
+  const alInicio = abreAlInicio(p, deFrente);
+  const g = new Group();
   const metal = materialTirador(t.acabado);
   const poner = (geo: BufferGeometry, mat: typeof metal, u: number, y: number, z: number) => {
     const malla = new Mesh(geo, mat);
     malla.position.set(u * S, y * S, z * S);
-    malla.castShadow = true;
     g.add(malla);
     return malla;
   };
@@ -39,57 +150,33 @@ export function armarTirador(p: Pieza, deFrente: boolean, t: Tirador): Group | n
   const tubo = (r: number, largo: number) => new CylinderGeometry(r * S, r * S, largo * S, 20);
 
   if (forma === 'perfil' || forma === 'gola') {
-    // Franja a lo largo del canto: 1,5 cm que sobresale (perfil) o 3 cm hundidos (gola).
-    const grosor = forma === 'perfil' ? 1.5 : 3;
-    const largo = alta ? p.h : ancho;
-    const vertical = alta;
-    const borde = (desde: number) => (vertical ? (alInicio ? desde : ancho - desde) : aereo ? p.y + desde : p.y + p.h - desde);
-    const franja = (g1: number, d: number, mat: typeof metal, desde: number, z: number) => {
-      const geo = vertical ? bloque(g1, largo, d) : bloque(largo, g1, d);
-      if (vertical) poner(geo, mat, borde(desde), p.y + p.h / 2, z);
-      else poner(geo, mat, ancho / 2, borde(desde), z);
-    };
-    if (forma === 'perfil') franja(grosor, 1, metal, grosor / 2, 0.5);
-    else {
-      franja(grosor, 0.1, materialRanura(), grosor / 2, 0.05);
-      franja(0.5, 0.2, metal, grosor - 0.25, 0.1); // el labio de la gola, en su terminación
-    }
+    // Franja a lo largo del canto: 1,5 cm que sobresale (perfil) o 4 cm hundidos (gola).
+    const vertical = esAlta(p);
+    const largo = vertical ? p.h : ancho;
+    const grosor = forma === 'perfil' ? 1.5 : vertical ? MEDIA_GOLA : ALTO_GOLA;
+    const [d, z] = forma === 'perfil' ? [1, 0.5] : [0.4, -1.4];
+    const mat = forma === 'perfil' ? metal : materialRanura();
+    if (vertical) poner(bloque(grosor, largo, d), mat, alInicio ? grosor / 2 : ancho - grosor / 2, p.y + p.h / 2, z);
+    else poner(bloque(largo, grosor, d), mat, ancho / 2, esAereo(p) ? p.y + grosor / 2 : p.y + p.h - grosor / 2, z);
     return g;
   }
 
-  // Barras, arcos, perillas y embutidos van en el mismo lugar que el tirador de barra de siempre.
-  const largo = cajon ? Math.min(ancho * 0.4, 32) : Math.min(20, p.h * 0.3);
-  let u: number, y: number;
-  if (cajon) {
-    u = ancho / 2;
-    y = p.y + p.h - 4.4;
-  } else {
-    const arriba = p.y + p.h;
-    let desde: number;
-    if (aereo) desde = p.y + 6; // aéreo: tirador abajo
-    else if (arriba <= 92) desde = arriba - 6 - largo; // mueble bajo: tirador arriba
-    else desde = Math.min(Math.max(105 - largo / 2, p.y + 6), arriba - 6 - largo);
-    y = desde + largo / 2;
-    u = alInicio ? 3.6 : ancho - 3.6;
-  }
-  const horizontal = cajon;
-  const acostar = (m: Mesh) => (horizontal ? (m.rotation.z = Math.PI / 2) : null);
-
+  const { u, y, largo } = centroTirador(p, deFrente);
+  const acostar = (m: Mesh) => (cajon ? (m.rotation.z = Math.PI / 2) : null);
   if (forma === 'perilla') {
     poner(tubo(1.5, 2), metal, u, y, 1).rotation.x = Math.PI / 2;
   } else if (forma === 'embutido') {
-    const [w, h] = horizontal ? [8, 2] : [2, 8];
-    poner(bloque(w, h, 0.1), metal, u, y, 0.05);
-    poner(bloque(w - 1.2, h - 1.2, 0.1), materialRanura(), u, y, 0.1);
+    const [w, h] = cajon ? [EMBUTIDO.largo, EMBUTIDO.alto] : [EMBUTIDO.alto, EMBUTIDO.largo];
+    poner(bloque(w, h, 0.2), materialRanura(), u, y, -1.2);
   } else if (forma === 'arco') {
     acostar(poner(tubo(0.5, largo), metal, u, y, 2.2));
     for (const lado of [-1, 1]) {
-      const du = horizontal ? (lado * (largo - 1)) / 2 : 0;
-      const dy = horizontal ? 0 : (lado * (largo - 1)) / 2;
+      const du = cajon ? (lado * (largo - 1)) / 2 : 0;
+      const dy = cajon ? 0 : (lado * (largo - 1)) / 2;
       poner(tubo(0.45, 2.2), metal, u + du, y + dy, 1.1).rotation.x = Math.PI / 2;
     }
   } else if (forma === 'barra-cuadrada') {
-    poner(horizontal ? bloque(largo, 1.3, 1.3) : bloque(1.3, largo, 1.3), metal, u, y, 0.85);
+    poner(cajon ? bloque(largo, 1.3, 1.3) : bloque(1.3, largo, 1.3), metal, u, y, 0.85);
   } else {
     acostar(poner(tubo(0.6, largo), metal, u, y, 0.9));
   }

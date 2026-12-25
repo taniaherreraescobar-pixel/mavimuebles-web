@@ -108,7 +108,8 @@ export function piezasCocina(o: OpcionesCocina, espacios: Espacios = {}): Pieza[
     piezas.push({ id, tipo, y, h, ...base, ...(abre ? { abre } : {}) });
   }
 
-  function modulo(id: string, brazo: Brazo, u0: number, wu: number, alto: boolean, frente?: Tramo) {
+  /** `extremo`: si el costado de ese lado es una punta del mueble, llega al piso y tapa el zócalo. */
+  function modulo(id: string, brazo: Brazo, u0: number, wu: number, alto: boolean, extremo: { izq: boolean; der: boolean }, frente?: Tramo) {
     const y0 = alto ? ALTO_INFERIOR_AEREO : 0;
     const arriba = alto ? ALTO_SUPERIOR_AEREO : ALTO_BASE - ESPESOR_CUBIERTA;
     const vFrente = alto ? FONDO_BAJO - FONDO_AEREO : 0;
@@ -118,14 +119,18 @@ export function piezasCocina(o: OpcionesCocina, espacios: Espacios = {}): Pieza[
     const yTecho = arriba - e;
     const interior = { u: u0 + e, wu: wu - 2 * e, v: vCasco, dv: vFondo - vCasco };
 
-    caja(brazo, { id: `${id}-lateral-izq`, tipo: 'casco', u: u0, y: y0, v: vCasco, wu: e, h: arriba - y0, dv: FONDO_BAJO - vCasco });
-    caja(brazo, { id: `${id}-lateral-der`, tipo: 'casco', u: u0 + wu - e, y: y0, v: vCasco, wu: e, h: arriba - y0, dv: FONDO_BAJO - vCasco });
+    const pieIzq = extremo.izq ? y0 : yPiso;
+    const pieDer = extremo.der ? y0 : yPiso;
+    caja(brazo, { id: `${id}-lateral-izq`, tipo: 'casco', u: u0, y: pieIzq, v: vCasco, wu: e, h: arriba - pieIzq, dv: FONDO_BAJO - vCasco });
+    caja(brazo, { id: `${id}-lateral-der`, tipo: 'casco', u: u0 + wu - e, y: pieDer, v: vCasco, wu: e, h: arriba - pieDer, dv: FONDO_BAJO - vCasco });
     caja(brazo, { id: `${id}-piso`, tipo: 'casco', ...interior, y: yPiso, h: e });
     caja(brazo, { id: `${id}-techo`, tipo: 'casco', ...interior, y: yTecho, h: e });
     caja(brazo, { id: `${id}-fondo`, tipo: 'casco', u: u0 + e, wu: wu - 2 * e, y: yPiso + e, h: yTecho - yPiso - e, v: vFondo, dv: ESPESOR_FONDO });
     caja(brazo, { id: `${id}-repisa`, tipo: 'repisa', ...interior, y: (yPiso + e + yTecho) / 2 - e / 2, h: e });
     if (!alto) {
-      caja(brazo, { id: `${id}-zocalo`, tipo: 'zocalo', u: u0 + e, wu: wu - 2 * e, y: 0, h: ZOCALO, v: vCasco + RETIRO_ZOCALO, dv: e });
+      const inicio = u0 + (extremo.izq ? e : 0);
+      const fin = u0 + wu - (extremo.der ? e : 0);
+      caja(brazo, { id: `${id}-zocalo`, tipo: 'zocalo', u: inicio, wu: fin - inicio, y: 0, h: ZOCALO, v: vCasco + RETIRO_ZOCALO, dv: e });
     }
 
     const [desde, hasta] = frente ?? [u0, u0 + wu];
@@ -137,11 +142,15 @@ export function piezasCocina(o: OpcionesCocina, espacios: Espacios = {}): Pieza[
 
   function llenar(prefijo: string, brazo: Brazo, [desde, hasta]: Tramo, alto: boolean, n: { i: number }) {
     let u = desde;
-    for (const w of anchosModulos(hasta - desde)) {
+    const anchos = anchosModulos(hasta - desde);
+    anchos.forEach((w, i) => {
       n.i += 1;
-      modulo(`${prefijo}${n.i}`, brazo, u, w, alto);
+      const seguido = enL && !alto; // junto al esquinero el mueble sigue
+      const izq = i === 0 && !(seguido && brazo === 'a' && desde === ESQUINA);
+      const der = i === anchos.length - 1 && !(seguido && brazo === 'b');
+      modulo(`${prefijo}${n.i}`, brazo, u, w, alto, { izq, der });
       u += w;
-    }
+    });
   }
 
   function cubierta(id: string, brazo: Brazo, [desde, hasta]: Tramo) {
@@ -164,8 +173,9 @@ export function piezasCocina(o: OpcionesCocina, espacios: Espacios = {}): Pieza[
 
   if (enL) {
     // Esquinero en L: 90 cm por cada muro, con una puerta de 30 cm hacia cada lado.
-    modulo('esquinero-a', 'a', 0, ESQUINA, false, [FONDO_BAJO, ESQUINA]);
-    modulo('esquinero-b', 'b', largoB - ESQUINA, ESQUINA - FONDO_BAJO, false);
+    const sigueA = tramos.some(([desde]) => desde === ESQUINA);
+    modulo('esquinero-a', 'a', 0, ESQUINA, false, { izq: false, der: !sigueA }, [FONDO_BAJO, ESQUINA]);
+    modulo('esquinero-b', 'b', largoB - ESQUINA, ESQUINA - FONDO_BAJO, false, { izq: largoB <= ESQUINA, der: false });
     llenar('bajo-b', 'b', [0, largoB - ESQUINA], false, { i: 0 });
     cubierta('cubierta-b', 'b', [0, largoB - FONDO_BAJO]);
   }

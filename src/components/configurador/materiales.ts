@@ -1,4 +1,4 @@
-import { CanvasTexture, Color, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
+import { Color, MeshStandardMaterial, type Texture } from 'three';
 import {
   ACABADOS_TIRADOR,
   CUBIERTA_POR_DEFECTO,
@@ -10,9 +10,8 @@ import {
   TIRADOR_POR_DEFECTO,
   TONO_NEUTRO,
 } from '../../lib/materiales';
-
-/** Tamaño en cm que cubre una repetición de las texturas (las UV de cada caja van en cm / TESELA). */
-export const TESELA = 80;
+import type { Nivel } from './visor/calidad';
+import type { Mascara } from './visor/mascaras';
 
 export type Acabado =
   | { tipo: 'liso'; color: string; aspereza: number }
@@ -68,127 +67,99 @@ export function acabadoCubierta(c: Cubierta): Acabado {
   return granoDe(d.hex, aspereza);
 }
 
-// Generador repetible: las texturas salen iguales cada vez.
-function azar(semilla: number) {
-  let s = semilla;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
+/** Lo que los materiales necesitan del visor: los dibujos de veta y piedra, y el reflejo de la pieza. */
+export type Taller = { mascaras: Record<Mascara, Texture>; ambiente: Texture; nivel: Nivel };
 
-function lienzo(ancho: number, alto: number) {
-  const c = document.createElement('canvas');
-  c.width = ancho;
-  c.height = alto;
-  return { c, x: c.getContext('2d')! };
-}
-
-function textura(c: HTMLCanvasElement): Texture {
-  const t = new CanvasTexture(c);
-  t.wrapS = t.wrapT = RepeatWrapping;
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-/** Veta vertical, como la del visor de la propuesta de cocina. */
-function texturaMadera(base: string, veta: string): Texture {
-  const rnd = azar(11);
-  const { c, x } = lienzo(512, 512);
-  x.fillStyle = base;
-  x.fillRect(0, 0, 512, 512);
-  x.strokeStyle = veta;
-  for (let i = 0; i < 260; i++) {
-    const u = rnd() * 512;
-    const fase = rnd() * 6.3;
-    const amplitud = 2 + rnd() * 6;
-    const frecuencia = (2 * Math.PI * (1 + Math.floor(rnd() * 3))) / 512;
-    x.globalAlpha = 0.05 + rnd() * 0.16;
-    x.lineWidth = 0.5 + rnd() * 2.2;
-    x.beginPath();
-    for (let v = 0; v <= 512; v += 16) {
-      const xx = u + Math.sin(v * frecuencia + fase) * amplitud;
-      if (v === 0) x.moveTo(xx, v);
-      else x.lineTo(xx, v);
-    }
-    x.stroke();
-  }
-  x.globalAlpha = 1;
-  return textura(c);
-}
-
-function texturaGrano(base: string, puntos: string[]): Texture {
-  const rnd = azar(29);
-  const { c, x } = lienzo(512, 512);
-  x.fillStyle = base;
-  x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 4200; i++) {
-    x.fillStyle = puntos[i % puntos.length];
-    x.globalAlpha = 0.3 + rnd() * 0.6;
-    x.beginPath();
-    x.arc(rnd() * 512, rnd() * 512, 0.4 + rnd() * 1.3, 0, Math.PI * 2);
-    x.fill();
-  }
-  x.globalAlpha = 1;
-  return textura(c);
-}
-
-/**
- * Mármol: unas pocas vetas largas y suaves. Cada veta se dibuja también desplazada un lado de la
- * imagen hacia cada dirección, para que la textura se repita sin cortes.
- */
-function texturaVetas(base: string, veta: string): Texture {
-  const rnd = azar(47);
-  const { c, x } = lienzo(512, 512);
-  x.fillStyle = base;
-  x.fillRect(0, 0, 512, 512);
-  x.strokeStyle = veta;
-  x.lineCap = x.lineJoin = 'round';
-  const cuantas = 6 + Math.floor(rnd() * 5);
-  for (let i = 0; i < cuantas; i++) {
-    const puntos: [number, number][] = [];
-    let px = rnd() * 512;
-    let py = rnd() * 512;
-    let angulo = 0.35 + rnd() * 0.6;
-    const largo = 320 + rnd() * 380;
-    for (let recorrido = 0; recorrido <= largo; recorrido += 14) {
-      puntos.push([px, py]);
-      angulo += (rnd() - 0.5) * 0.35;
-      px += Math.cos(angulo) * 14;
-      py += Math.sin(angulo) * 14;
-    }
-    const fuerza = 0.5 + rnd() * 0.5;
-    // De ancha y tenue a fina y marcada: así la veta queda con bordes suaves.
-    for (const [ancho, alfa] of [
-      [9, 0.05],
-      [4, 0.12],
-      [1.4, 0.38],
-    ]) {
-      x.lineWidth = ancho * (0.6 + rnd() * 0.6);
-      x.globalAlpha = alfa * fuerza;
-      for (const dx of [-512, 0, 512]) {
-        for (const dy of [-512, 0, 512]) {
-          x.beginPath();
-          puntos.forEach(([a, b], k) => (k ? x.lineTo(a + dx, b + dy) : x.moveTo(a + dx, b + dy)));
-          x.stroke();
-        }
-      }
-    }
-  }
-  x.globalAlpha = 1;
-  return textura(c);
-}
-
+let taller: Taller | null = null;
 const cache = new Map<string, MeshStandardMaterial>();
 
-function material(clave: string, a: Acabado): MeshStandardMaterial {
+/** Se llama una vez al abrir el visor, antes de pedir materiales. */
+export function prepararMateriales(t: Taller) {
+  taller = t;
+  for (const m of cache.values()) m.dispose();
+  cache.clear();
+}
+
+function guardar(clave: string, crear: () => MeshStandardMaterial): MeshStandardMaterial {
   const guardado = cache.get(clave);
   if (guardado) return guardado;
-  const m = new MeshStandardMaterial({ roughness: a.aspereza, metalness: 0 });
-  if (a.tipo === 'liso') m.color = new Color(a.color);
-  else if (a.tipo === 'madera') m.map = texturaMadera(a.base, a.veta);
-  else if (a.tipo === 'vetas') m.map = texturaVetas(a.base, a.veta);
-  else m.map = texturaGrano(a.base, a.puntos);
+  const m = crear();
   cache.set(clave, m);
   return m;
+}
+
+/** Con este reflejo propio el material brilla aunque la luz general de la pieza sea suave. */
+function conReflejo(m: MeshStandardMaterial, fuerza: number) {
+  if (taller) {
+    m.envMap = taller.ambiente;
+    m.envMapIntensity = fuerza;
+  }
+  return m;
+}
+
+type Dibujo = {
+  mascara: Mascara;
+  /** Color donde no hay veta. */
+  fondo: Color;
+  /** Color de la veta o del punto oscuro (canal rojo). */
+  veta: Color;
+  /** Color del punto claro (canal verde), si lo hay. */
+  claro?: Color;
+  /** Cuánto cambia el tono de una zona a otra (canal azul). */
+  variacion: number;
+  relieve: number;
+};
+
+/** Pinta el material mezclando sus colores según el dibujo; todos comparten las mismas imágenes. */
+function pintar(m: MeshStandardMaterial, { mascara, fondo, veta, claro, variacion, relieve }: Dibujo) {
+  m.color = fondo;
+  if (!taller) return m;
+  m.map = taller.mascaras[mascara];
+  if (relieve && taller.nivel === 'alta') {
+    m.bumpMap = taller.mascaras[mascara];
+    m.bumpScale = relieve;
+  }
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uVeta = { value: veta };
+    s.uniforms.uClaro = { value: claro ?? fondo };
+    s.uniforms.uMezcla = { value: claro ? 1 : 0 };
+    s.uniforms.uVariacion = { value: variacion };
+    s.fragmentShader = `uniform vec3 uVeta; uniform vec3 uClaro; uniform float uMezcla; uniform float uVariacion;\n${s.fragmentShader}`.replace(
+      '#include <map_fragment>',
+      `vec4 dibujo = texture2D(map, vMapUv);
+       diffuseColor.rgb = mix(diffuseColor.rgb, uVeta, dibujo.r);
+       diffuseColor.rgb = mix(diffuseColor.rgb, uClaro, dibujo.g * uMezcla);
+       diffuseColor.rgb *= 1.0 + (dibujo.b - 0.5) * uVariacion;`,
+    );
+  };
+  return m;
+}
+
+/** Valor medio del canal rojo del dibujo de madera: con él, el tono promedio sigue siendo el de la carta. */
+const MEDIA_VETA = 0.42;
+
+/** Separa un tono en fondo claro y veta oscura sin mover su promedio. */
+function vetear(hex: string, contraste: number): { fondo: Color; veta: Color } {
+  const base = new Color(hex);
+  return {
+    fondo: base.clone().multiplyScalar(1 + contraste * MEDIA_VETA),
+    veta: base.clone().multiplyScalar(1 - contraste * (1 - MEDIA_VETA)),
+  };
+}
+
+function material(clave: string, a: Acabado): MeshStandardMaterial {
+  return guardar(clave, () => {
+    const m = new MeshStandardMaterial({ roughness: a.aspereza, metalness: 0 });
+    if (a.tipo === 'madera') pintar(m, { mascara: 'madera', ...vetear(a.base, 0.6), variacion: 0.14, relieve: -0.35 });
+    else if (a.tipo === 'vetas') pintar(m, { mascara: 'marmol', fondo: new Color(a.base), veta: new Color(a.veta), variacion: 0.05, relieve: 0 });
+    else if (a.tipo === 'grano') {
+      const [oscuro, claro] = a.puntos;
+      pintar(m, { mascara: 'grano', fondo: new Color(a.base), veta: new Color(oscuro), claro: new Color(claro), variacion: 0.14, relieve: 0 });
+    } else m.color = new Color(a.color);
+    // El cuarzo pulido refleja la ventana; la melamina, apenas.
+    if (a.aspereza < 0.3) conReflejo(m, 0.55);
+    return m;
+  });
 }
 
 /** Melamina del color elegido (claves de melaminas.json). */
@@ -199,29 +170,37 @@ export const materialCubierta = (c: Cubierta) => material(`cubierta-${c.linea}-$
 /** Fondo de trupán blanco y el interior que se ve al abrir. */
 export const materialFondo = () => material('fondo', { tipo: 'liso', color: '#e9e8e4', aspereza: 0.8 });
 
-export function materialMetal(): MeshStandardMaterial {
-  const guardado = cache.get('metal');
-  if (guardado) return guardado;
-  const m = new MeshStandardMaterial({ color: new Color('#a7acb1'), roughness: 0.32, metalness: 0.85 });
-  cache.set('metal', m);
-  return m;
-}
+const metal = (clave: string, color: string, aspereza: number, brillo: number) =>
+  guardar(clave, () => conReflejo(new MeshStandardMaterial({ color: new Color(color), roughness: aspereza, metalness: brillo }), 1.7));
+
+export const materialMetal = () => metal('metal', '#a7acb1', 0.32, 0.85);
 
 /** Tirador en el color, el brillo metálico y la aspereza de su terminación. */
 export function materialTirador(acabado: string): MeshStandardMaterial {
   const a =
     ACABADOS_TIRADOR.find((x) => x.clave === acabado) ??
     ACABADOS_TIRADOR.find((x) => x.clave === TIRADOR_POR_DEFECTO.acabado)!;
-  const clave = `tirador-${a.clave}`;
-  const guardado = cache.get(clave);
-  if (guardado) return guardado;
-  const m = new MeshStandardMaterial({ color: new Color(a.hex), roughness: a.aspereza, metalness: a.metal });
-  cache.set(clave, m);
-  return m;
+  return metal(`tirador-${a.clave}`, a.hex, a.aspereza, a.metal);
 }
 
 /** El fondo oscuro de una gola o de un tirador embutido. */
 export const materialRanura = () => material('ranura', { tipo: 'liso', color: '#18191b', aspereza: 0.9 });
 
-export const materialMuro = () => material('muro', { tipo: 'liso', color: '#dedcd7', aspereza: 0.95 });
-export const materialPiso = () => material('piso', { tipo: 'liso', color: '#c9c2b6', aspereza: 0.9 });
+// La pieza y los equipos de referencia ------------------------------------------------
+
+export const materialMuro = () => material('muro', { tipo: 'liso', color: '#dcdad6', aspereza: 0.95 });
+export const materialGuardapolvo = () => material('guardapolvo', { tipo: 'liso', color: '#f4f2ee', aspereza: 0.5 });
+export const materialPiso = () =>
+  guardar('piso', () =>
+    pintar(new MeshStandardMaterial({ roughness: 0.62, metalness: 0 }), {
+      mascara: 'piso',
+      ...vetear('#b8a48c', 0.4),
+      claro: new Color('#5d4b39'), // la junta entre tablas
+      variacion: 0.2,
+      relieve: -0.5,
+    }),
+  );
+export const materialAcero = () => metal('acero', '#c3c5c7', 0.36, 0.8);
+export const materialAceroOscuro = () => metal('acero-oscuro', '#2a2c2f', 0.42, 0.5);
+export const materialVidrio = () => metal('vidrio', '#0d0e10', 0.08, 0.2);
+export const materialFierro = () => metal('fierro', '#17181a', 0.75, 0.2);

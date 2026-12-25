@@ -93,6 +93,17 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
   if (!color || !melamina(color)) return null;
   const tirador = tiradorActual(o.tirador);
   if (!tirador) return null;
+  const conAereos = mueble === 'cocina' && o.aereos === true;
+  const extras: { colorAereos?: string; colorCuerpo?: string } = {};
+  for (const parte of ['colorAereos', 'colorCuerpo'] as const) {
+    const clave = o[parte];
+    if (clave === undefined || clave === null) continue;
+    if (typeof clave !== 'string' || !melamina(colorActual(clave))) return null;
+    if (parte === 'colorCuerpo' || conAereos) extras[parte] = colorActual(clave);
+  }
+  // Un color repetido no agrega nada: el cuerpo sigue a las puertas, y los aéreos a los muebles bajos.
+  if (extras.colorAereos === color) delete extras.colorAereos;
+  if (extras.colorCuerpo === color && !extras.colorAereos) delete extras.colorCuerpo;
 
   if (mueble === 'closet') {
     const { ancho, alto, fondo, cajones } = LIMITES.closet;
@@ -106,6 +117,7 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
       puertas: o.puertas,
       cajones: Math.round(ajustar(o.cajones, cajones, 'cajones', descartados, '')),
       color,
+      ...extras,
       espesor: o.espesor,
       tirador,
     };
@@ -126,6 +138,7 @@ function limpiarOpciones(mueble: 'closet' | 'cocina', v: unknown): OpcionesClose
     muroBCm: ajustar(o.muroBCm, muro, 'muro B', descartados),
     aereos: o.aereos,
     color,
+    ...extras,
     cubierta,
     tirador,
     espacios: { refrigerador: e.refrigerador === true, cocina: e.cocina === true },
@@ -185,6 +198,19 @@ export function nombreOpcion(clave: string): string {
 /** Nombre de la melamina tal como lo escribe Masisa ("Nogal Amazónico"); si no es una melamina, sale de la clave. */
 export const nombreMelamina = (clave: string): string => melamina(clave)?.nombre ?? nombreOpcion(clave);
 
+/** Los colores que se suman al de las puertas, con la parte del mueble donde van. */
+export function coloresExtra(o: { colorAereos?: string; colorCuerpo?: string }): { parte: 'aéreos' | 'cuerpo'; nombre: string }[] {
+  return [
+    ...(o.colorAereos ? [{ parte: 'aéreos' as const, nombre: nombreMelamina(o.colorAereos) }] : []),
+    ...(o.colorCuerpo ? [{ parte: 'cuerpo' as const, nombre: nombreMelamina(o.colorCuerpo) }] : []),
+  ];
+}
+
+const lineasColor = (o: OpcionesCloset | OpcionesCocina): string[] => [
+  `Color: ${nombreMelamina(o.color)}`,
+  ...coloresExtra(o).map((c) => `Color ${c.parte === 'aéreos' ? 'de los aéreos' : 'del cuerpo'}: ${c.nombre}`),
+];
+
 /** "Hickory Frida (Fintop+ 38 mm postformado)" o "Calacatta Soft (cuarzo)". */
 export function textoCubierta(c: Cubierta): string {
   const linea = LINEAS_CUBIERTA.find((l) => l.clave === c.linea);
@@ -202,7 +228,7 @@ export function mensajeWhatsApp(c: Consulta): string {
       '',
       `Clóset: ${o.anchoCm} × ${o.altoCm} × ${o.fondoCm} cm (ancho × alto × fondo)`,
       `Puertas ${o.puertas}, ${o.cajones} ${o.cajones === 1 ? 'cajón' : 'cajones'}, melamina de ${o.espesor} mm`,
-      `Color: ${nombreMelamina(o.color)}`,
+      ...lineasColor(o),
       `Tiradores: ${textoTirador(o.tirador)}`,
     );
   } else {
@@ -214,7 +240,7 @@ export function mensajeWhatsApp(c: Consulta): string {
       `Cocina ${o.forma === 'L' ? 'en L' : 'lineal'}: ${medidas}`,
       o.aereos ? 'Con muebles aéreos' : 'Sin muebles aéreos',
       ...(textoEspacios(o) ? [nombreOpcion(textoEspacios(o))] : []),
-      `Color: ${nombreMelamina(o.color)}`,
+      ...lineasColor(o),
       `Cubierta: ${textoCubierta(o.cubierta)}`,
       `Tiradores: ${textoTirador(o.tirador)}`,
     );

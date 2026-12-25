@@ -4,7 +4,7 @@ import type { Espacios } from '../../lib/configurador/cocina';
 import type { OpcionesCloset, OpcionesCocina, Rango } from '../../lib/precios';
 
 export type Mueble = 'closet' | 'cocina';
-export type Vista = 'frente' | 'lateral' | 'aerea';
+export type Vista = 'frente' | 'lateral' | 'aerea' | 'manilla';
 
 export type Estado = {
   mueble: Mueble;

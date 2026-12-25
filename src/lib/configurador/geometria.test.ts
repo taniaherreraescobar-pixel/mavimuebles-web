@@ -246,6 +246,22 @@ describe('cocina: módulos', () => {
   });
 });
 
+describe('cocina: zócalo', () => {
+  it('corre parejo de punta a punta; solo los costados de los extremos llegan al piso', () => {
+    const piezas = piezasCocina(cocina);
+    const zocalos = de(piezas, 'zocalo').sort((a, b) => a.x - b.x);
+    for (let i = 1; i < zocalos.length; i++) expect(zocalos[i].x).toBeCloseTo(zocalos[i - 1].x + zocalos[i - 1].w);
+    const alPiso = piezas.filter((p) => p.tipo === 'casco' && p.y === 0).map((p) => p.id);
+    expect(alPiso).toEqual(['bajo-a1-lateral-izq', 'bajo-a5-lateral-der']);
+  });
+
+  it('en L no baja ningún costado en la esquina', () => {
+    const alPiso = piezasCocina({ ...cocina, forma: 'L' }).filter((p) => p.tipo === 'casco' && p.y === 0);
+    expect(alPiso.map((p) => p.id).filter((id) => id.startsWith('esquinero'))).toEqual([]);
+    expect(alPiso).toHaveLength(2);
+  });
+});
+
 describe('cocina: espacio para refrigerador y cocina', () => {
   it('deja 70 cm libres al final del muro para el refrigerador', () => {
     const piezas = piezasCocina(cocina, { refrigerador: true });

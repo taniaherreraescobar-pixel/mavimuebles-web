@@ -1,23 +1,19 @@
 import {
-  BoxGeometry,
-  EdgesGeometry,
   BufferGeometry,
   CanvasTexture,
   Color,
+  CustomToneMapping,
   DirectionalLight,
   Float32BufferAttribute,
   Group,
   HemisphereLight,
   LineBasicMaterial,
   LineSegments,
+  type Material,
   Mesh,
-  MeshBasicMaterial,
-  NeutralToneMapping,
   type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
-  PlaneGeometry,
-  PMREMGenerator,
   Scene,
   Sprite,
   SpriteMaterial,
@@ -26,80 +22,94 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Hueco } from '../../lib/configurador/cocina';
 import type { Pieza } from '../../lib/configurador/pieza';
 import { type Cubierta, CUBIERTA_POR_DEFECTO, type Tirador, TIRADOR_POR_DEFECTO } from '../../lib/materiales';
 import type { Vista } from './estado';
-import {
-  materialCubierta,
-  materialFondo,
-  materialMelamina,
-  materialMetal,
-  materialMuro,
-  materialPiso,
-  TESELA,
-} from './materiales';
-import { armarTirador } from './tiradores3d';
+import { materialCubierta, materialFondo, materialMelamina, materialMetal, prepararMateriales } from './materiales';
+import { armarTirador, calado, frentePara, lugarParaMirar } from './tiradores3d';
+import { crearAmbiente } from './visor/ambiente';
+import { MedidorDeGiro, type Nivel } from './visor/calidad';
+import { distanciaPara } from './visor/encuadre';
+import { campana, cocinaDePie, lavaplatos, lugarLavaplatos, refrigerador } from './visor/equipos';
+import { corrimientoDe, placa, placaConHueco, S } from './visor/geometrias';
+import { bajarManilla, manilla } from './visor/manillas';
+import { dibujarMascaras } from './visor/mascaras';
+import { halton, Refinado } from './visor/refinado';
+import { armarSala } from './visor/sala';
+import { instalarTono } from './visor/tono';
 
-/** Las piezas vienen en cm; la escena trabaja en metros. */
-const S = 0.01;
 const ANGULO_PUERTA = (100 * Math.PI) / 180;
 const DURACION_PUERTAS = 0.6;
-const DURACION_CAMARA = 0.45;
+const DURACION_CAMARA = 0.6;
+const FOV = 30;
+/** Centímetros que se le quitan a cada puerta para que se note la separación. */
+const JUNTA = 0.2;
+/** Parte de la pantalla que ocupa el mueble. */
+const MARGEN = 0.84;
+
+/** Tomas que se promedian cuando la vista queda quieta, y desde cuál se empiezan a mostrar. */
+const TOMAS = 64;
+const TOMAS_ANTES_DE_MOSTRAR = 10;
+/** Si dibujar una toma demora más que esto (en segundos), el equipo no está para afinar la imagen. */
+const TOMA_LENTA = 0.12;
+
+/** Luz de la pieza: la ventana da la forma y el cielo rellena. */
+const VENTANA = { color: new Color('#fff6ea'), fuerza: 1.55 };
+const CIELO = { color: new Color('#f3f6ff'), fuerza: 2 };
+/** Relleno parejo: con la vista en movimiento reemplaza al cielo; quieta, solo aclara los rincones. */
+const RELLENO = { moviendo: 1.7, quieto: 0.75 };
 
 export type Modelo = {
   piezas: Pieza[];
+  /** Melamina de los frentes. */
   color: string;
+  /** Melamina del cuerpo y de los muebles aéreos, si son de otro color. */
+  colorCuerpo?: string;
+  colorAereos?: string;
   cubierta?: Cubierta;
   /** Modelo y terminación; el modelo decide la forma que se dibuja (barra, perilla, gola…). */
   tirador?: Tirador;
   /** 'atras': solo el muro del fondo; 'L': también el muro izquierdo. */
   muros: 'atras' | 'L';
-  /** Refrigerador y cocina de pie: se dibujan como silueta de referencia. */
+  /** Refrigerador y cocina de pie, que se dibujan de referencia. */
   huecos?: Hueco[];
 };
-
-const NOMBRE_HUECO: Record<Hueco['tipo'], string> = { refrigerador: 'Refrigerador', cocina: 'Cocina' };
-const materialHueco = new MeshBasicMaterial({ color: 0x737373, transparent: true, opacity: 0.1, depthWrite: false });
-const lineaHueco = new LineBasicMaterial({ color: 0x737373 });
 
 type Movible = { pivote: Object3D; base: Vector3; angulo?: number; desplazamiento?: Vector3 };
 type VistaCamara = Vista | 'inicial';
 
-const DIRECCIONES: Record<VistaCamara, Vector3> = {
-  inicial: new Vector3(0.55, 0.3, 1).normalize(),
-  frente: new Vector3(0, 0.1, 1).normalize(),
-  lateral: new Vector3(1, 0.12, 0).normalize(),
-  aerea: new Vector3(0, 1, 0.3).normalize(),
+/**
+ * Desde dónde mira la cámara. Va casi a la altura del centro del mueble, como en una foto de arquitectura:
+ * así los costados se ven derechos. La cocina recta se mira desde la izquierda, con el refrigerador al fondo.
+ */
+const DIRECCIONES: Record<'closet' | 'cocina' | 'cocina-L', Record<Exclude<VistaCamara, 'manilla'>, Vector3>> = {
+  closet: {
+    inicial: new Vector3(0.5, 0.03, 1),
+    frente: new Vector3(0, 0.02, 1),
+    lateral: new Vector3(1, 0.06, 0.12),
+    aerea: new Vector3(0.25, 0.75, 1),
+  },
+  cocina: {
+    inicial: new Vector3(-0.42, 0.13, 1),
+    frente: new Vector3(0, 0.08, 1),
+    lateral: new Vector3(-1, 0.2, 0.35),
+    aerea: new Vector3(-0.2, 0.95, 1),
+  },
+  'cocina-L': {
+    inicial: new Vector3(0.4, 0.17, 1),
+    frente: new Vector3(0, 0.1, 1),
+    lateral: new Vector3(1, 0.2, 0.3),
+    aerea: new Vector3(0.2, 0.95, 1),
+  },
 };
 
 const formatoCm = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 1 });
 
-/** Caja con UV en cm / TESELA, para que la veta y el grano no se estiren. */
-function caja(w: number, h: number, d: number): BoxGeometry {
-  const g = new BoxGeometry(w * S, h * S, d * S);
-  const uv = g.getAttribute('uv');
-  const lados: [number, number][] = [
-    [d, h],
-    [d, h],
-    [w, d],
-    [w, d],
-    [w, h],
-    [w, h],
-  ];
-  for (let cara = 0; cara < 6; cara++) {
-    for (let k = 0; k < 4; k++) {
-      const i = cara * 4 + k;
-      uv.setXY(i, (uv.getX(i) * lados[cara][0]) / TESELA, (uv.getY(i) * lados[cara][1]) / TESELA);
-    }
-  }
-  return g;
-}
-
 function liberar(grupo: Group) {
   grupo.traverse((o) => {
-    if (o instanceof Mesh || o instanceof LineSegments) o.geometry.dispose();
+    if ((o instanceof Mesh || o instanceof LineSegments) && !o.userData.compartida) o.geometry.dispose();
     if (o instanceof Sprite) {
       o.material.map?.dispose();
       o.material.dispose();
@@ -111,125 +121,178 @@ function liberar(grupo: Group) {
 function etiqueta(texto: string, altoM: number): Sprite {
   const c = document.createElement('canvas');
   const x = c.getContext('2d')!;
-  const fuente = '600 56px Montserrat, "Helvetica Neue", Arial, sans-serif';
+  const fuente = '600 56px "Montserrat Variable", Montserrat, "Helvetica Neue", Arial, sans-serif';
   x.font = fuente;
   const ancho = Math.ceil(x.measureText(texto).width) + 36;
   c.width = ancho;
   c.height = 84;
   x.font = fuente;
-  x.fillStyle = 'rgba(255,255,255,0.92)';
+  x.fillStyle = 'rgba(255,255,255,0.94)';
   x.fillRect(0, 0, ancho, 84);
   x.fillStyle = '#000000';
   x.textBaseline = 'middle';
   x.fillText(texto, 18, 44);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
-  const s = new Sprite(new SpriteMaterial({ map: t, depthTest: false }));
+  const s = new Sprite(new SpriteMaterial({ map: t, depthTest: false, toneMapped: false }));
   s.renderOrder = 10;
   s.scale.set((altoM * ancho) / 84, altoM, 1);
   return s;
 }
 
+/** Hacia dónde corre la veta: parada en frentes y costados, a lo largo en lo que va acostado. */
+function vetaDe(p: Pieza): 'x' | 'y' | 'z' {
+  const acostada = p.tipo === 'cubierta' || p.tipo === 'zocalo' || (p.tipo === 'repisa' || p.tipo === 'casco' ? p.h < Math.min(p.w, p.d) : false);
+  if (!acostada) return 'y';
+  return p.w >= p.d ? 'x' : 'z';
+}
+
+export type OpcionesEscena = {
+  nivel: Nivel;
+  /** Avisa si el visor bajó solo a calidad liviana, para que el selector lo muestre. */
+  alCambiarNivel?: (n: Nivel) => void;
+};
+
 export class Escena {
   private renderer: WebGLRenderer;
   private escena = new Scene();
-  private camara = new PerspectiveCamera(38, 1, 0.05, 60);
+  private camara = new PerspectiveCamera(FOV, 1, 0.05, 60);
   private controles: OrbitControls;
-  private luz = new DirectionalLight(0xfff6ea, 2.4);
+  private luz = new DirectionalLight();
+  private relleno = new HemisphereLight(0xffffff, 0xe4dccf, RELLENO.moviendo);
   private mueble = new Group();
   private entorno = new Group();
   private cotas = new Group();
+  private refinado: Refinado | null = null;
+  private nivel: Nivel;
+  private alCambiarNivel?: (n: Nivel) => void;
+  private medidor = new MedidorDeGiro();
+
+  private modelo: Modelo | null = null;
   private movibles: Movible[] = [];
   private medidas = { ancho: 1, alto: 1, fondo: 1 };
   private centro = { x: 0, z: 0 };
   private objetivo = new Vector3();
+  private radio = 1;
   private abierto = 0;
   private objetivoAbierto = 0;
-  private viaje: { desde: Vector3; hasta: Vector3; t: number } | null = null;
-  private pendiente = false;
+  private viaje: { desde: Vector3; hasta: Vector3; miraDesde: Vector3; miraHasta: Vector3; t: number } | null = null;
+  /** La manilla que se muestra de cerca y hacia dónde mira su puerta. */
+  private lugarManilla: { punto: Vector3; normal: Vector3 } | null = null;
+  private vistaActual: VistaCamara | 'libre' = 'inicial';
+
+  private sucio = true;
+  private toma = 0;
+  private tomaLenta = false;
+  private agendado = 0;
   private ultimo = 0;
   private tipoActual = '';
   private observador: ResizeObserver;
   private quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  constructor(private host: HTMLElement) {
-    this.renderer = new WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.renderer.toneMapping = NeutralToneMapping;
+  constructor(
+    private host: HTMLElement,
+    { nivel, alCambiarNivel }: OpcionesEscena,
+  ) {
+    this.nivel = nivel;
+    this.alCambiarNivel = alCambiarNivel;
+    instalarTono();
+    this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.toneMapping = CustomToneMapping;
     this.renderer.toneMappingExposure = 1;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
+    // Las sombras se calculan solo cuando algo cambia: girar la vista no las recalcula.
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.prepend(this.renderer.domElement);
 
-    this.escena.background = new Color('#e4e5e7');
-    const pmrem = new PMREMGenerator(this.renderer);
-    this.escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.escena.environmentIntensity = 0.4;
-    pmrem.dispose();
+    const ambiente = crearAmbiente(this.renderer);
+    prepararMateriales({ mascaras: dibujarMascaras(this.renderer, nivel), ambiente, nivel });
+    this.escena.background = new Color('#dddad4');
+    this.escena.environment = ambiente;
+    this.escena.environmentIntensity = 0.22;
 
-    this.escena.add(new HemisphereLight(0xffffff, 0xcfc8bd, 0.35));
     this.luz.castShadow = true;
-    this.luz.shadow.mapSize.set(2048, 2048);
+    const lado = nivel === 'alta' ? 2048 : 1024;
+    this.luz.shadow.mapSize.set(lado, lado);
     this.luz.shadow.bias = -0.0004;
-    this.luz.shadow.normalBias = 0.02;
-    this.luz.shadow.radius = 3;
-    this.escena.add(this.luz, this.luz.target, this.mueble, this.entorno, this.cotas);
+    this.luz.shadow.normalBias = 0.012;
+    this.luz.shadow.radius = 4;
+    this.escena.add(this.luz, this.luz.target, this.relleno, this.mueble, this.entorno, this.cotas);
     this.cotas.visible = false;
 
     this.controles = new OrbitControls(this.camara, this.renderer.domElement);
     this.controles.enableDamping = true;
     this.controles.dampingFactor = 0.12;
-    this.controles.maxPolarAngle = Math.PI / 2 - 0.04;
+    this.controles.maxPolarAngle = Math.PI / 2 - 0.03;
     this.controles.enablePan = false;
     this.controles.addEventListener('change', this.pedir);
+    this.controles.addEventListener('start', this.alTomar);
 
+    this.ponerNivel(nivel);
     this.observador = new ResizeObserver(() => this.ajustarTamano());
     this.observador.observe(host);
     this.ajustarTamano();
   }
 
+  get calidad(): Nivel {
+    return this.nivel;
+  }
+
+  /** Alta o liviana. Las texturas quedan como al abrir; cambian la nitidez y el afinado de sombras. */
+  ponerNivel(nivel: Nivel) {
+    this.nivel = nivel;
+    this.renderer.setPixelRatio(nivel === 'alta' ? Math.min(devicePixelRatio, 2) : 1);
+    if (nivel === 'alta') {
+      this.refinado ??= new Refinado(this.renderer);
+      this.tomaLenta = false;
+    } else {
+      this.refinado?.liberar();
+      this.refinado = null;
+    }
+    this.ajustarTamano();
+  }
+
   /** Reemplaza el mueble. Si cambia el tipo de mueble, la cámara vuelve a la vista inicial. */
   mostrar(m: Modelo) {
+    this.modelo = m;
+    this.pedirManilla(m.tirador?.modelo);
     liberar(this.mueble);
     this.movibles = [];
+    this.lugarManilla = null;
     const cajas = [...m.piezas, ...(m.huecos ?? [])];
-    const xs = cajas.flatMap((p) => [p.x, p.x + p.w]);
-    const ys = cajas.map((p) => p.y + p.h);
-    const zs = cajas.flatMap((p) => [p.z, p.z + p.d]);
-    const ancho = Math.max(...xs);
-    const alto = Math.max(...ys);
-    const fondo = Math.max(...zs);
+    const ancho = Math.max(...cajas.map((p) => p.x + p.w));
+    const alto = Math.max(...cajas.map((p) => p.y + p.h));
+    const fondo = Math.max(...cajas.map((p) => p.z + p.d));
     this.medidas = { ancho, alto, fondo };
     this.centro = { x: ancho / 2, z: fondo / 2 };
 
-    for (const p of m.piezas) this.agregarPieza(p, m);
-    for (const h of m.huecos ?? []) this.agregarHueco(h);
+    const esCocina = m.piezas.some((p) => p.tipo === 'cubierta');
+    this.armarMueble(m);
+    if (esCocina) this.armarEquipos(m);
     this.aplicarApertura();
-    this.armarEntorno(m.muros);
+    liberar(this.entorno);
+    armarSala(this.entorno, this.medidas, m.muros === 'L', this.X, this.Z);
     this.armarCotas();
 
-    const radio = 0.5 * Math.hypot(ancho, alto, fondo) * S;
-    const sombra = this.luz.shadow.camera;
-    sombra.left = sombra.bottom = -radio * 1.6;
-    sombra.right = sombra.top = radio * 1.6;
-    sombra.near = 0.1;
-    sombra.far = radio * 8 + 6;
-    sombra.updateProjectionMatrix();
-
-    const tipo = `${m.muros}-${m.piezas.some((p) => p.tipo === 'cubierta') ? 'cocina' : 'closet'}`;
+    this.radio = 0.5 * Math.hypot(ancho, alto, fondo) * S;
     this.objetivo.set(0, (alto / 2) * S, 0);
-    this.luz.target.position.copy(this.objetivo);
-    this.luz.position.copy(this.objetivo).add(new Vector3(1.5, 2.6, 2.3).multiplyScalar(Math.max(1, radio)));
+    this.enfocarSombras(this.objetivo, this.radio * 1.9);
+    // En L no se puede mirar desde detrás del muro izquierdo.
+    this.controles.minAzimuthAngle = m.muros === 'L' ? -0.12 : -1.45;
+    this.controles.maxAzimuthAngle = 1.45;
+
+    const tipo = `${m.muros}-${esCocina ? 'cocina' : 'closet'}`;
     if (tipo !== this.tipoActual) {
       this.tipoActual = tipo;
       this.vista('inicial', false);
-    } else {
+    } else if (this.vistaActual === 'libre') {
       const direccion = this.camara.position.clone().sub(this.controles.target).normalize();
       this.controles.target.copy(this.objetivo);
-      this.camara.position.copy(this.objetivo).addScaledVector(direccion, this.distancia());
+      this.camara.position.copy(this.objetivo).addScaledVector(direccion, this.distancia(direccion));
       this.controles.update();
-    }
+    } else this.vista(this.vistaActual, false);
     this.pedir();
   }
 
@@ -248,30 +311,76 @@ export class Escena {
   }
 
   vista(v: VistaCamara, animar = true) {
-    const hasta = this.objetivo.clone().addScaledVector(DIRECCIONES[v], this.distancia());
-    this.controles.target.copy(this.objetivo);
+    this.vistaActual = v;
+    let mira = this.objetivo;
+    let hasta: Vector3;
+    if (v === 'manilla' && this.lugarManilla) {
+      const { punto, normal } = this.lugarManilla;
+      mira = punto;
+      const costado = new Vector3(0, 1, 0).cross(normal);
+      hasta = normal.clone().addScaledVector(costado, 0.62).add(new Vector3(0, 0.32, 0)).normalize();
+      hasta.multiplyScalar(this.distanciaManilla() / Math.min(1, this.camara.aspect)).add(punto);
+      this.enfocarSombras(punto, 0.7);
+    } else {
+      this.enfocarSombras(this.objetivo, this.radio * 1.9);
+      const d = this.direcciones[v === 'manilla' ? 'inicial' : v].clone().normalize();
+      hasta = mira.clone().addScaledVector(d, this.distancia(d));
+    }
+    this.controles.minDistance = 0.3;
+    this.controles.maxDistance = this.distancia(this.direcciones.frente) * 1.7;
     if (!animar || this.quieto) {
       this.viaje = null;
+      this.controles.target.copy(mira);
       this.camara.position.copy(hasta);
       this.controles.update();
     } else {
-      this.viaje = { desde: this.camara.position.clone(), hasta, t: 0 };
+      this.viaje = { desde: this.camara.position.clone(), hasta, miraDesde: this.controles.target.clone(), miraHasta: mira.clone(), t: 0 };
     }
     this.pedir();
   }
 
-  /** Imagen de la vista actual (para la imagen de respaldo y la propuesta). */
-  captura(): string {
-    this.renderer.render(this.escena, this.camara);
-    return this.renderer.domElement.toDataURL('image/jpeg', 0.86);
+  /** Imagen de la vista actual, afinada y al tamaño pedido (para guardar el diseño y para la imagen de respaldo). */
+  captura(ancho = 1600, alto = 1200, tomas = this.nivel === 'alta' ? 48 : 16): HTMLCanvasElement {
+    const { clientWidth: w, clientHeight: h } = this.host;
+    const razon = this.renderer.getPixelRatio();
+    const refinado = new Refinado(this.renderer);
+    const { aspect, position } = this.camara;
+    const antes = position.clone();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(ancho, alto, false);
+    this.camara.aspect = ancho / alto;
+    this.camara.updateProjectionMatrix();
+    if (this.vistaActual !== 'libre' && this.vistaActual !== 'manilla') {
+      const d = this.camara.position.clone().sub(this.controles.target).normalize();
+      this.camara.position.copy(this.controles.target).addScaledVector(d, this.distancia(d));
+      this.camara.updateMatrixWorld();
+    }
+    refinado.tamano(ancho, alto);
+    for (let i = 0; i < tomas; i++) {
+      this.iluminar(i);
+      refinado.agregar(this.escena, this.camara, i);
+    }
+    refinado.mostrar(1);
+    const lienzo = document.createElement('canvas');
+    lienzo.width = ancho;
+    lienzo.height = alto;
+    lienzo.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0);
+    refinado.liberar();
+    this.renderer.setPixelRatio(razon);
+    this.renderer.setSize(w, h, false);
+    this.camara.aspect = aspect;
+    this.camara.position.copy(antes);
+    this.camara.updateProjectionMatrix();
+    this.pedir();
+    return lienzo;
   }
 
   destruir() {
+    cancelAnimationFrame(this.agendado);
     this.observador.disconnect();
     this.controles.dispose();
-    liberar(this.mueble);
-    liberar(this.entorno);
-    liberar(this.cotas);
+    for (const g of [this.mueble, this.entorno, this.cotas]) liberar(g);
+    this.refinado?.liberar();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
@@ -282,37 +391,89 @@ export class Escena {
   private Y = (y: number) => y * S;
   private Z = (z: number) => (this.centro.z - z) * S;
 
-  private distancia(): number {
-    const { ancho, alto, fondo } = this.medidas;
-    const radio = 0.5 * Math.hypot(ancho, alto, fondo) * S;
-    const vertical = (this.camara.fov * Math.PI) / 360;
-    const horizontal = Math.atan(Math.tan(vertical) * this.camara.aspect);
-    return (radio / Math.sin(Math.min(vertical, horizontal))) * 1.02;
+  private get direcciones() {
+    if (this.tipoActual.endsWith('closet')) return DIRECCIONES.closet;
+    return DIRECCIONES[this.modelo?.muros === 'L' ? 'cocina-L' : 'cocina'];
   }
 
-  private materialDe(p: Pieza, m: Modelo) {
+  private distancia(direccion: Vector3): number {
+    const { ancho, alto, fondo } = this.medidas;
+    const margen = this.cotas.visible ? MARGEN - 0.16 : MARGEN;
+    return distanciaPara(new Vector3(ancho, alto, fondo).multiplyScalar(S), direccion, FOV, this.camara.aspect, margen);
+  }
+
+  /** Una perilla se mira de más cerca que una barra de 20 cm. */
+  private distanciaManilla(): number {
+    const g = manilla(this.modelo?.tirador?.modelo ?? '');
+    if (!g) return 0.6;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const largo = g.boundingBox!.max.x - g.boundingBox!.min.x;
+    return 0.3 + largo * 1.7;
+  }
+
+  private pedirManilla(modelo: string | undefined) {
+    if (!modelo || manilla(modelo)) return;
+    void bajarManilla(modelo).then((lista) => {
+      if (lista && this.modelo?.tirador?.modelo === modelo) this.mostrar(this.modelo);
+    });
+  }
+
+  private materialDe(p: Pieza, m: Modelo): Material {
     if (p.tipo === 'cubierta') return materialCubierta(m.cubierta ?? CUBIERTA_POR_DEFECTO);
     if (p.tipo === 'barra') return materialMetal();
     if (p.id.endsWith('-fondo')) return materialFondo();
-    return materialMelamina(m.color);
+    const frentes = p.id.startsWith('aereo') ? (m.colorAereos ?? m.color) : m.color;
+    // El zócalo va con las puertas; los cajones quedan adentro del clóset, así que van con el cuerpo.
+    const esFrente = p.tipo === 'puerta' || p.tipo === 'zocalo';
+    return materialMelamina(esFrente ? frentes : (m.colorCuerpo ?? frentes));
   }
 
-  private agregarPieza(p: Pieza, m: Modelo) {
-    const malla = new Mesh(caja(p.w, p.h, p.d), this.materialDe(p, m));
-    malla.castShadow = true;
-    malla.receiveShadow = true;
-    const centro = new Vector3(this.X(p.x + p.w / 2), this.Y(p.y + p.h / 2), this.Z(p.z + p.d / 2));
+  private armarMueble(m: Modelo) {
+    const tirador = m.tirador ?? TIRADOR_POR_DEFECTO;
+    // Lo que no se mueve se junta por material: son muchas piezas y así se dibujan de una vez.
+    const fijas = new Map<Material, BufferGeometry[]>();
+    const lugar = lugarLavaplatos(m.piezas);
 
-    if (!p.abre) {
-      malla.position.copy(centro);
-      this.mueble.add(malla);
-      return;
+    for (const p of m.piezas) {
+      if (lugar && p.id === lugar.techo) continue; // la cubeta pasa por ahí
+      const material = this.materialDe(p, m);
+      const opciones = { veta: vetaDe(p), corrimiento: p.tipo === 'cubierta' ? ([p.x * S, 0] as [number, number]) : corrimientoDe(p.id) };
+      if (!p.abre) {
+        const g =
+          lugar?.cubierta === p.id
+            ? // La cubierta con el lavaplatos se corta acostada: su alto pasa a ser el espesor.
+              placaConHueco(p.w, p.d, p.h, { x: lugar.x - p.x, y: p.d - (lugar.z - p.z), w: lugar.w, h: lugar.d, radio: 2 }, {
+                ...opciones,
+                veta: opciones.veta === 'x' ? 'x' : 'y',
+              }).rotateX(-Math.PI / 2)
+            : placa(p.w, p.h, p.d, opciones);
+        g.translate(this.X(p.x + p.w / 2), this.Y(p.y + p.h / 2), this.Z(p.z + p.d / 2));
+        fijas.set(material, [...(fijas.get(material) ?? []), g]);
+      } else this.agregarFrente(p, material, tirador, opciones.corrimiento);
     }
+    for (const [material, partes] of fijas) {
+      const malla = new Mesh(mergeGeometries(partes), material);
+      malla.castShadow = malla.receiveShadow = true;
+      this.mueble.add(malla);
+      for (const g of partes) g.dispose();
+    }
+  }
 
-    // Puertas y cajones cuelgan de un pivote para poder abrirlos.
-    const pivote = new Group();
-    const deFrente = p.d <= p.w; // la cara grande mira al frente; si no, mira a la derecha (muro B)
+  /** Puertas y cajones cuelgan de un pivote para poder abrirlos. */
+  private agregarFrente(original: Pieza, material: Material, tirador: Tirador, corrimiento: [number, number]) {
+    const deFrente = original.d <= original.w; // la cara grande mira al frente; si no, mira a la derecha (muro B)
+    const p = frentePara(original, deFrente, tirador);
+    const hueco = calado(original, deFrente, tirador);
+    const geo = hueco
+      ? placaConHueco(deFrente ? p.w : p.d, p.h, deFrente ? p.d : p.w, hueco, { corrimiento })
+      : // Un milímetro menos por lado: la sombra entre puertas se nota también en las maderas oscuras.
+        placa(p.w - (deFrente ? JUNTA : 0), p.h - JUNTA, p.d - (deFrente ? 0 : JUNTA), { corrimiento });
+    if (hueco && !deFrente) geo.rotateY(Math.PI / 2);
+    const malla = new Mesh(geo, material);
+    malla.castShadow = malla.receiveShadow = true;
+    const centro = new Vector3(this.X(p.x + p.w / 2), this.Y(p.y + p.h / 2), this.Z(p.z + p.d / 2));
     const normal = deFrente ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0);
+    const pivote = new Group();
     let base = centro.clone();
     const movible: Movible = { pivote, base };
 
@@ -339,29 +500,41 @@ export class Escena {
     pivote.position.copy(base);
     malla.position.copy(centro).sub(base);
     pivote.add(malla);
-    const tirador = armarTirador(p, deFrente, m.tirador ?? TIRADOR_POR_DEFECTO);
-    if (tirador) {
-      tirador.position.set(this.X(deFrente ? p.x : p.x + p.w), 0, this.Z(p.z)).sub(base);
-      pivote.add(tirador);
+    const armado = armarTirador(original, deFrente, tirador, manilla(tirador.modelo));
+    const origen = new Vector3(this.X(deFrente ? original.x : original.x + original.w), 0, this.Z(original.z));
+    if (armado) {
+      armado.position.copy(origen).sub(base);
+      pivote.add(armado);
     }
+    this.anotarManilla(original, deFrente, origen, normal);
     this.mueble.add(pivote);
     if (movible.angulo !== undefined || movible.desplazamiento) this.movibles.push(movible);
   }
 
-  /** Silueta del refrigerador o la cocina de pie, con su nombre. */
-  private agregarHueco(h: Hueco) {
-    const margen = 2;
-    const g = caja(h.w - 2 * margen, h.h, h.d - margen);
-    const silueta = new Mesh(g, materialHueco);
-    const centro = new Vector3(this.X(h.x + h.w / 2), this.Y(h.h / 2), this.Z(h.z + margen + (h.d - margen) / 2));
-    silueta.position.copy(centro);
-    const bordes = new LineSegments(new EdgesGeometry(g), lineaHueco);
-    bordes.position.copy(centro);
-    // Mismo tamaño de letra que las cotas, para que se lea también en el celular.
-    const { ancho, alto, fondo } = this.medidas;
-    const nombre = etiqueta(NOMBRE_HUECO[h.tipo], Math.max(0.07, Math.hypot(ancho, alto, fondo) * S * 0.045));
-    nombre.position.set(centro.x, this.Y(Math.min(h.h / 2, 60)), this.Z(h.z + margen));
-    this.mueble.add(silueta, bordes, nombre);
+  /** La manilla para mirar de cerca: la más cercana al centro del mueble entre las que miran al frente. */
+  private anotarManilla(p: Pieza, deFrente: boolean, origen: Vector3, normal: Vector3) {
+    if (!deFrente || (p.abre === 'tira' && p.z < 2.5) || p.y >= 140) return;
+    const { u, y } = lugarParaMirar(p, deFrente, this.modelo?.tirador ?? TIRADOR_POR_DEFECTO);
+    const punto = new Vector3(origen.x + u * S, y * S, origen.z);
+    if (!this.lugarManilla || Math.abs(punto.x) < Math.abs(this.lugarManilla.punto.x)) this.lugarManilla = { punto, normal };
+  }
+
+  private armarEquipos(m: Modelo) {
+    const poner = (g: Group, x: number, z: number, deLado = false) => {
+      g.position.set(this.X(x), 0, this.Z(z));
+      if (deLado) g.rotation.y = Math.PI / 2;
+      this.mueble.add(g);
+    };
+    const conAereos = m.piezas.some((p) => p.id.startsWith('aereo'));
+    for (const h of m.huecos ?? []) {
+      if (h.tipo === 'refrigerador') poner(refrigerador(h.w, h.h, h.d), h.x, h.z);
+      else {
+        poner(cocinaDePie(h.w, h.d), h.x, h.z);
+        if (conAereos) poner(campana(h.w, h.d), h.x, h.z);
+      }
+    }
+    const l = lugarLavaplatos(m.piezas);
+    if (l) poner(lavaplatos(), l.x, l.z, l.deLado);
   }
 
   private aplicarApertura() {
@@ -373,37 +546,12 @@ export class Escena {
     }
   }
 
-  private armarEntorno(muros: Modelo['muros']) {
-    liberar(this.entorno);
-    const { ancho, fondo } = this.medidas;
-    const altoMuro = Math.max(270, this.medidas.alto + 30);
-
-    const piso = new Mesh(new PlaneGeometry((ancho + 500) * S, (fondo + 500) * S), materialPiso());
-    piso.rotation.x = -Math.PI / 2;
-    piso.position.set(0, 0, this.Z(fondo) + ((fondo + 500) * S) / 2);
-    piso.receiveShadow = true;
-
-    const atras = new Mesh(new PlaneGeometry((ancho + 400) * S, altoMuro * S), materialMuro());
-    atras.position.set(0, (altoMuro / 2) * S, this.Z(fondo));
-    atras.receiveShadow = true;
-    this.entorno.add(piso, atras);
-
-    if (muros === 'L') {
-      const largo = (fondo + 250) * S;
-      const izquierdo = new Mesh(new PlaneGeometry(largo, altoMuro * S), materialMuro());
-      izquierdo.rotation.y = Math.PI / 2;
-      izquierdo.position.set(this.X(0), (altoMuro / 2) * S, this.Z(fondo) + largo / 2);
-      izquierdo.receiveShadow = true;
-      this.entorno.add(izquierdo);
-    }
-  }
-
   private armarCotas() {
     liberar(this.cotas);
     const { ancho, alto, fondo } = this.medidas;
     const separacion = 12;
     const tic = 4;
-    const altoTexto = Math.max(0.07, Math.hypot(ancho, alto, fondo) * S * 0.055);
+    const altoTexto = Math.max(0.07, Math.hypot(ancho, alto, fondo) * S * 0.045);
     const puntos: number[] = [];
     const linea = (a: Vector3, b: Vector3) => puntos.push(a.x, a.y, a.z, b.x, b.y, b.z);
     const v = (x: number, y: number, z: number) => new Vector3(this.X(x), this.Y(y), this.Z(z));
@@ -443,21 +591,84 @@ export class Escena {
     const { clientWidth: w, clientHeight: h } = this.host;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    const { width, height } = this.renderer.domElement;
+    this.refinado?.tamano(width, height);
     this.camara.aspect = w / h;
     this.camara.updateProjectionMatrix();
+    if (this.modelo && this.vistaActual !== 'libre') this.vista(this.vistaActual, false);
     this.pedir();
   }
 
-  private pedir = () => {
-    if (this.pendiente) return;
-    this.pendiente = true;
-    requestAnimationFrame(this.cuadro);
+  // Luz ------------------------------------------------------------------------
+
+  /** De cerca, toda la nitidez de la sombra se gasta alrededor de la manilla. */
+  private enfocarSombras(centro: Vector3, alcance: number) {
+    const c = this.luz.shadow.camera;
+    c.left = c.bottom = -alcance;
+    c.right = c.top = alcance;
+    c.near = 0.1;
+    c.far = this.radio * 8 + 6;
+    c.updateProjectionMatrix();
+    this.luz.target.position.copy(centro);
+    this.luz.shadow.normalBias = alcance < 1 ? 0.002 : 0.012;
+  }
+
+  /** Pone la luz de la toma i: las pares salen de un punto del ventanal y las impares, de un punto del cielo de la pieza. */
+  private iluminar(i: number | null) {
+    const r = Math.max(1, this.radio);
+    const lejos = r * 3.4;
+    if (i === null) {
+      this.luz.color.copy(VENTANA.color);
+      this.luz.intensity = VENTANA.fuerza;
+      this.luz.position.set(-1.5, 2.1, 2.5);
+      this.relleno.intensity = RELLENO.moviendo;
+    } else {
+      const n = Math.floor(i / 2);
+      const [a, b] = [halton(n, 2), halton(n, 3)];
+      this.relleno.intensity = RELLENO.quieto;
+      if (i % 2 === 0) {
+        this.luz.color.copy(VENTANA.color);
+        this.luz.intensity = VENTANA.fuerza * 2;
+        this.luz.position.set(-1.5, 2.1 + (a - 0.5) * 1.5, 2.5 + (b - 0.5) * 1.7);
+      } else {
+        // Reparte las direcciones en la media esfera de arriba, siempre por delante de los muros.
+        const y = Math.sqrt(1 - a * 0.98);
+        const plano = Math.sqrt(1 - y * y);
+        const giro = b * Math.PI * 2;
+        const x = Math.cos(giro) * plano;
+        this.luz.color.copy(CIELO.color);
+        this.luz.intensity = CIELO.fuerza * 2;
+        this.luz.position.set(this.modelo?.muros === 'L' ? Math.abs(x) : x, y * 0.92, Math.abs(Math.sin(giro)) * plano + 0.22);
+      }
+    }
+    // En la cocina en L el ventanal queda a la derecha: a la izquierda está el muro.
+    if (this.modelo?.muros === 'L') this.luz.position.x = Math.abs(this.luz.position.x);
+    this.luz.position.normalize().multiplyScalar(lejos).add(this.luz.target.position);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  // Cuadros --------------------------------------------------------------------
+
+  private alTomar = () => {
+    this.viaje = null;
+    this.vistaActual = 'libre';
   };
 
+  /** Algo cambió: se dibuja de nuevo y, cuando quede quieto, se afina otra vez. */
+  private pedir = () => {
+    this.sucio = true;
+    this.agendar();
+  };
+
+  private agendar() {
+    if (!this.agendado) this.agendado = requestAnimationFrame(this.cuadro);
+  }
+
   private cuadro = (ahora: number) => {
-    this.pendiente = false;
-    const dt = this.ultimo ? Math.min((ahora - this.ultimo) / 1000, 0.05) : 1 / 60;
+    this.agendado = 0;
+    const real = this.ultimo ? (ahora - this.ultimo) / 1000 : 1 / 60;
     this.ultimo = ahora;
+    const dt = Math.min(real, 0.05);
     let sigue = false;
 
     if (this.abierto !== this.objetivoAbierto) {
@@ -469,18 +680,46 @@ export class Escena {
       this.aplicarApertura();
       sigue = true;
     }
-
     if (this.viaje) {
-      this.viaje.t = Math.min(1, this.viaje.t + dt / DURACION_CAMARA);
-      const k = 1 - (1 - this.viaje.t) ** 3;
-      this.camara.position.lerpVectors(this.viaje.desde, this.viaje.hasta, k);
-      if (this.viaje.t >= 1) this.viaje = null;
+      const v = this.viaje;
+      v.t = Math.min(1, v.t + dt / DURACION_CAMARA);
+      const k = 1 - (1 - v.t) ** 3;
+      this.camara.position.lerpVectors(v.desde, v.hasta, k);
+      this.controles.target.lerpVectors(v.miraDesde, v.miraHasta, k);
+      if (v.t >= 1) this.viaje = null;
       sigue = true;
     }
-
     if (this.controles.update(dt)) sigue = true;
-    this.renderer.render(this.escena, this.camara);
-    if (sigue) this.pedir();
+
+    if (sigue || this.sucio) {
+      this.sucio = false;
+      this.toma = 0;
+      this.iluminar(null);
+      this.renderer.render(this.escena, this.camara);
+      if (sigue && this.medidor.cuadro(real) && this.nivel === 'alta') {
+        this.ponerNivel('liviana');
+        this.alCambiarNivel?.('liviana');
+      }
+      this.agendar();
+      return;
+    }
+    if (this.afinar()) this.agendar();
     else this.ultimo = 0;
   };
+
+  /** Una toma más de la vista quieta. Devuelve false cuando ya no hay nada que afinar. */
+  private afinar(): boolean {
+    if (!this.refinado || this.tomaLenta || this.toma >= TOMAS || document.hidden) return false;
+    const inicio = performance.now();
+    if (this.toma === 0) this.refinado.guardarBase(this.escena, this.camara);
+    this.iluminar(this.toma);
+    this.refinado.agregar(this.escena, this.camara, this.toma);
+    this.toma += 1;
+    const avance = (this.toma - TOMAS_ANTES_DE_MOSTRAR) / 14;
+    if (avance > 0) this.refinado.mostrar(Math.min(1, avance));
+    else this.refinado.mostrar(0);
+    // Las primeras tomas compilan materiales y no sirven para medir.
+    if (this.toma > 4 && (performance.now() - inicio) / 1000 > TOMA_LENTA) this.tomaLenta = true;
+    return !this.tomaLenta;
+  }
 }

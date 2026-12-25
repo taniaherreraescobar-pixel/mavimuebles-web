@@ -145,3 +145,11 @@ describe('filaPlanilla', () => {
     if (r.ok) expect(filaPlanilla(r.consulta)[8]).toBe('Nogal Amazónico');
   });
 });
+
+describe('columna del color con más de un color', () => {
+  it('nombra cada parte', () => {
+    const r = validarConsulta({ ...consulta, opciones: { ...consulta.opciones, color: 'roble-santana', colorCuerpo: 'blanco' } });
+    if (!r.ok) throw new Error(r.error);
+    expect(filaPlanilla(r.consulta)[8]).toBe('Roble Santana, cuerpo Blanco');
+  });
+});

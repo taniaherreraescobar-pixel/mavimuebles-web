@@ -260,3 +260,36 @@ describe('mensajeWhatsApp', () => {
     expect(sin).not.toContain('espacio para');
   });
 });
+
+describe('dos o más colores en la consulta', () => {
+  const con = (opciones: object) => validarConsulta({ ...consultaCloset, opciones: { ...consultaCloset.opciones, ...opciones } });
+  const cocinaCon = (opciones: object) =>
+    validarConsulta({ ...consultaCloset, mueble: 'cocina', opciones: { ...opcionesCocina, aereos: true, color: 'gris-grafito', ...opciones } });
+
+  it('el mensaje dice qué color va en cada parte', () => {
+    const r = cocinaCon({ colorAereos: 'blanco', colorCuerpo: 'roble-santana' });
+    if (!r.ok) throw new Error(r.error);
+    const m = mensajeWhatsApp(r.consulta);
+    expect(m).toContain('Color: Gris Grafito');
+    expect(m).toContain('Color de los aéreos: Blanco');
+    expect(m).toContain('Color del cuerpo: Roble Santana');
+  });
+
+  it('un color repetido, o de aéreos que no lleva, no viaja', () => {
+    const r = cocinaCon({ aereos: false, colorAereos: 'blanco', colorCuerpo: 'gris-grafito' });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.consulta.opciones).not.toHaveProperty('colorAereos');
+    expect(r.consulta.opciones).not.toHaveProperty('colorCuerpo');
+  });
+
+  it('el cuerpo igual a las puertas sí viaja si los aéreos son de otro color', () => {
+    const r = cocinaCon({ colorAereos: 'blanco', colorCuerpo: 'gris-grafito' });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.consulta.opciones).toMatchObject({ colorAereos: 'blanco', colorCuerpo: 'gris-grafito' });
+  });
+
+  it('rechaza un color que no existe', () => {
+    expect(con({ colorCuerpo: '=IMPORTXML("x")' }).ok).toBe(false);
+    expect(con({ colorCuerpo: 7 }).ok).toBe(false);
+  });
+});

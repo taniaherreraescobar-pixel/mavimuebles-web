@@ -1,4 +1,4 @@
-import { mensajeWhatsApp, nombreMelamina, textoCubierta, textoEspacios, validarConsulta, type Consulta } from './consulta';
+import { coloresExtra, mensajeWhatsApp, nombreMelamina, textoCubierta, textoEspacios, validarConsulta, type Consulta } from './consulta';
 import { MODELOS_TIRADOR, textoTirador, type Tirador } from './materiales';
 import type { OpcionesCloset, OpcionesCocina } from './precios';
 
@@ -42,7 +42,7 @@ function medidas(c: Consulta): string {
 
 /** Fila de la planilla "Consultas MaviMuebles", en el orden de sus columnas. */
 export function filaPlanilla(c: Consulta): (string | number)[] {
-  const color = (c.opciones as { color: string }).color;
+  const color = [nombreMelamina(c.opciones.color), ...coloresExtra(c.opciones).map((x) => `${x.parte} ${x.nombre}`)].join(', ');
   return [
     c.fecha,
     c.codigo,
@@ -52,7 +52,7 @@ export function filaPlanilla(c: Consulta): (string | number)[] {
     c.comuna,
     c.mueble === 'closet' ? 'Clóset' : 'Cocina',
     medidas(c),
-    nombreMelamina(color),
+    color,
     c.rango.min,
     c.rango.max,
     'nueva',

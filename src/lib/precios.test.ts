@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   cotizarCloset,
   cotizarCocina,
+  factorColores,
   factorCubierta,
   factorMelamina,
   factorTirador,
@@ -150,5 +151,36 @@ describe('factores', () => {
 
   it('factorTirador: 1 para cualquier modelo', () => {
     for (const m of MODELOS_TIRADOR) expect(factorTirador({ modelo: m.clave, acabado: 'cobre' })).toBe(1);
+  });
+});
+
+describe('dos o más colores', () => {
+  const cl: OpcionesCloset = { anchoCm: 200, altoCm: 240, fondoCm: 60, puertas: 'batientes', cajones: 2, color: 'blanco', espesor: 15, tirador: TIRADOR_POR_DEFECTO };
+  const co: OpcionesCocina = { forma: 'lineal', muroACm: 300, muroBCm: 200, aereos: true, color: 'blanco', cubierta: CUBIERTA_POR_DEFECTO, tirador: TIRADOR_POR_DEFECTO };
+
+  it('con un solo color, el recargo es el de siempre', () => {
+    expect(factorColores({ color: 'roble-santana' })).toBe(factorMelamina('roble-santana'));
+    expect(factorColores({ color: 'roble-santana', colorCuerpo: 'roble-santana' })).toBeCloseTo(factorMelamina('roble-santana'));
+  });
+
+  it('con cuerpo y puertas distintos se usa el promedio de los dos recargos', () => {
+    expect(factorColores({ color: 'roble-santana', colorCuerpo: 'blanco' })).toBeCloseTo((1.18 + 1) / 2);
+  });
+
+  it('los aéreos promedian con los muebles bajos, y ese promedio con el cuerpo', () => {
+    expect(factorColores({ color: 'gris-grafito', colorAereos: 'blanco' })).toBeCloseTo((1.15 + 1) / 2);
+    expect(factorColores({ color: 'gris-grafito', colorAereos: 'blanco', colorCuerpo: 'blanco' })).toBeCloseTo((1.075 + 1) / 2);
+  });
+
+  it('un cuerpo blanco abarata un clóset de madera, y no mueve uno blanco', () => {
+    const madera = cotizarCloset({ ...cl, color: 'roble-santana' });
+    const mixto = cotizarCloset({ ...cl, color: 'roble-santana', colorCuerpo: 'blanco' });
+    expect(mixto.max).toBeLessThan(madera.max);
+    expect(cotizarCloset({ ...cl, colorCuerpo: 'blanco' })).toEqual(cotizarCloset(cl));
+  });
+
+  it('sin muebles aéreos, su color no cambia el precio', () => {
+    const o = { ...co, aereos: false };
+    expect(cotizarCocina({ ...o, colorAereos: 'roble-santana' })).toEqual(cotizarCocina(o));
   });
 });

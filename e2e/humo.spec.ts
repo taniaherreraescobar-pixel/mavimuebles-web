@@ -125,8 +125,8 @@ test('al volver atrás al diseñador, el precio y el mensaje corresponden a lo q
   await ancho.fill('280');
   await ancho.blur();
   await page.locator('label:has(input[name="puertas"][value="correderas"])').click();
-  // Un modelo distinto del que viene marcado, para comprobar que también se relee la lista al volver.
-  await page.locator('select[name="modeloTirador"]').selectOption('arco');
+  // Un modelo distinto del que viene marcado, para comprobar que también se relee al volver.
+  await elegir(page, 'modeloTirador', 'arco');
   await elegir(page, 'acabadoTirador', 'negro-mate');
   const rango = page.locator('[data-rango]').first();
   await expect(rango).not.toHaveText('');
@@ -182,7 +182,7 @@ test('la cocina viaja con sus materiales reales', async ({ page }) => {
   await elegir(page, 'colorCocina', 'roble-santana');
   await page.locator('select[name="lineaCubierta"]').selectOption('cuarzo');
   await elegir(page, 'disenoCubierta', 'calacatta-soft');
-  await page.locator('select[name="modeloTirador"]').selectOption('boton-redondo');
+  await elegir(page, 'modeloTirador', 'boton-redondo');
   await elegir(page, 'acabadoTirador', 'cobre');
 
   const texto = await enviarConsulta(page);
@@ -199,7 +199,7 @@ test('los selectores de materiales caben en el celular y avisan las formas refer
 
   await elegir(page, 'mueble', 'cocina');
   await page.locator('select[name="lineaCubierta"]').selectOption('fintop-plus-30');
-  await page.locator('select[name="modeloTirador"]').selectOption('concha-clasica');
+  await elegir(page, 'modeloTirador', 'concha-clasica');
   for (const familia of ['unicolor', 'madera', 'diseno']) await elegir(page, 'colorCocinaFamilia', familia);
   expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
   // Los cuarzos traen los nombres más largos ("Green Apple Pulido").
@@ -207,11 +207,46 @@ test('los selectores de materiales caben en el celular y avisan las formas refer
   await expect(page.getByText('Green Apple Pulido')).toBeVisible();
   expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
 
-  await page.locator('select[name="modeloTirador"]').selectOption('milano');
+  await elegir(page, 'modeloTirador', 'milano');
   await expect(nota).toBeVisible();
-  await page.locator('select[name="modeloTirador"]').selectOption('tirador-oculto');
+  await elegir(page, 'modeloTirador', 'tirador-oculto');
   await expect(nota).toBeHidden();
   await expect(page.locator('input[name="acabadoTirador"]').first()).toBeHidden();
+});
+
+test('una cocina con aéreos y cuerpo de otro color viaja completa, y el precio usa el promedio', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
+  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+  await page.goto('/disena-tu-mueble/');
+  await elegir(page, 'mueble', 'cocina');
+  await elegir(page, 'colorCocina', 'gris-grafito');
+  const rango = page.locator('[data-rango]').first();
+  const unColor = await rango.textContent();
+  const casilla = page.locator('label:has(input[name="colorCocinaAereosOtro"])');
+  await casilla.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await casilla.click();
+  await elegir(page, 'colorCocinaAereos', 'blanco');
+  await expect(rango).not.toHaveText(unColor!);
+  const texto = await enviarConsulta(page);
+  expect(texto).toContain('Color: Gris Grafito');
+  expect(texto).toContain('Color de los aéreos: Blanco');
+});
+
+test('el diseñador muestra las 18 manillas con dibujo y guarda la imagen del diseño', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.goto('/disena-tu-mueble/');
+  const dibujos = page.locator('.manilla img');
+  await expect(dibujos).toHaveCount(18);
+  await dibujos.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => dibujos.evaluateAll((l) => (l as HTMLImageElement[]).filter((i) => i.complete && !i.naturalWidth).length)).toBe(0);
+  const guardar = page.getByRole('button', { name: 'Guardar imagen' });
+  await expect(guardar).toBeVisible({ timeout: 20_000 });
+  // Sin menú de compartir, como en el computador: baja el archivo.
+  await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
+  const bajada = page.waitForEvent('download');
+  await guardar.click();
+  expect((await bajada).suggestedFilename()).toBe('mavimuebles-closet.jpg');
 });
 
 test('Clósets y Cocinas muestran las 49 melaminas reales por familia y las cubiertas Fintop y de cuarzo', async ({ page }) => {

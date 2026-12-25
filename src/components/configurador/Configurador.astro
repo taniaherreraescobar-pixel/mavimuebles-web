@@ -30,6 +30,7 @@ const medidasCocina = [
           <button type="button" class="control" data-vista="frente">Frente</button>
           <button type="button" class="control" data-vista="lateral">Lateral</button>
           <button type="button" class="control" data-vista="aerea">Aérea</button>
+          <button type="button" class="control" data-vista="manilla">Manilla</button>
         </div>
         <img
           class="visor__respaldo"
@@ -46,7 +47,9 @@ const medidasCocina = [
 
       <div class="barra" data-barra hidden>
         <button type="button" class="control" aria-pressed="false" data-accion="abrir">Abrir puertas</button>
-        <button type="button" class="control" aria-pressed="false" data-accion="cotas">Cotas</button>
+        <button type="button" class="control" aria-pressed="false" data-accion="cotas">Medidas</button>
+        <button type="button" class="control" data-accion="guardar">Guardar imagen</button>
+        <button type="button" class="control" aria-pressed="false" data-accion="calidad">Calidad alta</button>
       </div>
 
       <div class="precio precio--escenario" aria-live="polite" aria-atomic="true">
@@ -114,7 +117,13 @@ const medidasCocina = [
           </div>
         </fieldset>
 
-        <SelectorMelamina nombre="colorCloset" elegida={closet.color} />
+        <SelectorMelamina nombre="colorCloset" titulo="Color" elegida={closet.color} />
+        <div class="otro">
+          <label class="casilla"><input type="checkbox" name="colorClosetCuerpoOtro" /><span>Interior y costados de otro color</span></label>
+          <div data-otro-color="colorClosetCuerpo" hidden>
+            <SelectorMelamina nombre="colorClosetCuerpo" titulo="Interior y costados" elegida={closet.color} nota={false} />
+          </div>
+        </div>
       </div>
 
       <div class="grupo" data-opciones="cocina" hidden>
@@ -150,9 +159,22 @@ const medidasCocina = [
           <p class="medida__aviso" data-aviso-espacio="refrigerador" role="status" hidden>No cabe en este muro. Alarga el muro principal.</p>
           <label class="casilla"><input type="checkbox" name="cocinaPie" checked={espacios.cocina} /><span>Espacio para la cocina (60 cm)</span></label>
           <p class="medida__aviso" data-aviso-espacio="cocina" role="status" hidden>No cabe en este muro. Alarga el muro principal o quita el espacio del refrigerador.</p>
+          <p class="opcion__nota">El refrigerador, la cocina, la campana y el lavaplatos se dibujan de referencia: no van incluidos.</p>
         </fieldset>
 
-        <SelectorMelamina nombre="colorCocina" elegida={cocina.color} />
+        <SelectorMelamina nombre="colorCocina" titulo="Color" elegida={cocina.color} />
+        <div class="otro">
+          <label class="casilla" data-solo-aereos><input type="checkbox" name="colorCocinaAereosOtro" /><span>Muebles aéreos de otro color</span></label>
+          <div data-solo-aereos>
+            <div data-otro-color="colorCocinaAereos" hidden>
+              <SelectorMelamina nombre="colorCocinaAereos" titulo="Muebles aéreos" elegida={cocina.color} nota={false} />
+            </div>
+          </div>
+          <label class="casilla"><input type="checkbox" name="colorCocinaCuerpoOtro" /><span>Interior y costados de otro color</span></label>
+          <div data-otro-color="colorCocinaCuerpo" hidden>
+            <SelectorMelamina nombre="colorCocinaCuerpo" titulo="Interior y costados" elegida={cocina.color} nota={false} />
+          </div>
+        </div>
 
         <SelectorCubierta elegida={cocina.cubierta} />
       </div>
@@ -346,8 +368,19 @@ const medidasCocina = [
   }
 
   .grupo[hidden],
-  .medida[hidden] {
+  .medida[hidden],
+  [data-solo-aereos][hidden] {
     display: none;
+  }
+
+  .otro {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: -0.75rem;
+  }
+
+  .otro > div:not([hidden]) {
+    padding-bottom: 1rem;
   }
 
   .medida__fila label {

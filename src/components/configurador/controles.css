@@ -143,12 +143,23 @@
   background: repeating-linear-gradient(135deg, #eeefef 0 5px, #c4c7cb 5px 7px);
 }
 
-/* Mármoles y travertinos: dos vetas diagonales, del mismo color que en el 3D. */
+/* Maderas: la misma veta que dibuja el 3D, encima de su tono. */
+.configurador .muestra__chip--madera {
+  background: url('/img/madera.webp') center / 130% auto, var(--muestra);
+}
+
+/* Mármoles y travertinos: las mismas vetas del 3D, en su color. */
 .configurador .muestra__chip--vetas {
-  background:
-    linear-gradient(118deg, transparent 38%, var(--veta) 40%, transparent 43%),
-    linear-gradient(132deg, transparent 63%, var(--veta) 64.5%, transparent 66.5%),
-    var(--muestra);
+  position: relative;
+  overflow: hidden;
+}
+
+.configurador .muestra__chip--vetas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--veta);
+  mask: url('/img/marmol.webp') center / cover;
 }
 
 /* Terminaciones metálicas: un brillo diagonal sobre su color. */
@@ -167,16 +178,68 @@
   font-weight: 400;
 }
 
-.configurador .opcion__elegido {
-  font-size: var(--t-xs);
-  color: var(--grafito);
+.configurador .opcion__valor {
+  font-weight: 500;
+  color: var(--texto-suave);
 }
 
-.configurador .opcion__elegido strong {
+/* Manillas: una tarjeta por modelo, con su dibujo hecho en 3D. */
+.configurador .manillas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.configurador .manilla {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.configurador .manilla input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.configurador .manilla img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.configurador .manilla input:checked + img {
+  box-shadow:
+    0 0 0 2px var(--blanco),
+    0 0 0 4px var(--negro);
+}
+
+.configurador .manilla input:focus-visible + img {
+  outline: 3px solid var(--celeste);
+  outline-offset: 5px;
+}
+
+.configurador .manilla__nombre {
+  font-size: var(--t-xs);
+  line-height: 1.25;
+}
+
+.configurador .manilla input:checked ~ .manilla__nombre {
+  font-weight: 600;
   color: var(--negro);
 }
 
-/* Listas (línea de cubierta y modelo de tirador): 16 px para que el iPhone no acerque la página al tocarlas. */
+.configurador [data-otro-color][hidden],
+.configurador fieldset[hidden] {
+  display: none;
+}
+
+/* Lista de líneas de cubierta: 16 px para que el iPhone no acerque la página al tocarlas. */
 .configurador .lista {
   width: 100%;
   max-width: 100%;

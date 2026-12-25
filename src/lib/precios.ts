@@ -9,8 +9,10 @@ export type OpcionesCloset = {
   fondoCm: number;
   puertas: 'batientes' | 'correderas';
   cajones: number;
-  /** Clave de una melamina (MELAMINAS). */
+  /** Melamina de las puertas (clave de MELAMINAS). */
   color: string;
+  /** Melamina del cuerpo (costados e interior), si es distinta de la de las puertas. */
+  colorCuerpo?: string;
   espesor: 15 | 18;
   tirador: Tirador;
 };
@@ -20,8 +22,11 @@ export type OpcionesCocina = {
   muroACm: number;
   muroBCm: number;
   aereos: boolean;
-  /** Clave de una melamina (MELAMINAS). */
+  /** Melamina de las puertas (clave de MELAMINAS). */
   color: string;
+  /** Melamina de las puertas de los aéreos y del cuerpo, si son distintas. */
+  colorAereos?: string;
+  colorCuerpo?: string;
   cubierta: Cubierta;
   tirador: Tirador;
   /** Espacios libres para el refrigerador y la cocina de pie (no llevan muebles). */
@@ -63,6 +68,16 @@ export function factorMelamina(clave: string): number {
   return m ? precios.melaminas[m.familia] : aviso('Melamina', clave);
 }
 
+/**
+ * Recargo de los colores del mueble. Con más de un color se promedia: primero las puertas de abajo con las de
+ * los aéreos, y después las puertas con el cuerpo. Con un solo color es el recargo de ese color.
+ */
+export function factorColores({ color, colorAereos, colorCuerpo }: { color: string; colorAereos?: string; colorCuerpo?: string }): number {
+  let puertas = factorMelamina(color);
+  if (colorAereos) puertas = (puertas + factorMelamina(colorAereos)) / 2;
+  return colorCuerpo ? (puertas + factorMelamina(colorCuerpo)) / 2 : puertas;
+}
+
 /** Recargo de la cubierta según su material: las 4 líneas Fintop cuestan lo mismo; el cuarzo, más. */
 export function factorCubierta(c: Cubierta): number {
   const linea = LINEAS_CUBIERTA.find((l) => l.clave === c.linea);
@@ -97,7 +112,7 @@ export function cotizarCloset(o: OpcionesCloset): Rango {
   if (o.espesor === 18) mueble *= 1 + p.espesor18;
   const total =
     (mueble + cajones * p.porCajon) *
-    factorMelamina(o.color) *
+    factorColores(o) *
     factorTirador(o.tirador);
 
   return aRango(total, p.minimo, ajustes);
@@ -118,7 +133,7 @@ export function cotizarCocina(o: OpcionesCocina, huecosCm = 0): Rango {
   const porMetro = p.bajoPorMetro + (o.aereos ? p.aereoPorMetro : 0);
   const total =
     (porMetro * metros + (enL ? p.esquinaL : 0)) *
-    factorMelamina(o.color) *
+    factorColores(o.aereos ? o : { ...o, colorAereos: undefined }) *
     factorCubierta(o.cubierta) *
     factorTirador(o.tirador);
 

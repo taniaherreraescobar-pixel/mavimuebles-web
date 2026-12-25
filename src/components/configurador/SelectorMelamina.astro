@@ -2,13 +2,16 @@
 import { type Familia, MELAMINAS, melamina } from '../../lib/materiales';
 
 interface Props {
-  /** Nombre del grupo de radios: colorCloset o colorCocina. */
+  /** Nombre del grupo de radios: colorCloset, colorCocina, colorCocinaAereos… */
   nombre: string;
   /** Clave de la melamina marcada al cargar. */
   elegida: string;
+  titulo?: string;
+  /** La nota del muestrario va una sola vez, en el color principal. */
+  nota?: boolean;
 }
 
-const { nombre, elegida } = Astro.props;
+const { nombre, elegida, titulo = 'Color', nota = true } = Astro.props;
 const FAMILIAS: { clave: Familia; nombre: string }[] = [
   { clave: 'unicolor', nombre: 'Unicolores' },
   { clave: 'madera', nombre: 'Maderas' },
@@ -18,7 +21,7 @@ const actual = melamina(elegida);
 const familiaActual = actual?.familia ?? 'unicolor';
 ---
 <fieldset class="opcion" data-selector-melamina={nombre}>
-  <legend>Color</legend>
+  <legend>{titulo}: <strong class="opcion__valor" data-elegido>{actual?.nombre}</strong></legend>
   <div class="segmentos" role="group" aria-label="Tipo de color">
     {
       FAMILIAS.map((f) => (
@@ -36,7 +39,7 @@ const familiaActual = actual?.familia ?? 'unicolor';
           <label class="muestra">
             <input type="radio" name={nombre} value={m.clave} data-nombre={m.nombre} checked={m.clave === elegida} />
             {m.hex ? (
-              <span class="muestra__chip" style={`--muestra: ${m.hex}`} />
+              <span class:list={['muestra__chip', { 'muestra__chip--madera': m.familia === 'madera' }]} style={`--muestra: ${m.hex}`} />
             ) : (
               <span class="muestra__chip muestra__chip--sin-tono" />
             )}
@@ -49,6 +52,5 @@ const familiaActual = actual?.familia ?? 'unicolor';
       </div>
     ))
   }
-  <p class="opcion__elegido">Color elegido: <strong data-elegido>{actual?.nombre}</strong></p>
-  <p class="opcion__nota">Tono referencial. El color exacto lo eliges con el muestrario.</p>
+  {nota && <p class="opcion__nota">Tono referencial. El color exacto lo eliges con el muestrario.</p>}
 </fieldset>
