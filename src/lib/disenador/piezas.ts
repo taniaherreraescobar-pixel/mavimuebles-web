@@ -1,13 +1,17 @@
-import { type Arriba, type IdFila, type Modulo, mueble } from './catalogo';
-import { ALTO_CAJON, type Diseno, ESQUINA_COCINA, esquinaDe, filasDe, largoDe } from './diseno';
+import { type Arriba, type IdFila, type Modulo, mueble, type Muro } from './catalogo';
+import {
+  ALTO_CAJON, arribaDe, DESDE_AEREO, type Diseno, ESQUINA_COCINA, esquinaDe, esSuelta, filasDe, inicioDe, ladosDe, largoDe, murosVentana, puntasDe, tapaVentana,
+} from './diseno';
 
 /**
  * De un diseño a sus piezas, en cm. El origen está abajo, a la izquierda y al frente: x crece hacia la derecha,
  * y hacia arriba y z hacia el muro del fondo. (La escena 3D invierte z.)
  */
 export type Caja = { x: number; y: number; z: number; w: number; h: number; d: number };
-/** Hacia dónde da la cara: al frente, a la derecha (muro lateral) o hacia el muro del fondo (isla). */
-export type Mira = 'frente' | 'derecha' | 'atras';
+/** Hacia dónde da la cara: al frente, a la derecha (muro izquierdo), a la izquierda (muro derecho) o hacia el muro del fondo (isla). */
+export type Mira = 'frente' | 'derecha' | 'izquierda' | 'atras';
+/** Lo que va contra un muro lateral se mira de lado: su ancho corre hacia el fondo. */
+export const deLado = (mira: Mira): boolean => mira === 'derecha' || mira === 'izquierda';
 export type TipoPieza = 'casco' | 'puerta' | 'cajon' | 'repisa' | 'barra' | 'cubierta' | 'zocalo';
 /** Qué color le toca. 'cuerpo-aereo' es el cuerpo de un aéreo: sigue al cuerpo o, si no hay, a los aéreos. */
 export type ColorPieza = 'frentes' | 'aereos' | 'cuerpo' | 'cuerpo-aereo' | 'cubierta' | 'metal' | 'fondo';
@@ -40,7 +44,10 @@ export type Armado = {
   piezas: Pieza[];
   equipos: Equipo[];
   zonas: Zona[];
-  muros: 'atras' | 'L';
+  /** El muro del fondo va siempre; los laterales, solo si el mueble se apoya en ellos. */
+  muros: { izq: boolean; der: boolean };
+  /** El hueco de cada ventana, pegado a su muro y sin espesor. */
+  ventanas: (Caja & { mira: Mira; muro: Muro })[];
   medidas: { ancho: number; alto: number; fondo: number };
 };
 
@@ -49,7 +56,6 @@ const LUZ = 0.3;
 const ALTO_BASE = 90;
 const ESPESOR_CUBIERTA = 3;
 const FONDO_AEREO = 35;
-const DESDE_AEREO = 150;
 const RETIRO_ZOCALO = 5;
 const PASILLO_ISLA = 100;
 const VUELO_BARRA = 30;
@@ -96,18 +102,24 @@ export function armar(d: Diseno): Armado {
   const zonas: Zona[] = [];
   const esCocina = mueble(tipo).cubierta;
   const largoA = largoDe(d, 'a');
-  const enL = tipo === 'cocina-l' || opciones.enL === true;
-  const largoB = enL ? largoDe(d, 'b') : 0;
+  const filas = filasDe(d);
+  const lados = ladosDe(d);
+  const [largoB, largoC] = (['b', 'c'] as const).map((f) => (filas.includes(f) ? largoDe(d, f) : 0));
   const largoIsla = tipo === 'cocina-isla' ? largoDe(d, 'isla') : 0;
   const fondoIsla = 60 + (opciones.barra ? VUELO_BARRA : 0);
   const fondo = tipo === 'repisas' || !esCocina ? medidas.fondo : 60;
-  const zMuro = enL ? largoB : largoIsla ? fondoIsla + PASILLO_ISLA + 60 : fondo;
-  const [xA, xIsla] = [Math.max(0, (largoIsla - largoA) / 2), Math.max(0, (largoA - largoIsla) / 2)];
+  const zMuro = largoB || largoC ? Math.max(largoB, largoC) : largoIsla ? fondoIsla + PASILLO_ISLA + 60 : fondo;
+  // La barra de una península vuela hacia afuera, más allá de la punta del muro.
+  const vuelo = tipo === 'cocina-peninsula' && opciones.barra ? VUELO_BARRA : 0;
+  const [vueloIzq, vueloDer] = [lados.izq ? vuelo : 0, lados.der ? vuelo : 0];
+  const [xA, xIsla] = [Math.max(vueloIzq, (largoIsla - largoA) / 2), Math.max(0, (largoA - largoIsla) / 2)];
+  const anchoTotal = tipo === 'cocina-paralela' ? 2 * 60 + medidas.fondo : Math.max(xA + largoA + vueloDer, largoIsla);
 
   const lugar = (f: IdFila, c: Local): Caja & { mira: Mira } => {
     const { y, h } = c;
     if (f === 'a') return { x: xA + c.u, y, z: zMuro - c.v - c.d, w: c.w, h, d: c.d, mira: 'frente' };
-    if (f === 'b') return { x: c.v, y, z: c.u, w: c.d, h, d: c.w, mira: 'derecha' };
+    if (f === 'b') return { x: c.v, y, z: zMuro - largoB + c.u, w: c.d, h, d: c.w, mira: 'derecha' };
+    if (f === 'c') return { x: anchoTotal - c.v - c.d, y, z: zMuro - c.u - c.w, w: c.d, h, d: c.w, mira: 'izquierda' };
     return { x: xIsla + largoIsla - c.u - c.w, y, z: c.v, w: c.w, h, d: c.d, mira: 'atras' };
   };
   const pieza = (f: IdFila, id: string, t: Pieza['tipo'], color: ColorPieza, c: Local, extra: Extra = {}) =>
@@ -159,15 +171,16 @@ export function armar(d: Diseno): Armado {
   /** Deja un hueco entre los muebles: el costado del vecino llega al suelo. */
   const esHueco = (x: Modulo | undefined) => !x || ['libre', 'cocina', 'refrigerador', 'puesto', 'torre-refri'].includes(x.tipo);
 
-  function filaBaja(f: IdFila, modulos: Modulo[], inicio: number, seguido: { izq: boolean; der: boolean }) {
-    const isla = f === 'isla';
+  /** `cubre`: cuánto sigue la cubierta hacia cada lado, sobre el esquinero. */
+  function filaBaja(f: IdFila, modulos: Modulo[], inicio: number, seguido: { izq: boolean; der: boolean }, cubre: { izq: number; der: number }) {
+    const suelta = esSuelta(tipo, f);
     const alto = esCocina ? ALTO_BASE : medidas.alto;
     const cubierta = esCocina ? ESPESOR_CUBIERTA : e;
     const y1 = alto - cubierta;
     const zoc = esCocina ? 10 : 5;
-    // En la isla, un panel tapa la espalda de los muebles y la barra vuela 30 cm.
-    const atras = isla ? (opciones.barra ? VUELO_BARRA : 0) + e : 0;
-    const total = isla ? fondoIsla : fondo;
+    // En la isla y la península, un panel tapa la espalda de los muebles y la barra vuela 30 cm.
+    const atras = suelta ? (opciones.barra ? VUELO_BARRA : 0) + e : 0;
+    const total = suelta ? fondoIsla : esCocina ? 60 : fondo;
     const vFrente = total - e;
     const dCuerpo = vFrente - atras;
 
@@ -221,11 +234,12 @@ export function armar(d: Diseno): Armado {
     // El esquinero también lleva cubierta.
     const fin = u;
     if (seguido.izq) {
-      if (tramos[0]?.desde === inicio) tramos[0].desde = 0;
-      else tramos.unshift({ desde: 0, hasta: inicio, calados: [] });
+      const desde = inicio - cubre.izq;
+      if (tramos[0]?.desde === inicio) tramos[0].desde = desde;
+      else tramos.unshift({ desde, hasta: inicio, calados: [] });
     }
     if (seguido.der) {
-      const hasta = fin + ESQUINA_COCINA - 60;
+      const hasta = fin + cubre.der;
       if (tramos.at(-1)?.hasta === fin) tramos.at(-1)!.hasta = hasta;
       else tramos.push({ desde: fin, hasta, calados: [] });
     }
@@ -235,7 +249,11 @@ export function armar(d: Diseno): Armado {
         return { x, z, w, d: dd };
       });
       pieza(f, `cubierta-${f}${i + 1}`, 'cubierta', esCocina ? 'cubierta' : 'cuerpo', { u: t.desde, w: t.hasta - t.desde, y: alto - cubierta, h: cubierta, v: 0, d: total }, calados.length ? { calados } : {});
-      if (isla) pieza(f, `isla-espalda-${i + 1}`, 'casco', 'frentes', { u: t.desde, w: t.hasta - t.desde, y: 0, h: y1, v: atras - e, d: e });
+      if (suelta) {
+        // En la península el panel sigue hasta el muro, detrás del esquinero.
+        const [desde, hasta] = [t.desde - (seguido.izq && i === 0 ? 60 : 0), t.hasta + (seguido.der && i === tramos.length - 1 ? 60 : 0)];
+        pieza(f, `${f}-espalda-${i + 1}`, 'casco', 'frentes', { u: desde, w: hasta - desde, y: 0, h: y1, v: atras - e, d: e });
+      }
     });
   }
 
@@ -273,16 +291,17 @@ export function armar(d: Diseno): Armado {
     const v = opciones.panel ? e : 0;
     modulos.forEach((m, i) => {
       const id = `${f}${i + 1}-arriba`;
-      if (m.arriba) {
+      const arriba = arribaDe(d, f, i);
+      if (arriba) {
         const [y0, y1] = esCocina ? [DESDE_AEREO, medidas.alto] : colgados!.aereo;
         const prof = esCocina ? FONDO_AEREO : colgados!.fondo;
         let [zy, zh] = [y0, y1 - y0];
-        if (m.arriba === 'campana') equipo(f, 'campana', { u, w: m.ancho, y: y0, h: y1 - y0, v: 0, d: 50 });
-        else if (m.arriba === 'repisa') {
+        if (arriba === 'campana') equipo(f, 'campana', { u, w: m.ancho, y: y0, h: y1 - y0, v: 0, d: 50 });
+        else if (arriba === 'repisa') {
           const alturas = colgados!.repisas;
           alturas.forEach((y, k) => pieza(f, `${id}-${k + 1}`, 'repisa', 'aereos', { u, w: m.ancho, y, h: e, v, d: Math.min(prof, 24) }));
           [zy, zh] = [alturas[0] - 4, alturas.at(-1)! - alturas[0] + 24];
-        } else aereo(f, id, m.arriba, { u, w: m.ancho, y0, y1, v, prof });
+        } else aereo(f, id, arriba, { u, w: m.ancho, y0, y1, v, prof });
         zonas.push({ fila: f, i, parte: 'arriba', ...lugar(f, { u, w: m.ancho, y: zy, h: zh, v: 0, d: prof + v }) });
       }
       u += m.ancho;
@@ -295,24 +314,37 @@ export function armar(d: Diseno): Armado {
     if (conPuertas) puertas(f, id, frente.u, frente.w, c.y0, c.y1, c.v + c.prof - e, 'aereos');
   }
 
-  function esquinaCocina(a: Modulo[], b: Modulo[]) {
+  /** El esquinero entre el muro del fondo y lo que dobla hacia `lado`, abajo y arriba. */
+  function esquinaCocina(lado: 'izq' | 'der') {
+    const izq = lado === 'izq';
+    const f = izq ? 'b' : 'c';
+    const [vecinoA, vecino] = izq ? [d.filas.a![0], d.filas.b!.at(-1)!] : [d.filas.a!.at(-1)!, d.filas.c![0]];
+    const suelta = esSuelta(tipo, f);
     const [y0, y1, d60] = [10, ALTO_BASE - ESPESOR_CUBIERTA, 60 - e];
     const repisas = parejas(1, y0 + e, y1 - e, e);
-    const pieA = { izq: false, der: esHueco(a[0]) || a[0].tipo.startsWith('torre') };
-    cuerpo('a', 'esq-a', { u: 0, w: 90, y0, y1, v: 0, d: d60, pie: pieA, repisas });
-    puertas('a', 'esq-a', 60, 30, y0, y1, d60);
-    zocalo('a', 'esq-a', 60, 30, d60, 10, { izq: false, der: pieA.der });
-    const u = largoB - ESQUINA_COCINA;
-    const pieB = { izq: esHueco(b.at(-1)) || b.at(-1)!.tipo.startsWith('torre'), der: false };
-    cuerpo('b', 'esq-b', { u, w: 30, y0, y1, v: 0, d: d60, pie: pieB, repisas });
-    puertas('b', 'esq-b', u, 30, y0, y1, d60);
-    zocalo('b', 'esq-b', u, 30, d60, 10, { izq: pieB.izq, der: false });
+    const llega = (m: Modulo) => esHueco(m) || m.tipo.startsWith('torre');
+    // Cada parte queda por el lado de adentro del rincón: la del fondo, después de los 60 cm del otro mueble.
+    const [idA, idF] = [izq ? 'esq-a' : 'esq-ad', `esq-${f}`];
+    const uA = izq ? 0 : largoA - 90;
+    const pieA = { izq: !izq && llega(vecinoA), der: izq && llega(vecinoA) };
+    const tras = suelta ? e : 0; // el panel de la espalda de la península
+    cuerpo('a', idA, { u: uA + (izq ? tras : 0), w: 90 - tras, y0, y1, v: 0, d: d60, pie: pieA, repisas });
+    puertas('a', idA, izq ? 60 : uA, 30, y0, y1, d60);
+    zocalo('a', idA, izq ? 60 : uA, 30, d60, 10, pieA);
+    const u = izq ? largoB - ESQUINA_COCINA : 60;
+    const pieF = { izq: izq && llega(vecino), der: !izq && llega(vecino) };
+    const atras = suelta ? (opciones.barra ? VUELO_BARRA : 0) + e : 0;
+    const vFrente = (suelta ? fondoIsla : 60) - e;
+    cuerpo(f, idF, { u, w: 30, y0, y1, v: atras, d: vFrente - atras, pie: pieF, repisas });
+    puertas(f, idF, u, 30, y0, y1, vFrente);
+    zocalo(f, idF, u, 30, vFrente, 10, pieF);
 
-    const cual = [a[0].arriba, b.at(-1)!.arriba].find((x) => x === 'aereo' || x === 'aereo-abierto');
-    if (!cual) return;
+    const cual = [vecinoA.arriba, vecino.arriba].find((x) => x === 'aereo' || x === 'aereo-abierto');
+    const uF = izq ? u : 35;
+    if (!cual || tapaVentana(d, 'a', uA, 90) || (!suelta && tapaVentana(d, f, izq ? u : 0, 90))) return;
     const alturas = { y0: DESDE_AEREO, y1: medidas.alto, v: 0, prof: FONDO_AEREO };
-    aereo('a', 'esq-arriba-a', cual, { u: 0, w: 90, ...alturas }, { u: 35, w: 55 });
-    aereo('b', 'esq-arriba-b', cual, { u, w: 55, ...alturas });
+    aereo('a', izq ? 'esq-arriba-a' : 'esq-arriba-ad', cual, { u: uA, w: 90, ...alturas }, suelta ? undefined : { u: izq ? 35 : uA, w: 55 });
+    if (!suelta) aereo(f, `esq-arriba-${f}`, cual, { u: uF, w: 55, ...alturas });
   }
 
   // Clóset y walk-in --------------------------------------------------------------------
@@ -390,7 +422,7 @@ export function armar(d: Diseno): Armado {
 
   /** Repisas en L en la esquina del walk-in: entran por los dos lados. */
   function esquinaRopa() {
-    const [alto, zoc, lado] = [medidas.alto, 10, esquinaDe(d)];
+    const [alto, zoc, lado] = [medidas.alto, 10, esquinaDe(d, 'b')];
     const u = largoB - lado;
     [zoc, ...parejas(5, zoc + e, alto - e, e), alto - e].forEach((y, i) => {
       pieza('a', `esq-a-repisa-${i}`, 'repisa', 'cuerpo', { u: 0, w: lado, y, h: e, v: ESPESOR_FONDO, d: fondo - ESPESOR_FONDO });
@@ -419,23 +451,24 @@ export function armar(d: Diseno): Armado {
 
   // ---------------------------------------------------------------------------------------
 
-  const { a = [], b = [], isla = [] } = d.filas;
+  const { a = [], b = [] } = d.filas;
   if (tipo === 'repisas') repisasDeMuro(a);
   else if (tipo === 'closet' || tipo === 'walk-in') {
-    cuerposRopa('a', a, enL ? esquinaDe(d) : 0, { izq: false, der: false });
-    if (enL) {
+    cuerposRopa('a', a, inicioDe(d, 'a'), { izq: false, der: false });
+    if (lados.izq) {
       cuerposRopa('b', b, 0, { izq: false, der: false });
       esquinaRopa();
     }
   } else {
-    for (const f of filasDe(d)) {
-      const modulos = { a, b, isla }[f];
-      const seguido = { izq: tipo === 'cocina-l' && f === 'a', der: tipo === 'cocina-l' && f === 'b' };
-      const inicio = seguido.izq ? ESQUINA_COCINA : 0;
-      filaBaja(f, modulos, inicio, seguido);
+    for (const f of filas) {
+      const modulos = d.filas[f]!;
+      const inicio = inicioDe(d, f);
+      const cubre = f === 'a' ? { izq: ESQUINA_COCINA + vueloIzq, der: ESQUINA_COCINA + vueloDer } : { izq: ESQUINA_COCINA - 60, der: ESQUINA_COCINA - 60 };
+      filaBaja(f, modulos, inicio, puntasDe(d, f), cubre);
       filaAlta(f, modulos, inicio);
     }
-    if (tipo === 'cocina-l') esquinaCocina(a, b);
+    if (esCocina && lados.izq) esquinaCocina('izq');
+    if (esCocina && lados.der) esquinaCocina('der');
     if (opciones.panel) {
       const desde = medidas.alto;
       pieza('a', 'panel', 'casco', 'frentes', { u: 0, w: largoA, y: desde, h: ALTO_PANEL[tipo]! - desde, v: 0, d: e });
@@ -451,11 +484,31 @@ export function armar(d: Diseno): Armado {
     piezas,
     equipos,
     zonas,
-    muros: enL ? 'L' : 'atras',
+    muros: tipo === 'cocina-paralela' ? { izq: true, der: true } : tipo === 'cocina-peninsula' ? { izq: false, der: false } : lados,
+    ventanas: murosVentana(d).flatMap((muro) => {
+      const v = d.ventanas?.[muro];
+      return v ? [{ muro, ...lugar(muro, { u: v.desde, w: v.ancho, y: v.piso, h: v.alto, v: 0, d: 0 }) }] : [];
+    }),
     medidas: {
-      ancho: Math.max(xA + largoA, largoIsla),
+      ancho: anchoTotal,
       alto: Math.max(...cajas.map((c) => c.y + c.h)),
       fondo: zMuro,
     },
+  };
+}
+
+/**
+ * De dónde a dónde se mide el mueble: lo que se fabrica más el lugar del refrigerador. No cuentan el televisor, la
+ * campana, la isla (se mide aparte) ni el alero de la barra, para que diga lo mismo que las medidas que puso la persona.
+ */
+export function contorno({ piezas, zonas }: Pick<Armado, 'piezas' | 'zonas'>): { x: [number, number]; y: [number, number]; z0: number } {
+  const delMuro = piezas.filter((p) => !p.id.startsWith('isla') && !p.id.startsWith('cubierta-isla'));
+  const todo: Caja[] = delMuro.length ? delMuro : zonas;
+  const cuerpos = [...delMuro.filter((p) => p.tipo !== 'cubierta'), ...zonas.filter((z) => z.fila === 'a')];
+  const deLargo: Caja[] = cuerpos.length ? cuerpos : todo;
+  return {
+    x: [Math.min(...deLargo.map((p) => p.x)), Math.max(...deLargo.map((p) => p.x + p.w))],
+    y: [Math.min(...todo.map((p) => p.y)), Math.max(...todo.map((p) => p.y + p.h))],
+    z0: Math.min(...deLargo.map((p) => p.z)),
   };
 }

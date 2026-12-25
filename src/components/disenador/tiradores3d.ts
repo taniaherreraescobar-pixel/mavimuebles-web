@@ -1,5 +1,5 @@
 import { BoxGeometry, type BufferGeometry, CylinderGeometry, Group, Mesh } from 'three';
-import type { Pieza } from '../../lib/disenador/piezas';
+import { deLado, type Pieza } from '../../lib/disenador/piezas';
 import { type FormaTirador, MODELOS_TIRADOR, type Tirador } from '../../lib/materiales';
 import { materialRanura, materialTirador } from './materiales';
 import type { HuecoPlaca } from './visor/geometrias';
@@ -22,8 +22,8 @@ const EMBUTIDO = { largo: 14, alto: 4 };
 export type Frente = Pick<Pieza, 'y' | 'h' | 'abre' | 'interior'> & { x: number; w: number; d: number; colgado: boolean };
 
 export function frenteDe(p: Pieza): Frente {
-  const deLado = p.mira === 'derecha';
-  return { x: 0, y: p.y, w: deLado ? p.d : p.w, h: p.h, d: deLado ? p.w : p.d, abre: p.abre, interior: p.interior, colgado: p.color === 'aereos' };
+  const lado = deLado(p.mira);
+  return { x: 0, y: p.y, w: lado ? p.d : p.w, h: p.h, d: lado ? p.w : p.d, abre: p.abre, interior: p.interior, colgado: p.color === 'aereos' };
 }
 
 const formaDe = (t: Tirador): FormaTirador => MODELOS_TIRADOR.find((x) => x.clave === t.modelo)?.forma ?? 'barra';

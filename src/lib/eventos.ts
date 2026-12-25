@@ -6,8 +6,8 @@
 import { track } from '@vercel/analytics';
 import { origenDesdeUrl } from './consulta';
 
-export type NombreEvento = 'clic_whatsapp' | 'configurador_usado' | 'consulta_enviada';
-export const EVENTOS: readonly NombreEvento[] = ['clic_whatsapp', 'configurador_usado', 'consulta_enviada'];
+export type NombreEvento = 'clic_whatsapp' | 'configurador_usado' | 'render_visto' | 'consulta_enviada';
+export const EVENTOS: readonly NombreEvento[] = ['clic_whatsapp', 'configurador_usado', 'render_visto', 'consulta_enviada'];
 
 type Datos = Record<string, string>;
 export type Destinos = {
@@ -19,6 +19,7 @@ export type Destinos = {
 const ESTANDAR_META: Record<NombreEvento, string | null> = {
   clic_whatsapp: 'Contact',
   configurador_usado: null,
+  render_visto: null,
   consulta_enviada: 'Lead',
 };
 

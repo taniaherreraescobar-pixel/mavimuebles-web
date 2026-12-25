@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MUEBLES } from './catalogo';
-import { cambiarAncho, nuevoDiseno } from './diseno';
-import { coloresDe, medidasDe, modeloDe, modulosDe, resumenCorto, terminacionesDe, tieneManillas } from './texto';
+import { cambiarAncho, nuevoDiseno, ponerVentana } from './diseno';
+import { coloresDe, extrasDe, medidasDe, modeloDe, modulosDe, resumenCorto, terminacionesDe, tieneManillas } from './texto';
 
 describe('el diseño en palabras', () => {
   it('nombra los módulos de izquierda a derecha, con lo que va arriba', () => {
@@ -34,11 +34,25 @@ describe('el diseño en palabras', () => {
     expect(g[1].lineas.at(-1)).toBe('Esquinero');
   });
 
+  it('nombra las esquinas, la ventana y lo que de verdad va arriba', () => {
+    const u = nuevoDiseno('cocina-u');
+    const g = modulosDe(u);
+    expect(g.map((x) => x.titulo.split(' (')[0])).toEqual(['Muro del fondo', 'Muro izquierdo', 'Muro derecho']);
+    expect([g[0].lineas[0], g[0].lineas.at(-1), g[1].lineas.at(-1), g[2].lineas[0]]).toEqual(Array(4).fill('Esquinero'));
+    const d = ponerVentana(nuevoDiseno('cocina-lineal'), 'a', {});
+    expect(extrasDe(d)).toEqual(['Ventana en el muro: 80 × 100 cm, a 45 cm del borde izquierdo y a 105 cm del piso']);
+    expect(modulosDe(d)[0].lineas[1]).toBe('Para lavaplatos de 80 cm');
+    expect(modeloDe(d)).toMatch(/^a partir del modelo/);
+  });
+
   it('dice las medidas como las leería un cliente', () => {
     expect(medidasDe(nuevoDiseno('closet'))).toBe('200 × 240 × 60 cm (ancho × alto × fondo)');
     expect(medidasDe(nuevoDiseno('cocina-lineal'))).toBe('300 cm de largo, aéreos y torres hasta 220 cm');
     expect(medidasDe(nuevoDiseno('cocina-l'))).toBe('300 + 200 cm de largo, aéreos y torres hasta 220 cm');
     expect(medidasDe(nuevoDiseno('cocina-isla'))).toBe('muro de 300 cm e isla de 180 cm, aéreos y torres hasta 220 cm');
+    expect(medidasDe(nuevoDiseno('cocina-u'))).toBe('360 + 270 + 270 cm de largo, aéreos y torres hasta 220 cm');
+    expect(medidasDe(nuevoDiseno('cocina-paralela'))).toBe('260 + 260 cm de largo, pasillo de 110 cm, aéreos y torres hasta 220 cm');
+    expect(medidasDe(nuevoDiseno('cocina-peninsula'))).toBe('muro de 300 cm y península de 210 cm, aéreos y torres hasta 220 cm');
     expect(medidasDe(nuevoDiseno('repisas'))).toBe('80 cm de ancho y 25 cm de fondo, una repisa cada 35 cm');
   });
 

@@ -5,7 +5,7 @@ import { ajustarLargo, cambiarMedida, crearModulo, defFila, type Diseno, filasDe
 /**
  * El diseño como texto corto para el enlace "Mi diseño" (…/disena-tu-mueble/#d=1~closet.closet-2m~240.60~…).
  * Solo usa letras, números y . _ ~ - para que WhatsApp no corte el enlace. Nunca lleva datos de la persona.
- *   versión ~ mueble.modelo ~ alto.fondo ~ opciones ~ materiales ~ fila_módulo_módulo… (una parte por fila)
+ *   versión ~ mueble.modelo ~ alto.fondo ~ opciones ~ materiales ~ fila_módulo_módulo… (una parte por fila) ~ v_ventana…
  */
 const VERSION = '1';
 
@@ -13,20 +13,24 @@ const unir = (partes: (string | number | undefined)[]) => partes.map((p) => p ??
 
 export function codificar(d: Diseno): string {
   const { frentes, aereos, cuerpo, cubierta, tirador } = d.materiales;
-  const { puertas, espesor, panel, barra, enL } = d.opciones;
+  const { puertas, espesor, panel, barra, enL, lado } = d.opciones;
+  const ventanas = Object.entries(d.ventanas ?? {}).map(([muro, v]) => unir([muro, v.desde, v.ancho, v.piso, v.alto]));
   return [
     VERSION,
     unir([d.tipo, d.modelo]),
     unir([d.medidas.alto, d.medidas.fondo]),
-    [puertas, espesor && `e${espesor}`, panel && 'panel', barra && 'barra', enL && 'L'].filter(Boolean).join('.'),
+    [puertas, espesor && `e${espesor}`, panel && 'panel', barra && 'barra', enL && 'L', lado].filter(Boolean).join('.'),
     unir([frentes, aereos, cuerpo, cubierta?.linea, cubierta?.diseno, tirador.modelo, tirador.acabado]),
     ...filasDe(d).map((f) => [f, ...d.filas[f]!.map((m) => unir([m.tipo, m.ancho, m.cantidad, m.arriba, m.repisas]))].join('_')),
+    ...(ventanas.length ? [['v', ...ventanas].join('_')] : []),
   ].join('~');
 }
 
 export function decodificar(texto: string): Diseno | null {
   if (texto.length > 2000) return null;
-  const [version, tipo = '', medidas = '', opciones = '', materiales = '', ...filas] = texto.split('~');
+  const [version, tipo = '', medidas = '', opciones = '', materiales = '', ...partes] = texto.split('~');
+  const filas = partes.filter((p) => !p.startsWith('v_'));
+  const ventanas = partes.filter((p) => p.startsWith('v_')).flatMap((p) => p.split('_').slice(1));
   if (version !== VERSION || !filas.length) return null;
   const [t, modelo] = tipo.split('.');
   const [alto, fondo] = medidas.split('.').map(Number);
@@ -42,8 +46,15 @@ export function decodificar(texto: string): Diseno | null {
       panel: o.includes('panel'),
       barra: o.includes('barra'),
       enL: o.includes('L'),
+      lado: o.find((x) => x === 'izq' || x === 'der'),
     },
     materiales: { frentes, aereos, cuerpo, ...(linea ? { cubierta: { linea, diseno } } : {}), tirador: { modelo: mt, acabado: at } },
+    ventanas: Object.fromEntries(
+      ventanas.map((v) => {
+        const [muro, desde, ancho, piso, alto] = v.split('.');
+        return [muro, { desde: Number(desde || Number.NaN), ancho: Number(ancho || Number.NaN), piso: Number(piso || Number.NaN), alto: Number(alto || Number.NaN) }];
+      }),
+    ),
     filas: Object.fromEntries(
       filas.map((f) => {
         const [id, ...modulos] = f.split('_');

@@ -48,6 +48,7 @@ describe('tirador de respaldo, mientras baja la manilla modelada', () => {
     expect(frenteDe(deFrente)).toEqual({ ...puertaBaja, interior: undefined });
     expect(frenteDe(deLado)).toEqual(frenteDe(deFrente));
     expect(frenteDe({ ...deFrente, mira: 'atras' })).toEqual(frenteDe(deFrente));
+    expect(frenteDe({ ...deLado, mira: 'izquierda' })).toEqual(frenteDe(deLado));
   });
 });
 

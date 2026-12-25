@@ -1,5 +1,5 @@
 import { BufferGeometry, CatmullRomCurve3, CylinderGeometry, type Material, Group, Mesh, TubeGeometry, Vector3 } from 'three';
-import { type Equipo, LAVAPLATOS, type Pieza } from '../../../lib/disenador/piezas';
+import { deLado, type Equipo, LAVAPLATOS, type Pieza } from '../../../lib/disenador/piezas';
 import { materialAcero, materialAceroOscuro, materialFierro, materialVidrio } from '../materiales';
 import { type OpcionesPlaca, placa, placaConHueco, S } from './geometrias';
 
@@ -141,7 +141,7 @@ function televisor(w: number, h: number, d: number): Group {
 
 /** El equipo dibujado dentro de su caja. */
 export function dibujarEquipo(e: Equipo): Group {
-  const [w, d] = e.mira === 'derecha' ? [e.d, e.w] : [e.w, e.d];
+  const [w, d] = deLado(e.mira) ? [e.d, e.w] : [e.w, e.d];
   switch (e.tipo) {
     case 'refrigerador':
       return refrigerador(w, e.h, d);

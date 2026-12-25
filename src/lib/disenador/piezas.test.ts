@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MUEBLES } from './catalogo';
 import {
-  agregar, ajustarLargo, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarRepisas, cambiarTipo, defFila, type Diseno, filasDe, largoDe, nuevoDiseno, ponerOpcion,
+  agregar, ajustarLargo, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarRepisas, cambiarTipo, defFila, type Diseno, filasDe, largoDe, murosVentana, nuevoDiseno, ponerOpcion, ponerVentana,
 } from './diseno';
-import { armar, type Caja, type Pieza } from './piezas';
+import { armar, contorno, type Caja, type Pieza } from './piezas';
 
 const modelos = MUEBLES.flatMap((m) => m.modelos.map((x) => nuevoDiseno(m.clave, x.clave)));
 /** Más variantes: muros cortos y largos, alto y fondo en sus extremos. */
@@ -15,6 +15,9 @@ const variantes: Diseno[] = modelos.flatMap((d) => {
     ajustarLargo(d, f, 999),
     cambiarMedida(cambiarMedida(d, 'alto', 0), 'fondo', 0),
     cambiarMedida(cambiarMedida(d, 'alto', 999), 'fondo', 999),
+    ponerOpcion(d, { lado: d.opciones.lado === 'izq' ? 'der' : 'izq' }),
+    ponerOpcion(ponerOpcion(d, { lado: d.opciones.lado === 'izq' ? 'der' : 'izq' }), { barra: !d.opciones.barra }),
+    murosVentana(d).reduce((x, m) => ponerVentana(x, m, { desde: 0, ancho: 999, alto: 999 }), d),
     ponerOpcion(d, { enL: true, barra: true, panel: true, puertas: 'correderas', espesor: 18 }),
   ];
 });
@@ -65,7 +68,7 @@ describe('las piezas de cualquier diseño', () => {
 
   it('las puertas batientes no pasan de 100 cm y desde 80 van de a dos', () => {
     for (const d of variantes) for (const p of frentes(armar(d).piezas)) {
-      const ancho = p.mira === 'derecha' ? p.d : p.w;
+      const ancho = p.mira === 'derecha' || p.mira === 'izquierda' ? p.d : p.w;
       if (p.abre === 'izq' || p.abre === 'der') expect(ancho, `${nombre(d)} ${p.id}`).toBeLessThan(80);
     }
   });
@@ -113,7 +116,7 @@ describe('cocinas', () => {
 
   it('en L el esquinero cierra los dos muros y los aéreos dan la vuelta', () => {
     const { piezas, medidas, muros } = armar(nuevoDiseno('cocina-l'));
-    expect(muros).toBe('L');
+    expect(muros).toEqual({ izq: true, der: false });
     expect([medidas.ancho, medidas.fondo]).toEqual([300, 200]);
     expect(piezas.some((p) => p.id.startsWith('esq-a-puerta'))).toBe(true);
     expect(piezas.some((p) => p.id.startsWith('esq-arriba-b-puerta'))).toBe(true);
@@ -129,6 +132,100 @@ describe('cocinas', () => {
     expect(cubierta.d).toBe(90);
     const muro = piezas.filter((p) => p.id.startsWith('a1-'));
     expect(Math.min(...muro.map((p) => p.z)) - (cubierta.z + cubierta.d)).toBeCloseTo(100);
+  });
+});
+
+describe('distribuciones de cocina', () => {
+  const cruces = (d: Diseno) => {
+    const { piezas, equipos } = armar(d);
+    const cascos = piezas.filter((p) => p.tipo === 'casco' && !p.id.includes('esq'));
+    return equipos.filter((x) => ['refrigerador', 'cocina'].includes(x.tipo)).flatMap((x) => cascos.filter((p) => seCruzan(p, x, 1)).map((p) => `${x.tipo} ${p.id}`));
+  };
+
+  it('la U cierra los tres muros: cada lado mira al centro y las cubiertas se tocan sin pisarse', () => {
+    const d = nuevoDiseno('cocina-u');
+    const { piezas, medidas, muros } = armar(d);
+    expect(muros).toEqual({ izq: true, der: true });
+    expect([medidas.ancho, medidas.fondo]).toEqual([largoDe(d, 'a'), Math.max(largoDe(d, 'b'), largoDe(d, 'c'))]);
+    const mira = (f: string) => new Set(piezas.filter((p) => new RegExp(`^${f}\\d`).test(p.id)).map((p) => p.mira));
+    expect([...mira('a'), ...mira('b'), ...mira('c')]).toEqual(['frente', 'derecha', 'izquierda']);
+    const cubiertas = piezas.filter((p) => p.tipo === 'cubierta');
+    cubiertas.forEach((a, i) => cubiertas.slice(i + 1).forEach((b) => expect(seCruzan(a, b), `${a.id} ${b.id}`).toBe(false)));
+    // Contra el muro de la derecha.
+    expect(Math.max(...piezas.filter((p) => /^c\d/.test(p.id)).map((p) => p.x + p.w))).toBeCloseTo(medidas.ancho);
+    expect(piezas.some((p) => p.id.startsWith('esq-c-puerta')) && piezas.some((p) => p.id.startsWith('esq-b-puerta'))).toBe(true);
+  });
+
+  it('con dos muros enfrentados queda libre el pasillo pedido', () => {
+    for (const pasillo of [90, 110, 160]) {
+      const { piezas, equipos, medidas } = armar(cambiarMedida(nuevoDiseno('cocina-paralela'), 'fondo', pasillo));
+      expect(medidas.ancho).toBe(120 + pasillo);
+      const enMedio: Caja = { x: 60.1, w: pasillo - 0.2, y: 0, h: 145, z: 0, d: medidas.fondo };
+      expect(piezas.filter((p) => seCruzan(p, enMedio)).map((p) => p.id)).toEqual([]);
+      expect(equipos.filter((p) => seCruzan(p, enMedio))).toEqual([]);
+    }
+  });
+
+  it('la península no lleva aéreos, tapa su espalda y con barra vuela 30 cm hacia afuera', () => {
+    for (const lado of ['izq', 'der'] as const) {
+      const sin = armar(ponerOpcion(ponerOpcion(nuevoDiseno('cocina-peninsula'), { lado }), { barra: false }));
+      const con = armar(ponerOpcion(ponerOpcion(nuevoDiseno('cocina-peninsula'), { lado }), { barra: true }));
+      const f = lado === 'izq' ? 'b' : 'c';
+      expect(sin.muros).toEqual({ izq: false, der: false });
+      expect(sin.piezas.some((p) => p.id.startsWith(f) && p.id.includes('arriba'))).toBe(false);
+      expect(sin.piezas.some((p) => p.id.startsWith(`${f}-espalda`))).toBe(true);
+      expect(con.medidas.ancho - sin.medidas.ancho).toBe(30);
+      expect(con.piezas.find((p) => p.id === `cubierta-${f}1`)!.w).toBe(90);
+    }
+  });
+
+  it('la esquina se puede pasar al otro lado sin perder nada, y volver', () => {
+    const d = nuevoDiseno('cocina-l', 'l-ventana');
+    const otro = ponerOpcion(d, { lado: 'der' });
+    expect(filasDe(otro)).toEqual(['a', 'c']);
+    expect(otro.filas.a).toEqual([...d.filas.a!].reverse());
+    expect(otro.filas.c).toEqual([...d.filas.b!].reverse());
+    expect(armar(otro).piezas).toHaveLength(armar(d).piezas.length);
+    expect(ponerOpcion(otro, { lado: 'izq' })).toEqual(d);
+  });
+
+  it('en ninguna distribución un artefacto choca con un mueble', () => {
+    for (const d of variantes.filter((x) => x.tipo.startsWith('cocina'))) expect(cruces(d), nombre(d)).toEqual([]);
+  });
+});
+
+describe('ventanas', () => {
+  it('nada colgado tapa la ventana, en ningún modelo, y los aéreos de al lado se quedan', () => {
+    for (const d of variantes) {
+      const { ventanas, piezas, equipos } = armar(d);
+      for (const v of ventanas) {
+        const largo = v.mira === 'frente' ? { ...v, z: v.z - 40, d: 40 } : { ...v, x: v.mira === 'derecha' ? 0 : v.x - 40, w: 40 };
+        expect([...piezas.filter((p) => p.id.includes('arriba')), ...equipos.filter((x) => x.tipo === 'campana')].filter((p) => seCruzan(p, largo)).length, nombre(d)).toBe(0);
+      }
+    }
+    const d = nuevoDiseno('cocina-lineal', 'lineal-ventana');
+    expect(d.ventanas?.a).toBeDefined();
+    expect(armar(d).piezas.some((p) => p.id.includes('arriba-puerta'))).toBe(true);
+  });
+
+  it('una ventana baja, que termina bajo los aéreos, no los quita', () => {
+    const d = ponerVentana(nuevoDiseno('cocina-lineal'), 'a', { desde: 0, ancho: 100, piso: 100, alto: 45 });
+    expect(armar(d).piezas.filter((p) => p.id.includes('arriba'))).toHaveLength(armar(nuevoDiseno('cocina-lineal')).piezas.filter((p) => p.id.includes('arriba')).length);
+  });
+
+  it('se queda dentro de su muro aunque el muro se achique, y se va con su muro', () => {
+    let d = ponerVentana(nuevoDiseno('cocina-l'), 'b', { desde: 100, ancho: 90 });
+    d = ajustarLargo(d, 'b', 130);
+    const v = d.ventanas!.b!;
+    expect(v.desde + v.ancho).toBeLessThanOrEqual(largoDe(d, 'b'));
+    expect(ponerVentana(d, 'b', null).ventanas).toBeUndefined();
+    // Un clóset no tiene ventanas.
+    expect(murosVentana(nuevoDiseno('closet'))).toEqual([]);
+  });
+
+  it('parte sobre el lavaplatos', () => {
+    const d = ponerVentana(nuevoDiseno('cocina-lineal'), 'a', {});
+    expect(d.ventanas!.a).toMatchObject({ desde: 45, ancho: 80 });
   });
 });
 
@@ -226,5 +323,14 @@ describe('dormitorio, living y entrada', () => {
     d = cambiarMedida(cambiarCantidad(d, 'a', 0, 6), 'alto', 50);
     expect(Math.max(...armar(d).piezas.map((p) => p.y + p.h))).toBeLessThanOrEqual(235);
     expect(armar(d).piezas).toHaveLength(d.filas.a![0].cantidad!);
+  });
+});
+
+describe('contorno', () => {
+  it('la línea de medidas dice el mismo largo que puso la persona, también con barra o refrigerador en la punta', () => {
+    for (const d of variantes.filter((x) => x.tipo !== 'cocina-paralela')) {
+      const { x } = contorno(armar(d));
+      expect(Math.abs(x[1] - x[0] - largoDe(d, 'a')), nombre(d)).toBeLessThan(1);
+    }
   });
 });

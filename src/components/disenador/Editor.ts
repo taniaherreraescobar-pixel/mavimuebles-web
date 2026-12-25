@@ -2,10 +2,10 @@ import { codigoConsulta, enlaceMiDiseno, mensajeWhatsApp, origenDesdeUrl, valida
 import { waLink } from '../../lib/contacto';
 import { evento } from '../../lib/eventos';
 import { ACABADOS_TIRADOR, disenoValido, melamina, MODELOS_TIRADOR } from '../../lib/materiales';
-import { type Arriba, ARRIBAS, arribasPara, type IdFila, type Materiales, MODULOS, mueble, type TipoModulo, type TipoMueble } from '../../lib/disenador/catalogo';
+import { type Arriba, ARRIBAS, arribasPara, type IdFila, type Materiales, MODULOS, mueble, type TipoModulo, type TipoMueble, type Ventana } from '../../lib/disenador/catalogo';
 import {
-  agregar, ajustarLargo, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarRepisas, cambiarTipo, defFila, type Diseno, filasDe, largoDe,
-  limitesCantidad, limitesLargo, limitesRepisas, mover, nuevoDiseno, ponerOpcion, quitar,
+  agregar, ajustarLargo, altoTapaVentana, arribaDe, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarRepisas, cambiarTipo, defFila, type Diseno, filasDe, largoDe,
+  limitesCantidad, limitesLargo, limitesRepisas, limitesVentana, mover, murosVentana, nombreMuro, nuevoDiseno, ponerOpcion, ponerVentana, quitar,
 } from '../../lib/disenador/diseno';
 import { codificar, decodificar, desdeParametros, PARAMETROS } from '../../lib/disenador/enlace';
 import { coloresDe, extrasDe, medidasDe, modeloDe, modulosDe, type ParteColor, terminacionesDe, tieneManillas } from '../../lib/disenador/texto';
@@ -15,9 +15,17 @@ import { guardarImagen } from './imagen';
 import { imagenArriba, imagenModelo, imagenModulo } from './miniaturas';
 import { leerEquipo, type Nivel, nivelInicial } from './visor/calidad';
 
-type Seccion = 'modelo' | 'medidas' | 'modulos' | 'colores' | 'cubierta' | 'manillas';
+type Seccion = 'modelo' | 'medidas' | 'ventanas' | 'modulos' | 'colores' | 'cubierta' | 'manillas';
 const GUARDADO = 'mv-diseno';
 const MAX_PASADO = 60;
+/** Tamaño y cantidad de tomas del render final, según el equipo. */
+const RENDER = { alta: { ancho: 1600, tomas: 192 }, liviana: { ancho: 1200, tomas: 96 } } satisfies Record<Nivel, unknown>;
+const CAMPOS_VENTANA: [keyof Ventana, string][] = [
+  ['ancho', 'Ancho de la ventana'],
+  ['alto', 'Alto de la ventana'],
+  ['desde', 'Distancia al borde izquierdo del muro'],
+  ['piso', 'Altura desde el piso'],
+];
 
 function hayWebGL(): boolean {
   try {
@@ -45,6 +53,7 @@ export function iniciarDisenador(raiz: HTMLElement) {
   const accion = (nombre: string) => q<HTMLButtonElement>(`[data-accion="${nombre}"]`);
   const cuerpo = (s: Seccion) => q(`[data-seccion="${s}"] [data-cuerpo]`);
   const resumen = q<HTMLDialogElement>('[data-resumen]');
+  const ventanaRender = q<HTMLDialogElement>('[data-render]');
 
   let d: Diseno = nuevoDiseno('closet');
   let editando = false;
@@ -131,11 +140,12 @@ export function iniciarDisenador(raiz: HTMLElement) {
   /** Pone el panel y el 3D al día. El 3D junta los cambios de un mismo cuadro. */
   function pintar() {
     if (elegido && !d.filas[elegido.fila]?.[elegido.i]) elegido = null;
-    if (!filasDe(d).includes(fila)) fila = 'a';
+    if (!filasDe(d).includes(fila)) fila = filasDe(d)[0];
     q('[data-nombre-mueble]').textContent = mueble(d.tipo).nombre;
     accion('deshacer').disabled = pasado.length === 0;
     const visibles: Record<Seccion, boolean> = {
       modelo: true, medidas: true, modulos: true, colores: true,
+      ventanas: murosVentana(d).length > 0,
       cubierta: mueble(d.tipo).cubierta,
       manillas: tieneManillas(d),
     };
@@ -212,9 +222,18 @@ export function iniciarDisenador(raiz: HTMLElement) {
         if (o.enL !== undefined) {
           nodos.push(segmentos('Forma', [{ clave: 'recto', nombre: 'Un muro' }, { clave: 'L', nombre: 'En L' }], o.enL ? 'L' : 'recto', (v) => cambiar(ponerOpcion(d, { enL: v === 'L' }))));
         }
+        const isla = d.tipo === 'cocina-peninsula' ? 'Península' : 'Isla';
+        if (o.lado) {
+          nodos.push(
+            segmentos(d.tipo === 'cocina-peninsula' ? 'Península' : 'Esquina', [{ clave: 'izq', nombre: 'A la izquierda' }, { clave: 'der', nombre: 'A la derecha' }], o.lado, (lado) => {
+              elegido = null;
+              cambiar(ponerOpcion(d, { lado }));
+            }),
+          );
+        }
         for (const f of filas) {
           const nombre = defFila(d.tipo, f).nombre;
-          const titulo = filas.length > 1 ? `Largo de ${nombre === 'Isla' ? 'la isla' : `el ${nombre.toLowerCase()}`}`.replace('de el ', 'del ') : def.cubierta ? 'Largo del muro' : 'Ancho';
+          const titulo = filas.length > 1 ? `Largo de ${nombre === isla ? `la ${isla.toLowerCase()}` : `el ${nombre.toLowerCase()}`}`.replace('de el ', 'del ') : def.cubierta ? 'Largo del muro' : 'Ancho';
           controles[`largo-${f}`] = medida(titulo, (v) => cambiar(ajustarLargo(d, f, v), `largo-${f}`), `largo-${f}`);
           nodos.push(controles[`largo-${f}`].el);
         }
@@ -230,12 +249,41 @@ export function iniciarDisenador(raiz: HTMLElement) {
           nodos.push(segmentos('Espesor de la melamina', [{ clave: '15', nombre: '15 mm' }, { clave: '18', nombre: '18 mm' }], String(o.espesor), (v) => cambiar(ponerOpcion(d, { espesor: Number(v) as 15 | 18 }))));
         }
         if (o.panel !== undefined) nodos.push(casilla('Con panel de muro detrás', o.panel, (panel) => cambiar(ponerOpcion(d, { panel }))));
-        if (o.barra !== undefined) nodos.push(casilla('Isla con barra para sentarse', o.barra, (barra) => cambiar(ponerOpcion(d, { barra }))));
+        if (o.barra !== undefined) nodos.push(casilla(`${isla} con barra para sentarse`, o.barra, (barra) => cambiar(ponerOpcion(d, { barra }))));
         nodos.push(h('p', { class: 'opcion__nota' }, 'Pon las medidas que tengas. Las exactas las tomamos en tu casa.'));
         return nodos;
       });
       for (const f of filas) controles[`largo-${f}`].poner(largoDe(d, f), limitesLargo(d, f));
       for (const m of ['alto', 'fondo'] as const) controles[m]?.poner(d.medidas[m], def[m].limites);
+    },
+
+    ventanas() {
+      const muros = murosVentana(d);
+      const con = muros.filter((m) => d.ventanas?.[m]);
+      const tapada = con.filter((m) => d.filas[m]?.some((_, i) => altoTapaVentana(d, m, i)));
+      rearmar('ventanas', [d.tipo, muros, con, tapada], () => {
+        controles = { ...controles };
+        return [
+          h('p', { class: 'opcion__nota' }, 'Marca los muros que tienen ventana y pon sus medidas. Delante de una ventana no se cuelgan muebles.'),
+          ...muros.flatMap((muro) => {
+            const nombre = `Ventana en ${nombreMuro(d, muro)}`;
+            const marca = casilla(nombre, con.includes(muro), (si) => cambiar(ponerVentana(d, muro, si ? {} : null)));
+            if (!con.includes(muro)) return [marca];
+            const campos = CAMPOS_VENTANA.map(([campo, titulo]) => {
+              const clave = `ventana-${muro}-${campo}`;
+              controles[clave] = medida(titulo, (v) => cambiar(ponerVentana(d, muro, { [campo]: v }), clave), clave);
+              return controles[clave].el;
+            });
+            const aviso = tapada.includes(muro) ? h('p', { class: 'opcion__aviso' }, 'Un mueble alto o el refrigerador queda delante de esta ventana. Mueve la ventana o cambia el orden de los módulos.') : null;
+            return [marca, h('div', { class: 'ventana', role: 'group', 'aria-label': nombre }, aviso, ...campos)];
+          }),
+        ];
+      });
+      for (const muro of con) {
+        const v = d.ventanas![muro]!;
+        const limites = limitesVentana(d, muro, v);
+        for (const [campo] of CAMPOS_VENTANA) controles[`ventana-${muro}-${campo}`].poner(v[campo], limites[campo]);
+      }
     },
 
     modulos() {
@@ -246,6 +294,8 @@ export function iniciarDisenador(raiz: HTMLElement) {
       const m = lista[i];
       const modo = agregando || !m ? 'agregar' : 'editar';
       const filas = filasDe(d);
+      // Una ventana detrás: arriba no se cuelga nada, y un mueble alto la tapa.
+      const ventana = !m ? '' : altoTapaVentana(d, fila, i) ? 'alto' : m.arriba && !arribaDe(d, fila, i) ? 'arriba' : '';
       const elegirModulo = (n: number | null) => {
         elegido = n === null ? null : { fila, i: n };
         agregando = false;
@@ -263,7 +313,7 @@ export function iniciarDisenador(raiz: HTMLElement) {
           clave: t, nombre: MODULOS[t].nombre, detalle: MODULOS[t].detalle, imagen: imagenModulo(d.tipo, t), ...(elegida ? { elegida: t === elegida } : {}),
         }));
 
-      rearmar('modulos', [d.tipo, fila, i, modo, m?.arriba, d.opciones.puertas, filas, lista.map((x) => x.tipo)], () => {
+      rearmar('modulos', [d.tipo, fila, i, modo, m?.arriba, ventana, d.opciones.puertas, filas, lista.map((x) => x.tipo)], () => {
         const nodos: (Node | null)[] = [
           filas.length > 1
             ? segmentos('Parte', filas.map((f) => ({ clave: f, nombre: defFila(d.tipo, f).nombre })), fila, (f) => {
@@ -323,6 +373,9 @@ export function iniciarDisenador(raiz: HTMLElement) {
         }
         if (m.tipo === 'tv') {
           nodos.push(h('p', { class: 'opcion__nota' }, d.opciones.puertas === 'correderas' ? 'Con puertas correderas la TV queda detrás de las hojas. Para dejarla a la vista, elige puertas batientes.' : 'La TV se dibuja para que veas el espacio: no va incluida.'));
+        }
+        if (ventana) {
+          nodos.push(h('p', { class: 'opcion__aviso' }, ventana === 'alto' ? 'Este módulo queda delante de la ventana y la tapa.' : 'Aquí hay una ventana: el mueble de arriba no se pone.'));
         }
         const arribas = arribasPara(def, m.tipo);
         if (arribas.length) {
@@ -507,8 +560,58 @@ export function iniciarDisenador(raiz: HTMLElement) {
   // Botones de arriba y partes ------------------------------------------------------------------
 
   accion('deshacer').addEventListener('click', deshacer);
+
+  // Render final: la vista actual, ambientada. Se ve cómo se va aclarando y después se guarda o se cotiza.
+  let render: { lienzo: HTMLCanvasElement | null; cancelar: AbortController } | null = null;
+  accion('render').addEventListener('click', async () => {
+    if (!escena || render) return;
+    const { ancho, tomas } = RENDER[escena.calidad];
+    const [estado, avance, botones] = [q('[data-render-estado]'), q<HTMLProgressElement>('[data-render-avance]'), q('[data-render-botones]')];
+    const este = { lienzo: null as HTMLCanvasElement | null, cancelar: new AbortController() };
+    render = este;
+    botones.hidden = true;
+    avance.hidden = false;
+    avance.value = 0;
+    estado.textContent = 'Preparando tu render…';
+    q('[data-render-marco]').replaceChildren();
+    ventanaRender.showModal();
+    evento('render_visto', { mueble: d.tipo });
+    try {
+      este.lienzo = await escena.render(ancho, (ancho * 3) / 4, tomas, (lienzo, parte) => {
+        if (!lienzo.isConnected) {
+          lienzo.setAttribute('role', 'img');
+          lienzo.setAttribute('aria-label', `Render de tu diseño: ${mueble(d.tipo).nombre}. Imagen referencial.`);
+          q('[data-render-marco]').replaceChildren(lienzo);
+        }
+        avance.value = parte;
+      }, este.cancelar.signal);
+      if (!este.lienzo) return;
+      estado.textContent = 'Listo';
+      botones.hidden = false;
+      if (document.activeElement === document.body || document.activeElement === accion('cerrar-render')) accion('guardar').focus({ preventScroll: true });
+    } catch (error) {
+      console.error('[disenador] No se pudo hacer el render', error);
+      estado.textContent = 'No se pudo hacer el render en este equipo. Cierra otras aplicaciones y prueba de nuevo.';
+    } finally {
+      avance.hidden = true;
+      if (este.cancelar.signal.aborted) render = null;
+    }
+  });
+  ventanaRender.addEventListener('close', () => {
+    // Si todavía se estaba haciendo, se cancela y el botón se libera cuando el visor vuelve a su sitio.
+    if (!render) return;
+    const terminado = render.lienzo !== null || q<HTMLProgressElement>('[data-render-avance]').hidden;
+    render.cancelar.abort();
+    if (terminado) render = null;
+  });
+  accion('cerrar-render').addEventListener('click', () => ventanaRender.close());
+  ventanaRender.addEventListener('click', (e) => e.target === ventanaRender && ventanaRender.close());
   accion('guardar').addEventListener('click', () => {
-    if (escena) void guardarImagen(escena.captura(), d, accion('guardar'));
+    if (render?.lienzo) void guardarImagen(render.lienzo, d, accion('guardar'));
+  });
+  accion('cotizar').addEventListener('click', () => {
+    ventanaRender.close();
+    accion('resumen').click();
   });
   accion('compartir').addEventListener('click', async () => {
     const url = enlaceMiDiseno(d, location.origin);
@@ -600,7 +703,7 @@ export function iniciarDisenador(raiz: HTMLElement) {
     pasado = [];
     ultimoCambio = '';
     elegido = null;
-    fila = 'a';
+    fila = filasDe(d)[0];
     agregando = false;
     seccion = 'modelo';
     editando = true;
@@ -616,6 +719,7 @@ export function iniciarDisenador(raiz: HTMLElement) {
     guardarYa();
     editando = false;
     if (resumen.open) resumen.close();
+    if (ventanaRender.open) ventanaRender.close();
     document.documentElement.classList.remove('editando');
     editor.hidden = true;
     elegir.hidden = false;

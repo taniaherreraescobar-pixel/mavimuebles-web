@@ -4,6 +4,9 @@ import type { Arriba, TipoModulo, TipoMueble } from '../../lib/disenador/catalog
 export const GRUPO: Record<TipoMueble, string> = {
   'cocina-lineal': 'cocina',
   'cocina-l': 'cocina',
+  'cocina-u': 'cocina',
+  'cocina-paralela': 'cocina',
+  'cocina-peninsula': 'cocina',
   'cocina-isla': 'cocina',
   'torre-despensa': 'cocina',
   closet: 'ropa',

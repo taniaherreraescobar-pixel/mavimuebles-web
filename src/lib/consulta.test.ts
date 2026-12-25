@@ -71,7 +71,7 @@ describe('validarConsulta', () => {
     expect(c.diseno).toEqual(nuevoDiseno('closet'));
   });
 
-  it('acepta los 10 muebles', () => {
+  it('acepta todos los muebles', () => {
     for (const m of MUEBLES) expect(con(nuevoDiseno(m.clave)).diseno.tipo).toBe(m.clave);
   });
 

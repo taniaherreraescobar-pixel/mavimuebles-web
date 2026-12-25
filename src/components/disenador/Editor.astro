@@ -12,6 +12,7 @@ import { CUBIERTA_POR_DEFECTO, TIRADOR_POR_DEFECTO } from '../../lib/materiales'
 const SECCIONES = [
   { clave: 'modelo', nombre: 'Modelo', titulo: 'Parte de un modelo' },
   { clave: 'medidas', nombre: 'Medidas', titulo: 'Medidas' },
+  { clave: 'ventanas', nombre: 'Ventanas', titulo: 'Ventanas' },
   { clave: 'modulos', nombre: 'Módulos', titulo: 'Módulos' },
   { clave: 'colores', nombre: 'Colores', titulo: 'Colores' },
   { clave: 'cubierta', nombre: 'Cubierta', titulo: 'Cubierta' },
@@ -36,7 +37,7 @@ const VISTAS = [
       </div>
       <div class="flota__lado">
         <button class="pildora" type="button" data-accion="compartir" aria-label="Compartir"><Icono nombre="compartir" /><span>Compartir</span></button>
-        <button class="pildora" type="button" data-accion="guardar" aria-label="Guardar imagen" data-solo-3d><Icono nombre="guardar" /><span>Guardar imagen</span></button>
+        <button class="pildora" type="button" data-accion="render" data-solo-3d><Icono nombre="render" /><span>Ver render</span></button>
         <button class="pildora pildora--negra" type="button" data-accion="resumen">Resumen</button>
       </div>
     </div>
@@ -82,6 +83,23 @@ const VISTAS = [
       ))
     }
   </div>
+
+  <dialog class="render" data-render aria-labelledby="titulo-render">
+    <div class="resumen__cabeza">
+      <h2 id="titulo-render">Tu render</h2>
+      <button class="pildora pildora--icono" type="button" data-accion="cerrar-render" aria-label="Cerrar el render"><Icono nombre="cerrar" /></button>
+    </div>
+    <div class="render__marco" data-render-marco></div>
+    <div class="render__pie">
+      <p class="render__estado" data-render-estado role="status"></p>
+      <progress max="1" value="0" data-render-avance aria-label="Avance del render"></progress>
+      <div class="render__botones" data-render-botones hidden>
+        <button class="boton boton-principal" type="button" data-accion="guardar"><span>Guardar imagen</span></button>
+        <button class="boton boton-secundario" type="button" data-accion="cotizar">Pedir cotización</button>
+      </div>
+      <p class="render__nota">Imagen referencial. Los artefactos y la decoración no van incluidos.</p>
+    </div>
+  </dialog>
 
   <dialog class="resumen" data-resumen aria-labelledby="titulo-resumen">
     <div class="resumen__cabeza">

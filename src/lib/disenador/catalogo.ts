@@ -1,7 +1,8 @@
 import type { Cubierta, Tirador } from '../materiales';
 
 /**
- * Los 10 muebles del diseñador, sus módulos y sus modelos listos (diseño aprobado por Tania el 9 dic 2026, Anexo B).
+ * Los muebles del diseñador, sus módulos y sus modelos listos (diseño aprobado por Tania el 9 dic 2026, Anexo B; las
+ * cocinas en U, de dos muros y con península, y las ventanas, las pidió el 25 dic 2026).
  * Medidas en cm. Son medidas estándar propuestas: cuando Víctor corrija una, se cambia aquí y en ninguna otra parte.
  */
 
@@ -76,11 +77,18 @@ export type Opciones = {
   panel?: boolean;
   barra?: boolean;
   enL?: boolean;
+  /** Hacia dónde dobla una cocina en L, o de qué lado va la península. */
+  lado?: 'izq' | 'der';
 };
 
 export type Modulo = { tipo: TipoModulo; ancho: number; cantidad?: number; repisas?: number; arriba?: Arriba };
 export type Materiales = { frentes: string; aereos?: string; cuerpo?: string; cubierta?: Cubierta; tirador: Tirador };
-export type IdFila = 'a' | 'b' | 'isla';
+/** 'a' es el muro del fondo; 'b', lo que va a la izquierda; 'c', lo que va a la derecha. */
+export type IdFila = 'a' | 'b' | 'c' | 'isla';
+export type Muro = Exclude<IdFila, 'isla'>;
+/** Una ventana, en cm: `desde` se cuenta desde el borde izquierdo del muro, mirándolo de frente. */
+export type Ventana = { desde: number; ancho: number; piso: number; alto: number };
+export type Ventanas = Partial<Record<Muro, Ventana>>;
 
 export type DefFila = {
   id: IdFila;
@@ -105,12 +113,14 @@ export type DefMueble = {
   fondo: Medida;
   opciones: Opciones;
   cubierta: boolean;
+  /** Sus muros pueden llevar ventana. */
+  ventanas?: true;
   materiales: Materiales;
-  modelos: { clave: string; nombre: string; filas: Partial<Record<IdFila, Modulo[]>>; opciones?: Opciones; alto?: number; fondo?: number }[];
+  modelos: { clave: string; nombre: string; filas: Partial<Record<IdFila, Modulo[]>>; ventanas?: Ventanas; opciones?: Opciones; alto?: number; fondo?: number }[];
 };
 
 export type TipoMueble =
-  | 'cocina-lineal' | 'cocina-l' | 'cocina-isla' | 'torre-despensa'
+  | 'cocina-lineal' | 'cocina-l' | 'cocina-u' | 'cocina-paralela' | 'cocina-peninsula' | 'cocina-isla' | 'torre-despensa'
   | 'closet' | 'walk-in' | 'escritorio' | 'mueble-tv' | 'repisas' | 'recibidor';
 
 /** Atajo para escribir los modelos: m('base', 60, 'aereo'). */
@@ -125,9 +135,13 @@ const m = (tipo: TipoModulo, ancho: number, arriba?: Arriba, cantidad = MODULOS[
 const MODULOS_COCINA: TipoModulo[] = [
   'base', 'cajonera', 'lavaplatos', 'encimera', 'abierto', 'cocina', 'refrigerador', 'torre', 'torre-horno', 'torre-refri', 'libre',
 ];
-const muroCocina = (id: IdFila, nombre: string): DefFila => ({
-  id, nombre, largo: [120, 450], modulos: MODULOS_COCINA, relleno: 'base', arriba: ['aereo', 'aereo-abierto', 'campana'],
+const muroCocina = (id: IdFila, nombre: string, largo: Limites = [120, 450]): DefFila => ({
+  id, nombre, largo, modulos: MODULOS_COCINA, relleno: 'base', arriba: ['aereo', 'aereo-abierto', 'campana'],
 });
+const MODULOS_ISLA: TipoModulo[] = ['base', 'cajonera', 'abierto', 'lavaplatos', 'encimera'];
+const peninsula = (id: IdFila): DefFila => ({ id, nombre: 'Península', largo: [120, 330], modulos: MODULOS_ISLA, relleno: 'base', arriba: [] });
+/** La ventana de los modelos listos: sobre la cubierta y hasta la altura de una puerta. */
+const ventana = (desde: number, ancho: number): Ventana => ({ desde, ancho, piso: 105, alto: 100 });
 const ALTO_COCINA: Medida = { nombre: 'Alto de aéreos y torres', limites: [200, 240], normal: 220 };
 const FONDO_COCINA: Medida = { nombre: 'Fondo', limites: [60, 60], normal: 60 };
 
@@ -137,35 +151,70 @@ export const MUEBLES: DefMueble[] = [
   {
     clave: 'cocina-lineal', nombre: 'Cocina lineal', articulo: 'una cocina lineal', ambiente: 'Cocina',
     filas: [muroCocina('a', 'Muro')],
-    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: {}, cubierta: true,
+    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: {}, cubierta: true, ventanas: true,
     materiales: { frentes: 'verde-boreal', aereos: 'roble-santana', cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' }, tirador: { modelo: 'barra-tubular', acabado: 'dorado-cepillado' } },
     modelos: [
       { clave: 'lineal-3m', nombre: '3 m con refrigerador y cocina', filas: { a: [m('cajonera', 45, 'aereo'), m('lavaplatos', 80, 'aereo'), m('cocina', 60, 'campana'), m('base', 45, 'aereo'), m('refrigerador', 70)] } },
       { clave: 'lineal-torre', nombre: '3 m con torre', filas: { a: [m('torre', 60), m('lavaplatos', 80, 'aereo'), m('cajonera', 80, 'aereo-abierto'), m('encimera', 80, 'campana')] } },
       { clave: 'lineal-chica', nombre: '2 m, compacta', filas: { a: [m('lavaplatos', 80, 'aereo'), m('cocina', 60, 'campana'), m('cajonera', 60, 'aereo')] } },
+      { clave: 'lineal-ventana', nombre: '3,1 m con ventana', filas: { a: [m('refrigerador', 70), m('cajonera', 45, 'aereo'), m('lavaplatos', 90), m('encimera', 60, 'campana'), m('base', 45, 'aereo')] }, ventanas: { a: ventana(115, 90) } },
     ],
   },
   {
     clave: 'cocina-l', nombre: 'Cocina en L', articulo: 'una cocina en L', ambiente: 'Cocina',
-    filas: [muroCocina('a', 'Muro principal'), muroCocina('b', 'Muro lateral')],
-    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: {}, cubierta: true,
+    filas: [muroCocina('a', 'Muro principal'), muroCocina('b', 'Muro lateral'), muroCocina('c', 'Muro lateral')],
+    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: { lado: 'izq' }, cubierta: true, ventanas: true,
     materiales: { frentes: 'gris-grafito', aereos: 'blanco', cubierta: { linea: 'cuarzo', diseno: 'blanco-absoluto' }, tirador: { modelo: 'perfil-j', acabado: 'negro-mate' } },
     modelos: [
       { clave: 'l-3x2', nombre: '3 × 2 m', filas: { a: [m('base', 45, 'aereo'), m('cocina', 60, 'campana'), m('cajonera', 45, 'aereo', 3), m('libre', 60)], b: [m('base', 30, 'aereo'), m('lavaplatos', 80, 'aereo')] } },
       { clave: 'l-torre', nombre: '3,4 × 2,4 m con torre', filas: { a: [m('cajonera', 60, 'aereo'), m('cocina', 60, 'campana'), m('base', 70, 'aereo'), m('torre', 60)], b: [m('base', 70, 'aereo'), m('lavaplatos', 80, 'aereo')] } },
+      { clave: 'l-ventana', nombre: '2,8 × 2,2 m con ventana', filas: { a: [m('cajonera', 60, 'aereo'), m('encimera', 60, 'campana'), m('refrigerador', 70)], b: [m('base', 50), m('lavaplatos', 80)] }, ventanas: { b: ventana(50, 80) } },
+      { clave: 'l-derecha', nombre: '3 × 2 m, esquina a la derecha', opciones: { lado: 'der' }, filas: { a: [m('refrigerador', 70), m('cajonera', 80, 'aereo'), m('cocina', 60, 'campana')], c: [m('lavaplatos', 80), m('base', 30)] }, ventanas: { c: ventana(90, 80) } },
+    ],
+  },
+  {
+    clave: 'cocina-u', nombre: 'Cocina en U', articulo: 'una cocina en U', ambiente: 'Cocina',
+    filas: [muroCocina('a', 'Muro del fondo', [210, 450]), muroCocina('b', 'Muro izquierdo'), muroCocina('c', 'Muro derecho')],
+    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: {}, cubierta: true, ventanas: true,
+    materiales: { frentes: 'verde-boreal', aereos: 'blanco', cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' }, tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' } },
+    modelos: [
+      { clave: 'u-torre', nombre: '3,6 × 2,7 m con torre de horno', filas: { a: [m('base', 45, 'aereo'), m('lavaplatos', 90), m('base', 45, 'aereo')], b: [m('torre-refri', 80), m('torre-horno', 60), m('base', 40, 'aereo')], c: [m('encimera', 90, 'campana'), m('cajonera', 90, 'aereo')] }, ventanas: { a: ventana(135, 90) } },
+      { clave: 'u-ventana', nombre: '2,6 × 2,4 m con ventana', filas: { a: [m('lavaplatos', 80)], b: [m('refrigerador', 70), m('cajonera', 80, 'aereo')], c: [m('encimera', 60, 'campana'), m('cajonera', 90, 'aereo')] }, ventanas: { a: ventana(90, 80) } },
+    ],
+  },
+  {
+    clave: 'cocina-paralela', nombre: 'Cocina de dos muros', articulo: 'una cocina de dos muros enfrentados', ambiente: 'Cocina',
+    filas: [muroCocina('b', 'Muro izquierdo'), muroCocina('c', 'Muro derecho')],
+    alto: ALTO_COCINA, fondo: { nombre: 'Ancho del pasillo', limites: [90, 160], normal: 110 }, opciones: {}, cubierta: true, ventanas: true,
+    materiales: { frentes: 'blanco', aereos: 'roble-santana', cubierta: { linea: 'cuarzo', diseno: 'blanco-absoluto' }, tirador: { modelo: 'barra-cuadrada', acabado: 'negro-mate' } },
+    modelos: [
+      { clave: 'paralela-ventana', nombre: '2,6 m por lado, ventana al fondo', filas: { b: [m('base', 60, 'aereo'), m('encimera', 60, 'campana'), m('cajonera', 60, 'aereo'), m('torre-refri', 80)], c: [m('base', 60, 'aereo'), m('lavaplatos', 80, 'aereo'), m('cajonera', 60, 'aereo'), m('base', 60, 'aereo')] }, ventanas: { a: ventana(65, 100) } },
+      { clave: 'paralela-angosta', nombre: '2 m por lado, pasillo de 90 cm', fondo: 90, filas: { b: [m('base', 50, 'aereo'), m('lavaplatos', 80, 'aereo'), m('refrigerador', 70)], c: [m('cajonera', 70, 'aereo'), m('cocina', 60, 'campana'), m('base', 70, 'aereo')] } },
+    ],
+  },
+  {
+    clave: 'cocina-peninsula', nombre: 'Cocina con península', articulo: 'una cocina con península', ambiente: 'Cocina',
+    filas: [muroCocina('a', 'Muro'), peninsula('b'), peninsula('c')],
+    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: { lado: 'der', barra: false }, cubierta: true, ventanas: true,
+    materiales: { frentes: 'gris-grafito', aereos: 'roble-santana', cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' }, tirador: { modelo: 'perfil-j', acabado: 'negro-mate' } },
+    modelos: [
+      { clave: 'peninsula-barra', nombre: '3 m con barra', opciones: { barra: true }, filas: { a: [m('refrigerador', 70), m('cajonera', 50, 'aereo'), m('encimera', 60, 'campana'), m('base', 30, 'aereo')], c: [m('base', 60), m('cajonera', 60)] } },
+      { clave: 'peninsula-ventana', nombre: '3,3 m con ventana', filas: { a: [m('torre', 60), m('encimera', 60, 'campana'), m('cajonera', 40, 'aereo'), m('lavaplatos', 80)], c: [m('cajonera', 60), m('abierto', 40)] }, ventanas: { a: ventana(160, 80) } },
+      { clave: 'peninsula-lavaplatos', nombre: 'A la izquierda, con lavaplatos', opciones: { lado: 'izq', barra: true }, filas: { a: [m('base', 45, 'aereo'), m('cocina', 60, 'campana'), m('cajonera', 45, 'aereo'), m('refrigerador', 70)], b: [m('base', 50), m('lavaplatos', 80)] } },
     ],
   },
   {
     clave: 'cocina-isla', nombre: 'Cocina con isla', articulo: 'una cocina con isla', ambiente: 'Cocina',
     filas: [
       muroCocina('a', 'Muro'),
-      { id: 'isla', nombre: 'Isla', largo: [120, 300], modulos: ['base', 'cajonera', 'abierto', 'lavaplatos', 'encimera'], relleno: 'base', arriba: [] },
+      { id: 'isla', nombre: 'Isla', largo: [120, 300], modulos: MODULOS_ISLA, relleno: 'base', arriba: [] },
     ],
-    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: { barra: false }, cubierta: true,
+    alto: ALTO_COCINA, fondo: FONDO_COCINA, opciones: { barra: false }, cubierta: true, ventanas: true,
     materiales: { frentes: 'blanco', aereos: 'roble-santana', cubierta: { linea: 'cuarzo', diseno: 'calacatta-soft' }, tirador: { modelo: 'barra-cuadrada', acabado: 'negro-mate' } },
     modelos: [
       { clave: 'isla-180', nombre: '3 m con isla de 1,8 m', filas: { a: [m('torre', 60), m('cajonera', 45, 'aereo'), m('encimera', 80, 'campana'), m('base', 45, 'aereo'), m('refrigerador', 70)], isla: [m('cajonera', 50), m('lavaplatos', 80), m('cajonera', 50)] } },
       { clave: 'isla-barra', nombre: 'Isla con barra', opciones: { barra: true }, filas: { a: [m('base', 60, 'aereo'), m('lavaplatos', 80, 'aereo'), m('cocina', 60, 'campana'), m('cajonera', 70, 'aereo'), m('refrigerador', 70)], isla: [m('cajonera', 60), m('base', 80), m('abierto', 60)] } },
+      { clave: 'isla-ventana', nombre: 'Isla con ventana', opciones: { barra: true }, filas: { a: [m('refrigerador', 70), m('cajonera', 60, 'aereo'), m('lavaplatos', 90), m('base', 40, 'aereo'), m('torre-horno', 60)], isla: [m('cajonera', 50), m('encimera', 80), m('cajonera', 50)] }, ventanas: { a: ventana(130, 90) } },
     ],
   },
   {

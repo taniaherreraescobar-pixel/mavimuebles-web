@@ -417,3 +417,11 @@ Tania pidió que el diseñador se parezca en uso al de IKEA "arma tu escritorio"
 - **Espacio para TV:** nicho a la vista de 80 a 140 cm, con 1 a 4 filas de cajones abajo (dos columnas desde 90 cm) y altillo con puertas, como el proyecto real `closet-nicho-tv`. La TV se dibuja de referencia y no va incluida. Con puertas correderas queda detrás de las hojas, y el editor lo avisa.
 - **Modelo listo nuevo:** "Muro a muro con TV, 3 m" (el clóset pasa a tener 4 modelos).
 - Los anchos y altos son propuestas: falta que Víctor los revise.
+
+### Más distribuciones de cocina, ventanas y render final (pedidos por Tania, 25 dic 2026)
+
+- **13 muebles.** Cocinas nuevas: en U (tres muros), de dos muros (enfrentados, con pasillo de 90 a 160 cm) y con península (con o sin barra). La cocina en L y la península pueden ir a la izquierda o a la derecha. Hay 11 modelos listos nuevos, varios con ventana.
+- **Ventanas:** parte nueva del editor, solo en cocinas. Por cada muro se marca si hay ventana y se ponen ancho, alto, distancia al borde izquierdo y altura desde el piso. Delante de una ventana no se cuelgan muebles ni campana; si una torre o el refrigerador la tapa, el editor avisa. Las ventanas van en el enlace del diseño, en el resumen y en el mensaje de WhatsApp.
+- **Render final:** el botón "Ver render" reemplaza a "Guardar imagen" en el editor. Toma la vista actual, suaviza luces y sombras y agrega decoración en las cocinas (planta, frutero, tablas y pisos si hay barra). Se puede cancelar, guardar o pasar a cotizar. Va rotulado "Imagen referencial. Los artefactos y la decoración no van incluidos." Se hace en el equipo de la persona, sin servicios externos y con un tope cercano a 20 segundos.
+- **Evento nuevo de medición:** `render_visto`, con el mueble.
+- **Falta que Víctor revise:** largos y anchos de las distribuciones nuevas, el pasillo mínimo de 90 cm y la altura mínima de las ventanas.

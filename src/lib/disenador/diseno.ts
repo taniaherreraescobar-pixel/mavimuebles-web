@@ -1,7 +1,8 @@
 import { colorActual, cubiertaActual, tiradorActual } from '../claves-antiguas';
 import { CUBIERTA_POR_DEFECTO, melamina } from '../materiales';
 import {
-  type Arriba, arribasPara, type DefFila, type IdFila, type Materiales, type Modulo, MODULOS, mueble, MUEBLES, type Opciones, type TipoModulo, type TipoMueble,
+  type Arriba, arribasPara, type DefFila, type IdFila, type Materiales, type Modulo, MODULOS, mueble, MUEBLES, type Muro, type Opciones, type TipoModulo, type TipoMueble,
+  type Ventana, type Ventanas,
 } from './catalogo';
 
 /** Un mueble armado por el cliente. No lleva datos personales: es lo que viaja en el enlace "Mi diseño". */
@@ -13,6 +14,8 @@ export type Diseno = {
   opciones: Opciones;
   materiales: Materiales;
   filas: Partial<Record<IdFila, Modulo[]>>;
+  /** Una ventana por muro, solo en las cocinas. */
+  ventanas?: Ventanas;
 };
 
 const MAX_MODULOS = 15;
@@ -27,25 +30,52 @@ const limitar = (v: unknown, [min, max]: readonly [number, number], normal = min
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : normal;
 const suma = (lista: number[]) => lista.reduce((a, b) => a + b, 0);
 
-/** Las filas que tiene este diseño: el muro lateral del walk-in solo va si es en L. */
-export const filasDe = (d: Pick<Diseno, 'tipo' | 'opciones'>): IdFila[] =>
-  mueble(d.tipo).filas.map((f) => f.id).filter((id) => d.tipo !== 'walk-in' || id === 'a' || d.opciones.enL === true);
+/** De qué lados dobla el muro del fondo: ahí va un esquinero. */
+export function ladosDe({ tipo, opciones }: Pick<Diseno, 'tipo' | 'opciones'>): { izq: boolean; der: boolean } {
+  if (tipo === 'cocina-u') return { izq: true, der: true };
+  if (tipo === 'walk-in') return { izq: opciones.enL === true, der: false };
+  return { izq: opciones.lado === 'izq', der: opciones.lado === 'der' };
+}
+
+/** Las filas que tiene este diseño: en una L, solo el lado hacia el que dobla. */
+export const filasDe = (d: Pick<Diseno, 'tipo' | 'opciones'>): IdFila[] => {
+  const lados = ladosDe(d);
+  return mueble(d.tipo).filas.map((f) => f.id).filter((id) => d.tipo === 'cocina-paralela' || (id === 'b' ? lados.izq : id === 'c' ? lados.der : true));
+};
+
+/** Muebles que no van contra un muro: su espalda queda a la vista. */
+export const esSuelta = (tipo: TipoMueble, fila: IdFila): boolean => fila === 'isla' || (tipo === 'cocina-peninsula' && fila !== 'a');
 
 export const defFila = (tipo: TipoMueble, fila: IdFila): DefFila => mueble(tipo).filas.find((f) => f.id === fila)!;
 
-/** Centímetros de muro que se lleva la esquina. */
-export function esquinaDe(d: Pick<Diseno, 'tipo' | 'opciones' | 'medidas'>): number {
-  if (d.tipo === 'cocina-l') return ESQUINA_COCINA;
-  return d.tipo === 'walk-in' && d.opciones.enL ? d.medidas.fondo + ACCESO_ESQUINA : 0;
+type Forma = Pick<Diseno, 'tipo' | 'opciones' | 'medidas'>;
+/** Centímetros que se lleva un esquinero en cada muro. */
+export const ladoEsquina = (d: Forma): number => (d.tipo === 'walk-in' ? d.medidas.fondo + ACCESO_ESQUINA : ESQUINA_COCINA);
+
+/** Las puntas de esa fila que terminan en un esquinero, mirándola de frente. */
+export function puntasDe(d: Pick<Diseno, 'tipo' | 'opciones'>, fila: IdFila): { izq: boolean; der: boolean } {
+  const lados = ladosDe(d);
+  if (fila === 'a') return lados;
+  return { izq: fila === 'c' && lados.der, der: fila === 'b' && lados.izq };
 }
 
+/** Centímetros de esa fila que se llevan sus esquinas. */
+export function esquinaDe(d: Forma, fila: IdFila): number {
+  const { izq, der } = puntasDe(d, fila);
+  return (Number(izq) + Number(der)) * ladoEsquina(d);
+}
+
+/** Dónde empieza el primer módulo de la fila. */
+export const inicioDe = (d: Forma, fila: IdFila): number => (puntasDe(d, fila).izq ? ladoEsquina(d) : 0);
+
 /** Largo total sobre el muro (o de la isla), con la esquina. */
-export const largoDe = (d: Diseno, fila: IdFila): number => suma((d.filas[fila] ?? []).map((m) => m.ancho)) + esquinaDe(d);
+export const largoDe = (d: Diseno, fila: IdFila): number => suma((d.filas[fila] ?? []).map((m) => m.ancho)) + esquinaDe(d, fila);
 
 /** Entre qué largos se puede mover esa fila. */
 export function limitesLargo(d: Diseno, fila: IdFila): [number, number] {
   const def = defFila(d.tipo, fila);
-  return [Math.max(def.largo[0], esquinaDe(d) + (esquinaDe(d) ? MODULOS[def.relleno].ancho[0] : 0)), def.largo[1]];
+  const esquina = esquinaDe(d, fila);
+  return [Math.max(def.largo[0], esquina + (esquina ? MODULOS[def.relleno].ancho[0] : 0)), def.largo[1]];
 }
 
 export function crearModulo(def: DefFila, tipo: TipoModulo, ancho = MODULOS[tipo].normal, arriba?: Arriba, cantidad?: number, repisas?: number): Modulo {
@@ -136,17 +166,103 @@ const conFila = (d: Diseno, fila: IdFila, modulos: Modulo[]): Diseno => ({ ...d,
 
 export function ajustarLargo(d: Diseno, fila: IdFila, largo: number): Diseno {
   const total = limitar(largo, limitesLargo(d, fila));
-  return total === largoDe(d, fila) ? d : conFila(d, fila, llevarA(defFila(d.tipo, fila), d.filas[fila]!, total - esquinaDe(d)));
+  return total === largoDe(d, fila) ? d : encajarVentanas(conFila(d, fila, llevarA(defFila(d.tipo, fila), d.filas[fila]!, total - esquinaDe(d, fila))));
 }
 
 /** Después de un cambio, lleva cada fila a sus límites de largo y de cantidad. */
-const encajar = (d: Diseno): Diseno =>
+const encajar = (d: Diseno): Diseno => encajarVentanas(
   filasDe(d).reduce((x, f) => {
     const [min, max] = limitesLargo(x, f);
     const y = ajustarLargo(x, f, Math.min(max, Math.max(min, largoDe(x, f))));
     const modulos = y.filas[f]!.map((m) => recortar(y, m));
     return modulos.some((m, i) => m !== y.filas[f]![i]) ? conFila(y, f, modulos) : y;
-  }, d);
+  }, d),
+);
+
+// Ventanas ----------------------------------------------------------------------------
+
+/** Desde qué altura cuelgan los aéreos de cocina. */
+export const DESDE_AEREO = 150;
+
+/** Los muros que pueden llevar ventana. En la cocina de dos muros, también el del fondo del pasillo. */
+export function murosVentana(d: Pick<Diseno, 'tipo' | 'opciones'>): Muro[] {
+  if (!mueble(d.tipo).ventanas) return [];
+  if (d.tipo === 'cocina-paralela') return ['b', 'a', 'c'];
+  return filasDe(d).filter((f): f is Muro => !esSuelta(d.tipo, f));
+}
+
+/** Cómo se llama un muro, con su artículo: "el muro izquierdo". */
+export const nombreMuro = (d: Pick<Diseno, 'tipo'>, muro: Muro): string =>
+  `el ${(mueble(d.tipo).filas.find((f) => f.id === muro)?.nombre ?? 'Muro del fondo').toLowerCase()}`;
+
+export const largoMuro = (d: Diseno, muro: Muro): number => (d.tipo === 'cocina-paralela' && muro === 'a' ? 2 * 60 + d.medidas.fondo : largoDe(d, muro));
+
+type LimitesVentana = Record<keyof Ventana, [number, number]>;
+export function limitesVentana(d: Diseno, muro: Muro, v: Pick<Ventana, 'ancho' | 'piso'>): LimitesVentana {
+  const largo = largoMuro(d, muro);
+  return { ancho: [40, Math.min(250, largo)], desde: [0, largo - v.ancho], piso: [95, 160], alto: [40, Math.min(140, 245 - v.piso)] };
+}
+
+function ajustarVentana(d: Diseno, muro: Muro, v: Ventana): Ventana {
+  const base = { ancho: 100, piso: 105 };
+  const ancho = limitar(v.ancho, limitesVentana(d, muro, base).ancho, base.ancho);
+  const piso = limitar(v.piso, limitesVentana(d, muro, base).piso, base.piso);
+  const l = limitesVentana(d, muro, { ancho, piso });
+  return { desde: limitar(v.desde, l.desde), ancho, piso, alto: limitar(v.alto, l.alto, 100) };
+}
+
+function conVentanas(d: Diseno, ventanas: Ventanas): Diseno {
+  const { ventanas: _, ...resto } = d;
+  return Object.keys(ventanas).length ? { ...resto, ventanas } : resto;
+}
+
+/** Bota las ventanas de los muros que ya no están y mete las demás en su muro. */
+function encajarVentanas(d: Diseno): Diseno {
+  if (!d.ventanas) return d;
+  const ventanas: Ventanas = {};
+  for (const muro of murosVentana(d)) if (d.ventanas[muro]) ventanas[muro] = ajustarVentana(d, muro, d.ventanas[muro]);
+  const igual = Object.keys(ventanas).length === Object.keys(d.ventanas).length &&
+    (Object.keys(ventanas) as Muro[]).every((k) => (['desde', 'ancho', 'piso', 'alto'] as const).every((c) => ventanas[k]![c] === d.ventanas![k]![c]));
+  return igual ? d : conVentanas(d, ventanas);
+}
+
+/** Una ventana nueva va sobre el lavaplatos, donde casi siempre está; si no hay, al centro del muro. */
+function ventanaNormal(d: Diseno, muro: Muro): Ventana {
+  const modulos = d.filas[muro] ?? [];
+  const i = modulos.findIndex((m) => m.tipo === 'lavaplatos');
+  if (i >= 0) return { desde: inicioDe(d, muro) + suma(modulos.slice(0, i).map((m) => m.ancho)), ancho: modulos[i].ancho, piso: 105, alto: 100 };
+  const ancho = Math.min(100, largoMuro(d, muro));
+  return { desde: Math.round((largoMuro(d, muro) - ancho) / 2), ancho, piso: 105, alto: 100 };
+}
+
+/** Pone o cambia la ventana de un muro; null la saca. */
+export function ponerVentana(d: Diseno, muro: Muro, cambio: Partial<Ventana> | null): Diseno {
+  if (!murosVentana(d).includes(muro)) return d;
+  if (cambio) return encajarVentanas({ ...d, ventanas: { ...d.ventanas, [muro]: { ...(d.ventanas?.[muro] ?? ventanaNormal(d, muro)), ...cambio } } });
+  const { [muro]: _, ...resto } = d.ventanas ?? {};
+  return conVentanas(d, resto);
+}
+
+/** Si un tramo de muro (en cm desde su borde izquierdo) queda delante de su ventana, desde la altura `y` hacia arriba. */
+export function tapaVentana(d: Diseno, fila: IdFila, desde: number, ancho: number, y = DESDE_AEREO): boolean {
+  const v = fila === 'isla' ? undefined : d.ventanas?.[fila];
+  return v !== undefined && v.piso + v.alto > y && desde < v.desde + v.ancho && desde + ancho > v.desde;
+}
+
+const tramoDe = (d: Diseno, fila: IdFila, i: number): [number, number] => [
+  inicioDe(d, fila) + suma(d.filas[fila]!.slice(0, i).map((m) => m.ancho)),
+  d.filas[fila]![i].ancho,
+];
+
+/** Lo que de verdad va arriba de un módulo: delante de una ventana no se cuelga nada. */
+export function arribaDe(d: Diseno, fila: IdFila, i: number): Arriba | undefined {
+  const { arriba } = d.filas[fila]![i];
+  return arriba && !tapaVentana(d, fila, ...tramoDe(d, fila, i)) ? arriba : undefined;
+}
+
+/** Un mueble alto o un refrigerador puesto delante de la ventana. */
+export const altoTapaVentana = (d: Diseno, fila: IdFila, i: number): boolean =>
+  /^(torre|refrigerador)/.test(d.filas[fila]![i].tipo) && tapaVentana(d, fila, ...tramoDe(d, fila, i), 0);
 
 /** Achica los módulos para que la fila quepa en el máximo, sin quitar ninguno. null si no hay caso. */
 function apretar(d: Diseno, fila: IdFila): Diseno | null {
@@ -154,7 +270,8 @@ function apretar(d: Diseno, fila: IdFila): Diseno | null {
   if (largoDe(d, fila) <= max) return encajar(d);
   const modulos = d.filas[fila]!;
   const r = rangos(modulos, true);
-  return cabe(r, max - esquinaDe(d)) ? encajar(conFila(d, fila, repartir(modulos, r, max - esquinaDe(d)))) : null;
+  const total = max - esquinaDe(d, fila);
+  return cabe(r, total) ? encajar(conFila(d, fila, repartir(modulos, r, total))) : null;
 }
 
 /** Agrega un módulo a la derecha del número `despuesDe`. Si no cabe, devuelve el mismo diseño. */
@@ -193,7 +310,7 @@ export function cambiarAncho(d: Diseno, fila: IdFila, i: number, ancho: number):
   const resto = largoDe(d, fila) - m.ancho;
   const [amin, amax] = MODULOS[m.tipo].ancho;
   const nuevo = limitar(ancho, [Math.max(amin, min - resto), Math.min(amax, max - resto)]);
-  return nuevo === m.ancho ? d : conModulo(d, fila, i, { ...m, ancho: nuevo });
+  return nuevo === m.ancho ? d : encajarVentanas(conModulo(d, fila, i, { ...m, ancho: nuevo }));
 }
 
 export function cambiarTipo(d: Diseno, fila: IdFila, i: number, tipo: TipoModulo): Diseno {
@@ -234,6 +351,7 @@ function limpiarOpciones(tipo: TipoMueble, v: Record<string, unknown>): Opciones
   const o: Opciones = {};
   if (base.puertas) o.puertas = v.puertas === 'correderas' || v.puertas === 'batientes' ? v.puertas : base.puertas;
   if (base.espesor) o.espesor = v.espesor === 15 || v.espesor === 18 ? v.espesor : base.espesor;
+  if (base.lado) o.lado = v.lado === 'izq' || v.lado === 'der' ? v.lado : base.lado;
   for (const k of ['panel', 'barra', 'enL'] as const) if (base[k] !== undefined) o[k] = typeof v[k] === 'boolean' ? v[k] : base[k];
   return o;
 }
@@ -243,8 +361,22 @@ function filaNormal(tipo: TipoMueble, fila: IdFila): Modulo[] {
   return structuredClone(mueble(tipo).modelos.map((x) => x.filas[fila]).find(Boolean)!);
 }
 
-export function ponerOpcion(d: Diseno, cambio: Opciones): Diseno {
-  const opciones = limpiarOpciones(d.tipo, { ...d.opciones, ...cambio });
+/** El mismo diseño visto en un espejo: la esquina o la península pasa al otro lado, con todo lo demás. */
+function espejar(d: Diseno): Diseno {
+  const otro: Record<IdFila, IdFila> = { a: 'a', b: 'c', c: 'b', isla: 'isla' };
+  const filas: Diseno['filas'] = {};
+  for (const f of filasDe(d)) filas[otro[f]] = [...d.filas[f]!].reverse();
+  const ventanas: Ventanas = {};
+  for (const muro of murosVentana(d)) {
+    const v = d.ventanas?.[muro];
+    if (v) ventanas[otro[muro] as Muro] = { ...v, desde: largoMuro(d, muro) - v.desde - v.ancho };
+  }
+  return conVentanas({ ...d, opciones: { ...d.opciones, lado: d.opciones.lado === 'izq' ? 'der' : 'izq' }, filas }, ventanas);
+}
+
+export function ponerOpcion(antes: Diseno, cambio: Opciones): Diseno {
+  const opciones = limpiarOpciones(antes.tipo, { ...antes.opciones, ...cambio });
+  const d = opciones.lado === antes.opciones.lado ? antes : espejar(antes);
   const filas: Diseno['filas'] = {};
   for (const f of filasDe({ tipo: d.tipo, opciones })) filas[f] = d.filas[f] ?? filaNormal(d.tipo, f);
   return encajar({ ...d, opciones, filas });
@@ -261,6 +393,7 @@ export function nuevoDiseno(tipo: TipoMueble, modelo?: string, materiales?: Mate
     opciones: { ...def.opciones, ...x.opciones },
     materiales: structuredClone(materiales ?? def.materiales),
     filas: structuredClone(x.filas),
+    ...(x.ventanas ? { ventanas: structuredClone(x.ventanas) } : {}),
   });
 }
 
@@ -292,6 +425,16 @@ function limpiarMateriales(tipo: TipoMueble, v: unknown): Materiales | null {
   return r;
 }
 
+function limpiarVentanas(d: Pick<Diseno, 'tipo' | 'opciones'>, v: unknown): Ventanas {
+  const o = objeto(v);
+  const r: Ventanas = {};
+  for (const muro of o ? murosVentana(d) : []) {
+    const x = objeto(o![muro]);
+    if (x && [x.desde, x.ancho, x.piso, x.alto].every(Number.isFinite)) r[muro] = { desde: x.desde, ancho: x.ancho, piso: x.piso, alto: x.alto } as Ventana;
+  }
+  return r;
+}
+
 /**
  * Revisa un diseño que llega de afuera (un enlace o la consulta al servidor): solo pasan claves de los catálogos,
  * las medidas se llevan a sus límites y lo demás se bota. null si no es un diseño.
@@ -318,6 +461,7 @@ export function sanear(v: unknown): Diseno | null {
     limpias[f] = modulos as Modulo[];
   }
   const medidas = objeto(o.medidas) ?? {};
+  const ventanas = limpiarVentanas({ tipo: def.clave, opciones }, o.ventanas);
   return encajar({
     tipo: def.clave,
     modelo: def.modelos.find((x) => x.clave === o.modelo)?.clave ?? def.modelos[0].clave,
@@ -325,5 +469,6 @@ export function sanear(v: unknown): Diseno | null {
     opciones,
     materiales,
     filas: limpias,
+    ...(Object.keys(ventanas).length ? { ventanas } : {}),
   });
 }

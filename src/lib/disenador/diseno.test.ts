@@ -13,8 +13,10 @@ import {
   filasDe,
   largoDe,
   mover,
+  murosVentana,
   nuevoDiseno,
   ponerOpcion,
+  ponerVentana,
   quitar,
   sanear,
 } from './diseno';
@@ -43,10 +45,10 @@ function fabricable(d: Diseno) {
   }
 }
 
-describe('los 10 muebles y sus modelos listos', () => {
-  it('son los 10 que aprobó Tania, con 2 a 4 modelos cada uno', () => {
+describe('los muebles y sus modelos listos', () => {
+  it('son los que pidió Tania, con 2 a 4 modelos cada uno', () => {
     expect(TIPOS).toEqual([
-      'cocina-lineal', 'cocina-l', 'cocina-isla', 'torre-despensa',
+      'cocina-lineal', 'cocina-l', 'cocina-u', 'cocina-paralela', 'cocina-peninsula', 'cocina-isla', 'torre-despensa',
       'closet', 'walk-in', 'escritorio', 'mueble-tv', 'repisas', 'recibidor',
     ]);
     for (const m of MUEBLES) expect([2, 3, 4]).toContain(m.modelos.length);
@@ -103,7 +105,12 @@ describe('armar a mano', () => {
           () => cambiarMedida(d, 'alto', azar(400)),
           () => cambiarMedida(d, 'fondo', azar(120)),
           () => ponerOpcion(d, { enL: azar(2) === 1, barra: azar(2) === 1, panel: azar(2) === 1 }),
-        ][azar(11)];
+          () => ponerOpcion(d, { lado: azar(2) ? 'izq' : 'der' }),
+          () => {
+            const muros = murosVentana(d);
+            return muros.length ? ponerVentana(d, muros[azar(muros.length)], azar(4) ? { desde: azar(500), ancho: azar(400), piso: azar(200), alto: azar(200) } : null) : d;
+          },
+        ][azar(13)];
         d = hacer();
         fabricable(d);
         expect(sanear(d)).toEqual(d);
@@ -203,6 +210,6 @@ describe('revisar un diseño que llega de afuera', () => {
   it('toda clave del catálogo tiene su módulo', () => {
     for (const m of MUEBLES) for (const f of m.filas) for (const t of [...f.modulos, f.relleno]) expect(MODULOS[t], t).toBeTruthy();
     const tipos: TipoMueble[] = TIPOS;
-    expect(new Set(tipos).size).toBe(10);
+    expect(new Set(tipos).size).toBe(MUEBLES.length);
   });
 });

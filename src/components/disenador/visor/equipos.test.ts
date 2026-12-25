@@ -9,7 +9,7 @@ describe('los equipos de referencia', () => {
   it('se dibujan dentro de su caja, salvo lo que sobresale al frente o cuelga bajo la cubierta', () => {
     for (const m of MUEBLES) for (const x of m.modelos) for (const e of armar(nuevoDiseno(m.clave, x.clave)).equipos) {
       const caja = new Box3().setFromObject(dibujarEquipo(e));
-      const [w, d] = e.mira === 'derecha' ? [e.d, e.w] : [e.w, e.d];
+      const [w, d] = e.mira === 'derecha' || e.mira === 'izquierda' ? [e.d, e.w] : [e.w, e.d];
       const donde = `${x.clave} ${e.tipo}`;
       expect(caja.min.x * 100, donde).toBeGreaterThan(-1);
       expect(caja.max.x * 100, donde).toBeLessThan(w + 1);
@@ -26,7 +26,7 @@ describe('el calado de la cubierta', () => {
   it('queda justo donde va cada lavaplatos: en el muro, en L, en la isla y con dos', () => {
     const dos = agregar(agregar(nuevoDiseno('cocina-lineal', 'lineal-chica'), 'a', 'cajonera', 0), 'a', 'lavaplatos', 1);
     let calados = 0;
-    for (const d of [nuevoDiseno('cocina-lineal'), nuevoDiseno('cocina-l'), nuevoDiseno('cocina-isla'), dos]) {
+    for (const d of [nuevoDiseno('cocina-lineal'), nuevoDiseno('cocina-l'), nuevoDiseno('cocina-isla'), dos, nuevoDiseno('cocina-u'), nuevoDiseno('cocina-paralela'), nuevoDiseno('cocina-peninsula', 'peninsula-lavaplatos')]) {
       for (const c of armar(d).piezas.filter((p) => p.calados)) {
         const malla = new Mesh(cubiertaCalada(c));
         // En el 3D, la z de las piezas va hacia el muro y la de la escena hacia quien mira.
@@ -43,6 +43,6 @@ describe('el calado de la cubierta', () => {
         }
       }
     }
-    expect(calados).toBe(5);
+    expect(calados).toBe(8);
   });
 });

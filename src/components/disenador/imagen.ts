@@ -6,20 +6,22 @@ function componer(render: HTMLCanvasElement, lineas: string[]): HTMLCanvasElemen
   const w = render.width;
   const margen = Math.round(w * 0.035);
   const renglon = Math.round(w * 0.026);
-  const pie = margen * 2 + renglon * 1.5 * lineas.length;
   const c = document.createElement('canvas');
+  const letra = '"Montserrat Variable", Montserrat, "Helvetica Neue", Arial, sans-serif';
+  const x = c.getContext('2d')!;
+  // El nombre va solo en su renglón: junto a las medidas no cabe y la letra salía apretada.
+  lineas = lineas.flatMap((l, i) => (i === 0 ? l.split(/: (.*)/s).filter(Boolean) : [l])).map((l) => l[0].toUpperCase() + l.slice(1));
+  const pie = margen * 2 + renglon * 1.5 * lineas.length;
   c.width = w;
   c.height = render.height + pie;
-  const x = c.getContext('2d')!;
   x.fillStyle = '#ffffff';
   x.fillRect(0, 0, c.width, c.height);
   x.drawImage(render, 0, 0);
-  const letra = '"Montserrat Variable", Montserrat, "Helvetica Neue", Arial, sans-serif';
   x.textBaseline = 'top';
   lineas.forEach((l, i) => {
     x.font = `${i === 0 ? 700 : 500} ${renglon}px ${letra}`;
     x.fillStyle = i === 0 ? '#000000' : '#333840';
-    x.fillText(l, margen, render.height + margen + i * renglon * 1.5, w * 0.66);
+    x.fillText(l, margen, render.height + margen + i * renglon * 1.5, i === 1 ? w - 2 * margen : w * 0.5);
   });
   x.textAlign = 'right';
   x.font = `700 ${renglon}px ${letra}`;
@@ -27,7 +29,9 @@ function componer(render: HTMLCanvasElement, lineas: string[]): HTMLCanvasElemen
   x.fillText('MAVIMUEBLES', w - margen, render.height + margen);
   x.font = `500 ${Math.round(renglon * 0.8)}px ${letra}`;
   x.fillStyle = '#737373';
-  x.fillText('Imagen referencial', w - margen, render.height + margen + renglon * 1.5);
+  // Al pie, donde los renglones son más cortos.
+  x.fillText('Imagen referencial.', w - margen, render.height + margen + renglon * 1.5 * (lineas.length - 2));
+  x.fillText('Artefactos y decoración no incluidos.', w - margen, render.height + margen + renglon * 1.5 * (lineas.length - 1));
   return c;
 }
 

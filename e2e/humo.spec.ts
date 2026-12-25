@@ -148,11 +148,11 @@ test('la consulta enviada queda medida con el origen de la visita', async ({ pag
   expect(eventos).toContainEqual({ name: 'consulta_enviada', data: { mueble: 'closet', origen: 'marketplace' } });
 });
 
-test('se pueden diseñar los 10 muebles, y ninguna parte del diseñador muestra precios', async ({ page }) => {
+test('se pueden diseñar todos los muebles, y ninguna parte del diseñador muestra precios', async ({ page }) => {
   await sinRed(page);
   await page.goto('/disena-tu-mueble/');
   const claves = await page.locator('[data-mueble]').evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.mueble!));
-  expect(claves).toHaveLength(10);
+  expect(claves).toHaveLength(13);
   for (const clave of claves) {
     await partir(page, clave);
     for (const t of await page.getByRole('tab').all()) {
@@ -378,8 +378,50 @@ test('el diseñador muestra las 18 manillas con dibujo y guarda la imagen del di
   // Sin menú de compartir, como en el computador: baja el archivo.
   await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
   const bajada = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Guardar imagen' }).click();
+  await page.getByRole('button', { name: 'Ver render' }).click();
+  await page.getByRole('button', { name: 'Guardar imagen' }).click({ timeout: 90_000 });
   expect((await bajada).suggestedFilename()).toBe('mavimuebles-closet.jpg');
+});
+
+test('una cocina con la esquina al otro lado y una ventana llega así en la consulta', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'cocina-l');
+  await parte(page, 'Medidas');
+  await page.getByText('A la derecha', { exact: true }).click();
+  await expect(page.locator('[data-medida="largo-c"]')).toBeVisible();
+  await parte(page, 'Ventanas');
+  await page.getByRole('checkbox', { name: 'Ventana en el muro lateral' }).check();
+  const ancho = page.locator('[data-medida="ventana-c-ancho"] input[type="number"]');
+  await ancho.fill('90');
+  await ancho.blur();
+  await sinDesborde(page);
+  const texto = await enviarConsulta(page);
+  expect(texto).toMatch(/Ventana en el muro lateral: 90 × 100 cm/);
+  expect(texto).toMatch(/Muro lateral[^\n]*\n1\. Esquinero/);
+  // Un clóset no tiene esa parte.
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'closet');
+  await expect(page.getByRole('tab', { name: 'Ventanas' })).toBeHidden();
+});
+
+test('el render se puede cancelar, y al terminar lleva a la cotización', async ({ page }) => {
+  test.setTimeout(150_000);
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'cocina-u');
+  await expect(page.locator('[data-cargando]')).toBeHidden({ timeout: 20_000 });
+  const ver = page.getByRole('button', { name: 'Ver render' });
+  await ver.click();
+  await expect(page.locator('[data-render-marco] canvas')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Cerrar el render' }).click();
+  await expect(page.locator('[data-render]')).toBeHidden();
+  // El visor vuelve a quedar como estaba.
+  await expect.poll(() => page.locator('[data-visor] canvas').evaluate((c) => c.style.visibility)).toBe('');
+  await ver.click();
+  await expect(page.getByText('Imagen referencial. Los artefactos y la decoración no van incluidos.')).toBeVisible();
+  await page.getByRole('button', { name: 'Pedir cotización' }).click({ timeout: 120_000 });
+  await expect(page.locator('[data-resumen]')).toBeVisible();
 });
 
 test('una combinación de la portada abre el diseñador con esos materiales puestos', async ({ page }) => {
@@ -409,7 +451,7 @@ test('un mueble de la portada abre el diseñador en ese mueble', async ({ page }
   await page.getByRole('link', { name: 'Mueble de TV' }).click();
   await expect(page.getByRole('button', { name: 'Volver a elegir mueble' })).toContainText('Mueble de TV');
   await page.getByRole('button', { name: 'Volver a elegir mueble' }).click();
-  await expect(page.locator('[data-mueble]')).toHaveCount(10);
+  await expect(page.locator('[data-mueble]')).toHaveCount(13);
 });
 
 test('un enlace con valores que no existen abre el diseñador igual', async ({ page }) => {

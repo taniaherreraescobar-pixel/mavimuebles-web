@@ -26,15 +26,16 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { IdFila, TipoMueble } from '../../lib/disenador/catalogo';
+import { type IdFila, mueble, type TipoMueble } from '../../lib/disenador/catalogo';
 import type { Diseno } from '../../lib/disenador/diseno';
-import { type Armado, armar, type Caja, type Mira, type Pieza, type Zona } from '../../lib/disenador/piezas';
+import { type Armado, armar, type Caja, contorno, deLado, type Mira, type Pieza, type Zona } from '../../lib/disenador/piezas';
 import { CUBIERTA_POR_DEFECTO } from '../../lib/materiales';
 import { materialCubierta, materialFondo, materialMelamina, materialMetal, prepararMateriales } from './materiales';
 import { armarTirador, calado, type Frente, frenteDe, frentePara, lugarParaMirar } from './tiradores3d';
 import { crearAmbiente } from './visor/ambiente';
 import { MedidorDeGiro, type Nivel } from './visor/calidad';
 import { encuadrar } from './visor/encuadre';
+import { decorar } from './visor/decoracion';
 import { cubiertaCalada, dibujarEquipo } from './visor/equipos';
 import { corrimientoDe, placa, placaConHueco, S } from './visor/geometrias';
 import { bajarManilla, manilla } from './visor/manillas';
@@ -47,6 +48,8 @@ const ANGULO_PUERTA = (100 * Math.PI) / 180;
 const DURACION_PUERTAS = 0.6;
 const DURACION_CAMARA = 0.6;
 const FOV = 30;
+/** Entre dos muros se mira de más cerca y con más ángulo, como en una foto de interior: así se ven los frentes de los lados. */
+const FOV_ENTRE_MUROS = 48;
 /** Centímetros que se le quitan a cada puerta para que se note la separación. */
 const JUNTA = 0.2;
 /** Parte de la pantalla que ocupa el mueble. */
@@ -57,14 +60,25 @@ const BOTONES = 150;
 /** Tomas que se promedian cuando la vista queda quieta, y desde cuál se empiezan a mostrar. */
 const TOMAS = 64;
 const TOMAS_ANTES_DE_MOSTRAR = 10;
+/** El render final no demora mucho más que esto, en milisegundos. */
+const TOPE_RENDER = 20_000;
 /** Si dibujar una toma demora más que esto (en segundos), el equipo no está para afinar la imagen. */
 const TOMA_LENTA = 0.12;
 
-/** Luz de la pieza: la ventana da la forma y el cielo rellena. */
+/**
+ * Luz de la pieza: el ventanal que queda detrás de quien mira da la forma, el cielo rellena, el piso devuelve un poco
+ * de luz tibia hacia arriba y las ventanas de la cocina dejan entrar la suya.
+ */
 const VENTANA = { color: new Color('#fffaf4'), fuerza: 1.55 };
-const CIELO = { color: new Color('#f3f6ff'), fuerza: 2 };
+const CIELO = { color: new Color('#f3f6ff'), fuerza: 2.35 };
+const REBOTE = { color: new Color('#f1dfc9'), fuerza: 0.85 };
+const AFUERA = { color: new Color('#f4f8ff'), fuerza: 2.1 };
+/** Qué luz lleva cada toma, en orden: el promedio de cada vuelta de 8 ya tiene de todas. */
+type Luz = 'ventanal' | 'cielo' | 'rebote' | 'afuera';
+const VUELTA: Luz[] = ['ventanal', 'ventanal', 'rebote', 'cielo', 'cielo', 'cielo', 'cielo', 'cielo'];
+const VUELTA_CON_VENTANA: Luz[] = ['ventanal', 'cielo', 'rebote', 'afuera', 'ventanal', 'cielo', 'cielo', 'afuera'];
 /** Relleno parejo: con la vista en movimiento reemplaza al cielo; quieta, solo aclara los rincones. */
-const RELLENO = { moviendo: 1.7, quieto: 0.75 };
+const RELLENO = { moviendo: 1.85, quieto: 0.4, entreMuros: 0.95 };
 
 type Movible = { pivote: Object3D; base: Vector3; angulo?: number; desplazamiento?: Vector3 };
 export type Vista = 'inicial' | 'frente' | 'lateral' | 'aerea' | 'manilla';
@@ -94,6 +108,19 @@ const DIRECCIONES = {
     lateral: new Vector3(1, 0.2, 0.3),
     aerea: new Vector3(0.2, 0.95, 1),
   },
+  U: {
+    inicial: new Vector3(0.08, 0.27, 1),
+    frente: new Vector3(0, 0.12, 1),
+    lateral: new Vector3(0.3, 0.35, 1),
+    aerea: new Vector3(0, 1.5, 1),
+  },
+  // Con la península a la derecha; a la izquierda se mira en espejo.
+  peninsula: {
+    inicial: new Vector3(-0.55, 0.32, 1),
+    frente: new Vector3(0, 0.25, 1),
+    lateral: new Vector3(1, 0.3, 0.5),
+    aerea: new Vector3(-0.2, 1.15, 1),
+  },
   isla: {
     inicial: new Vector3(-0.72, 0.42, 1),
     frente: new Vector3(0, 0.3, 1),
@@ -111,6 +138,9 @@ const DIRECCIONES = {
 const CAMARA: Record<TipoMueble, keyof typeof DIRECCIONES> = {
   'cocina-lineal': 'cocina',
   'cocina-l': 'L',
+  'cocina-u': 'U',
+  'cocina-paralela': 'U',
+  'cocina-peninsula': 'peninsula',
   'cocina-isla': 'isla',
   'torre-despensa': 'alto',
   closet: 'alto',
@@ -185,6 +215,11 @@ export class Escena {
   private relleno = new HemisphereLight(0xffffff, 0xe9e5df, RELLENO.moviendo);
   private mueble = new Group();
   private entorno = new Group();
+  /** Muros y cielo: dan sombra solo cuando la luz viene de afuera. */
+  private tapan: Mesh[] = [];
+  private adornos = new Group();
+  /** Mientras se hace el render final, el visor no dibuja nada más. */
+  private ocupado = false;
   private cotas = new Group();
   private refinado: Refinado | null = null;
   private nivel: Nivel;
@@ -205,11 +240,13 @@ export class Escena {
   /** Las esquinas de todo lo dibujado, para encuadrarlo. */
   private bordes: Vector3[] = [];
   private radio = 1;
+  /** Media anchura de lo que cubre la sombra, en metros. */
+  private alcance = 1;
   private abierto = 0;
   private objetivoAbierto = 0;
   private viaje: { desde: Vector3; hasta: Vector3; miraDesde: Vector3; miraHasta: Vector3; t: number } | null = null;
   /** La manilla que se muestra de cerca y hacia dónde mira su puerta. */
-  private lugarManilla: { punto: Vector3; normal: Vector3 } | null = null;
+  private lugarManilla: { punto: Vector3; normal: Vector3; lejos: number } | null = null;
   private vistaActual: Vista | 'libre' = 'inicial';
 
   private sucio = true;
@@ -251,7 +288,7 @@ export class Escena {
     this.luz.shadow.bias = -0.0004;
     this.luz.shadow.normalBias = 0.012;
     this.luz.shadow.radius = 4;
-    this.escena.add(this.luz, this.luz.target, this.relleno, this.mueble, this.entorno, this.cotas, this.marca);
+    this.escena.add(this.luz, this.luz.target, this.relleno, this.mueble, this.entorno, this.adornos, this.cotas, this.marca);
     this.cotas.visible = false;
 
     this.controles = new OrbitControls(this.camara, this.renderer.domElement);
@@ -310,7 +347,7 @@ export class Escena {
     }
     this.aplicarApertura();
     liberar(this.entorno);
-    armarSala(this.entorno, this.medidas, m.muros === 'L', this.X, this.Z);
+    this.tapan = armarSala(this.entorno, m, this.X, this.Z);
     this.armarCotas();
     this.armarMarca();
 
@@ -321,11 +358,14 @@ export class Escena {
     );
     this.objetivo.set(0, ((alto + desde) / 2) * S, 0);
     this.enfocarSombras(this.objetivo, this.radio * 1.9);
-    // En L no se puede mirar desde detrás del muro izquierdo.
-    this.controles.minAzimuthAngle = m.muros === 'L' ? -0.12 : -1.45;
-    this.controles.maxAzimuthAngle = 1.45;
+    // No se puede mirar desde detrás de un muro lateral.
+    const { izq, der } = m.muros;
+    this.camara.fov = izq && der ? FOV_ENTRE_MUROS : FOV;
+    this.camara.updateProjectionMatrix();
+    this.controles.minAzimuthAngle = izq ? (der ? -0.32 : -0.12) : -1.45;
+    this.controles.maxAzimuthAngle = der ? (izq ? 0.32 : 0.12) : 1.45;
 
-    const tipo = `${d.tipo}-${m.muros}`;
+    const tipo = `${d.tipo}-${izq}-${der}-${d.opciones.lado}`;
     if (tipo !== this.tipoActual) {
       this.tipoActual = tipo;
       this.vista('inicial', false);
@@ -393,14 +433,57 @@ export class Escena {
     this.pedir();
   }
 
-  /** Imagen de la vista actual, afinada y al tamaño pedido (para guardar el diseño y para la imagen de respaldo). */
-  captura(ancho = 1600, alto = 1200, tomas = this.nivel === 'alta' ? 64 : 32, conMarca = false): HTMLCanvasElement {
-    const { clientWidth: w, clientHeight: h } = this.host;
-    const razon = this.renderer.getPixelRatio();
+  /** Imagen de la vista actual, afinada y al tamaño pedido (para las imágenes fijas de la web). */
+  captura(ancho = 1600, alto = 1200, tomas = 64, conMarca = false, conDecoracion = false): HTMLCanvasElement {
+    const taller = this.montar(ancho, alto, conMarca, conDecoracion);
+    for (let i = 0; i < tomas; i++) taller.tomar(i);
+    taller.revelar();
+    taller.cerrar();
+    return taller.lienzo;
+  }
+
+  /**
+   * El render final: la vista actual, ambientada y con muchas más tomas que el visor. Va de a poco para no trabar el
+   * teléfono, y el lienzo se puede mirar mientras se aclara. Devuelve null si se cancela.
+   */
+  async render(ancho: number, alto: number, tomas: number, avisar: (lienzo: HTMLCanvasElement, avance: number) => void, senal: AbortSignal): Promise<HTMLCanvasElement | null> {
+    if (this.ocupado) return null;
+    this.viaje = null;
+    const taller = this.montar(ancho, alto, false, true);
+    try {
+      let mostrado = 0;
+      const partida = performance.now();
+      for (let i = 0; i < tomas; ) {
+        const inicio = performance.now();
+        // Tandas cortas: la página sigue respondiendo.
+        do taller.tomar(i++);
+        while (i < tomas && performance.now() - inicio < 40);
+        if (i >= VUELTA.length && (i === tomas || i >= mostrado * 1.35)) {
+          mostrado = i;
+          taller.revelar();
+        }
+        avisar(taller.lienzo, i / tomas);
+        await new Promise((r) => setTimeout(r));
+        if (senal.aborted) return null;
+        // En un equipo lento se queda con las vueltas completas que alcanzó a dar.
+        if (performance.now() - partida > TOPE_RENDER && i >= 32) tomas = Math.min(tomas, Math.ceil(i / VUELTA.length) * VUELTA.length);
+      }
+      return taller.lienzo;
+    } finally {
+      taller.cerrar();
+    }
+  }
+
+  /** Prepara el visor para una imagen fija y lo deja como estaba al cerrar. */
+  private montar(ancho: number, alto: number, conMarca: boolean, conDecoracion: boolean) {
     const refinado = new Refinado(this.renderer);
+    const antes = { posicion: this.camara.position.clone(), giro: this.camara.quaternion.clone(), aspecto: this.camara.aspect, cotas: this.cotas.visible, razon: this.renderer.getPixelRatio() };
+    this.ocupado = true;
+    // El lienzo del visor cambia de tamaño mientras tanto: se esconde para que no se vea deformado.
+    this.renderer.domElement.style.visibility = 'hidden';
     this.marca.visible = conMarca;
-    const { aspect, position } = this.camara;
-    const antes = position.clone();
+    if (conDecoracion) this.cotas.visible = false;
+    if (conDecoracion && this.diseno && this.armado && mueble(this.diseno.tipo).cubierta) decorar(this.adornos, this.diseno, this.armado, (z) => this.marco(z));
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(ancho, alto, false);
     this.camara.aspect = ancho / alto;
@@ -410,34 +493,49 @@ export class Escena {
       const { centro, distancia } = this.encuadre(d, true);
       this.camara.position.copy(centro).addScaledVector(d, distancia);
       this.camara.lookAt(centro);
-      this.camara.updateMatrixWorld();
+    } else {
+      // Misma mirada: lo que se veía a lo ancho sigue cabiendo a lo ancho.
+      this.camara.position.sub(this.controles.target).multiplyScalar(antes.aspecto / this.camara.aspect).add(this.controles.target);
     }
+    this.camara.updateMatrixWorld();
     refinado.tamano(ancho, alto);
-    for (let i = 0; i < tomas; i++) {
-      this.iluminar(i);
-      refinado.agregar(this.escena, this.camara, i);
-    }
-    refinado.mostrar(1);
     const lienzo = document.createElement('canvas');
     lienzo.width = ancho;
     lienzo.height = alto;
-    lienzo.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0);
-    refinado.liberar();
-    this.marca.visible = true;
-    this.renderer.setPixelRatio(razon);
-    this.renderer.setSize(w, h, false);
-    this.camara.aspect = aspect;
-    this.camara.position.copy(antes);
-    this.camara.updateProjectionMatrix();
-    this.pedir();
-    return lienzo;
+    return {
+      lienzo,
+      tomar: (i: number) => {
+        this.iluminar(i);
+        refinado.agregar(this.escena, this.camara, i);
+      },
+      revelar: () => {
+        refinado.mostrar(1);
+        lienzo.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0);
+      },
+      cerrar: () => {
+        refinado.liberar();
+        liberar(this.adornos);
+        this.marca.visible = true;
+        this.cotas.visible = antes.cotas;
+        this.ocupado = false;
+        this.renderer.domElement.style.visibility = '';
+        this.renderer.setPixelRatio(antes.razon);
+        this.camara.position.copy(antes.posicion);
+        this.camara.quaternion.copy(antes.giro);
+        const libre = this.vistaActual === 'libre' || this.vistaActual === 'manilla';
+        this.ajustarTamano();
+        if (!libre) return;
+        this.camara.position.copy(antes.posicion);
+        this.controles.update();
+      },
+    };
   }
 
   destruir() {
     cancelAnimationFrame(this.agendado);
     this.observador.disconnect();
     this.controles.dispose();
-    for (const g of [this.mueble, this.entorno, this.cotas, this.marca]) liberar(g);
+    for (const g of [this.mueble, this.entorno, this.adornos, this.cotas, this.marca]) liberar(g);
     this.refinado?.liberar();
     this.renderer.dispose();
     this.renderer.domElement.remove();
@@ -450,8 +548,13 @@ export class Escena {
   private Z = (z: number) => (this.centro.z - z) * S;
 
   private get direcciones() {
-    if (this.armado?.muros === 'L') return DIRECCIONES.L;
-    return DIRECCIONES[this.diseno ? CAMARA[this.diseno.tipo] : 'alto'];
+    const { izq, der } = this.armado?.muros ?? {};
+    const cual = DIRECCIONES[izq !== der ? 'L' : this.diseno ? CAMARA[this.diseno.tipo] : 'alto'];
+    // El dibujo parte de la esquina a la izquierda y de la península a la derecha: del otro lado se mira en espejo.
+    if (!der && !(this.diseno?.tipo === 'cocina-peninsula' && this.diseno.opciones.lado === 'izq')) return cual;
+    if (izq) return cual;
+    const espejo = (v: Vector3) => new Vector3(-v.x, v.y, v.z);
+    return { inicial: espejo(cual.inicial), frente: cual.frente, lateral: espejo(cual.lateral), aerea: espejo(cual.aerea) };
   }
 
   /**
@@ -465,6 +568,9 @@ export class Escena {
     else if (mira === 'derecha') {
       g.position.set(this.X(x + w), 0, this.Z(z));
       g.rotation.y = Math.PI / 2;
+    } else if (mira === 'izquierda') {
+      g.position.set(this.X(x), 0, this.Z(z + d));
+      g.rotation.y = -Math.PI / 2;
     } else {
       g.position.set(this.X(x + w), 0, this.Z(z + d));
       g.rotation.y = Math.PI;
@@ -477,7 +583,7 @@ export class Escena {
     const margen = this.cotas.visible ? MARGEN - 0.16 : MARGEN;
     // Los botones van sobre el visor, arriba y abajo: el mueble queda entre ellos.
     const libre = completo ? 1 : 1 - BOTONES / Math.max(this.host.clientHeight, 2 * BOTONES);
-    return encuadrar(this.bordes, direccion, FOV, this.camara.aspect, margen, Math.min(margen, libre));
+    return encuadrar(this.bordes, direccion, this.camara.fov, this.camara.aspect, margen, Math.min(margen, libre));
   }
 
   /** Una perilla se mira de más cerca que una barra de 20 cm. */
@@ -602,12 +708,13 @@ export class Escena {
     );
   }
 
-  /** La manilla para mirar de cerca: la más cercana al centro del mueble entre las que miran al frente. */
+  /** La manilla para mirar de cerca: la más cercana al centro del mueble, ojalá una que mire al frente. */
   private anotarManilla(p: Pieza, f: Frente, marco: Group) {
-    if (p.mira !== 'frente' || p.interior || p.y >= 140) return;
+    if (p.mira === 'atras' || p.interior || p.y >= 140) return;
     const { u, y } = lugarParaMirar(f, this.diseno!.materiales.tirador);
-    const punto = new Vector3(marco.position.x + u * S, y * S, marco.position.z);
-    if (!this.lugarManilla || Math.abs(punto.x) < Math.abs(this.lugarManilla.punto.x)) this.lugarManilla = { punto, normal: new Vector3(0, 0, 1) };
+    const punto = new Vector3(u * S, y * S, 0).applyEuler(marco.rotation).add(marco.position);
+    const lejos = Math.abs(punto.x) + (p.mira === 'frente' ? 0 : 100);
+    if (!this.lugarManilla || lejos < this.lugarManilla.lejos) this.lugarManilla = { punto, normal: new Vector3(0, 0, 1).applyEuler(marco.rotation), lejos };
   }
 
   // Elegir un módulo ---------------------------------------------------------------
@@ -622,7 +729,7 @@ export class Escena {
     const grosor = Math.max(1.2, this.medidas.ancho * 0.006);
     for (const z of this.zonasDe(this.elegido)) {
       const g = this.marco(z);
-      const [w, y0, y1] = [z.mira === 'derecha' ? z.d : z.w, z.y, z.y + z.h];
+      const [w, y0, y1] = [deLado(z.mira) ? z.d : z.w, z.y, z.y + z.h];
       for (const [x, y, ancho, alto] of [
         [w / 2, y1 - grosor / 2, w, grosor],
         [grosor / 2, (y0 + y1) / 2, grosor, y1 - y0],
@@ -677,13 +784,9 @@ export class Escena {
 
   private armarCotas() {
     liberar(this.cotas);
-    const { piezas, zonas } = this.armado!;
-    // Se mide el mueble, no el televisor ni la campana. La isla se mide aparte.
-    const delMuro = piezas.filter((p) => !p.id.startsWith('isla') && !p.id.startsWith('cubierta-isla'));
-    const mueble: Caja[] = delMuro.length ? delMuro : zonas;
-    const [x0, x1] = [Math.min(...mueble.map((p) => p.x)), Math.max(...mueble.map((p) => p.x + p.w), ...zonas.filter((z) => z.fila === 'a').map((z) => z.x + z.w))];
-    const [y0, y1] = [Math.min(...mueble.map((p) => p.y)), Math.max(...mueble.map((p) => p.y + p.h))];
-    const [z0, z1] = [Math.min(...mueble.map((p) => p.z)), this.medidas.fondo];
+    const { zonas } = this.armado!;
+    const { x: [x0, x1], y: [y0, y1], z0 } = contorno(this.armado!);
+    const z1 = this.medidas.fondo;
     const separacion = 12;
     const tic = 4;
     const altoTexto = Math.max(0.045, Math.hypot(x1 - x0, y1 - y0, z1 - z0) * S * 0.045);
@@ -697,9 +800,11 @@ export class Escena {
       this.cotas.add(s);
     };
     const [ejeX, ejeY] = [new Vector3(1, 0, 0), new Vector3(0, 1, 0)];
-    const [yArriba, xDerecha] = [y1 + separacion, x1 + separacion];
+    // Donde hay un muro a la derecha, los números van por delante de él.
+    const [yArriba, xDerecha] = [y1 + separacion, this.armado!.muros.der ? x1 - 3 : x1 + separacion];
+    const zAlto = this.armado!.muros.der ? z0 - 5 : z0;
     cota(v(x0, yArriba, z0), v(x1, yArriba, z0), ejeY, x1 - x0, ejeY);
-    cota(v(xDerecha, y0, z0), v(xDerecha, y1, z0), ejeX, y1 - y0, ejeX);
+    cota(v(xDerecha, y0, zAlto), v(xDerecha, y1, zAlto), ejeX, y1 - y0, ejeX);
     cota(v(xDerecha, yArriba, z0), v(xDerecha, yArriba, z1), ejeX, z1 - z0, ejeX);
 
     // El ancho de cada módulo, delante de él y a ras de piso (o debajo, en las repisas de muro).
@@ -707,8 +812,9 @@ export class Escena {
     if (abajo.length > 1) {
       for (const z of abajo) {
         const y = y0 > 20 ? y0 - 8 : 1;
-        const [w, aire] = [z.mira === 'derecha' ? z.d : z.w, 9];
+        const [w, aire] = [deLado(z.mira) ? z.d : z.w, 9];
         if (z.mira === 'derecha') cota(v(z.x + z.w + aire, y, z.z), v(z.x + z.w + aire, y, z.z + z.d), ejeX, w, ejeY, 0.75);
+        else if (z.mira === 'izquierda') cota(v(z.x - aire, y, z.z), v(z.x - aire, y, z.z + z.d), ejeX, w, ejeY, 0.75);
         else cota(v(z.x, y, z.z - aire), v(z.x + z.w, y, z.z - aire), new Vector3(0, 0, 1), w, ejeY, 0.75);
       }
     }
@@ -719,7 +825,7 @@ export class Escena {
 
   private ajustarTamano() {
     const { clientWidth: w, clientHeight: h } = this.host;
-    if (!w || !h) return;
+    if (!w || !h || this.ocupado) return;
     this.renderer.setSize(w, h, false);
     const { width, height } = this.renderer.domElement;
     this.refinado?.tamano(width, height);
@@ -733,47 +839,78 @@ export class Escena {
 
   /** De cerca, toda la nitidez de la sombra se gasta alrededor de la manilla. */
   private enfocarSombras(centro: Vector3, alcance: number) {
+    this.alcance = alcance;
+    this.luz.target.position.copy(centro);
+    this.abrirSombra(alcance, alcance < 1 ? 0.002 : 0.012);
+  }
+
+  private abrirSombra(alcance: number, sesgo: number) {
     const c = this.luz.shadow.camera;
+    this.luz.shadow.normalBias = sesgo;
+    if (c.right === alcance) return;
     c.left = c.bottom = -alcance;
     c.right = c.top = alcance;
     c.near = 0.1;
-    c.far = this.radio * 8 + 6;
+    c.far = this.radio * 14 + 12;
     c.updateProjectionMatrix();
-    this.luz.target.position.copy(centro);
-    this.luz.shadow.normalBias = alcance < 1 ? 0.002 : 0.012;
   }
 
-  /** Pone la luz de la toma i: las pares salen de un punto del ventanal y las impares, de un punto del cielo de la pieza. */
+  /** Pone la luz de la toma i, o la luz única de la vista en movimiento (null). */
   private iluminar(i: number | null) {
-    const r = Math.max(1, this.radio);
-    const lejos = r * 3.4;
+    const { muros, ventanas = [] } = this.armado ?? {};
+    const [soloIzq, soloDer] = [muros?.izq && !muros.der, muros?.der && !muros.izq];
+    const p = this.luz.position;
+    let lejos = Math.max(1, this.radio) * 3.4;
+    let deAfuera = false;
     if (i === null) {
       this.luz.color.copy(VENTANA.color);
       this.luz.intensity = VENTANA.fuerza;
-      this.luz.position.set(-1.5, 2.1, 2.5);
+      p.set(-1.5, 2.1, 2.5);
       this.relleno.intensity = RELLENO.moviendo;
     } else {
-      const n = Math.floor(i / 2);
+      const vuelta = ventanas.length ? VUELTA_CON_VENTANA : VUELTA;
+      const paso = i % vuelta.length;
+      const cual = vuelta[paso];
+      const veces = vuelta.filter((x) => x === cual).length;
+      // La toma número n de esa luz: así cada una reparte parejo sus propios puntos.
+      const n = Math.floor(i / vuelta.length) * veces + vuelta.slice(0, paso).filter((x) => x === cual).length;
       const [a, b] = [halton(n, 2), halton(n, 3)];
-      this.relleno.intensity = RELLENO.quieto;
-      if (i % 2 === 0) {
-        this.luz.color.copy(VENTANA.color);
-        this.luz.intensity = VENTANA.fuerza * 2;
-        this.luz.position.set(-1.5, 2.1 + (a - 0.5) * 1.5, 2.5 + (b - 0.5) * 1.7);
+      const luz = { ventanal: VENTANA, cielo: CIELO, rebote: REBOTE, afuera: AFUERA }[cual];
+      // Tres muros claros se devuelven la luz entre ellos.
+      this.relleno.intensity = muros?.izq && muros.der ? RELLENO.entreMuros : RELLENO.quieto;
+      this.luz.color.copy(luz.color);
+      this.luz.intensity = (luz.fuerza * vuelta.length) / veces;
+      // Entre dos muros la luz entra una vez por cada lado: así no queda uno a oscuras.
+      const lado = muros?.izq && muros.der ? (n % 2 ? 0.9 : -0.9) : -1.5;
+      if (cual === 'ventanal') p.set(lado, 2.1 + (a - 0.5) * 1.5, 2.5 + (b - 0.5) * 1.7);
+      else if (cual === 'afuera') {
+        deAfuera = true;
+        const { mira } = ventanas[n % ventanas.length];
+        this.luz.intensity *= ventanas.length;
+        // De lado a lado y de arriba hacia abajo, como entra la luz del cielo por el vano.
+        const [lado, alto] = [(halton(Math.floor(n / ventanas.length), 2) - 0.5) * 2.4, 0.25 + halton(Math.floor(n / ventanas.length), 3) * 0.85];
+        if (mira === 'frente') p.set(lado, alto, -1);
+        else p.set(mira === 'derecha' ? -1 : 1, alto, lado);
+        lejos = Math.max(1, this.radio) * 6;
       } else {
-        // Reparte las direcciones en la media esfera de arriba, siempre por delante de los muros.
+        // Reparte las direcciones en la media esfera de arriba (o de abajo), siempre por delante del muro del fondo.
         const y = Math.sqrt(1 - a * 0.98);
         const plano = Math.sqrt(1 - y * y);
         const giro = b * Math.PI * 2;
         const x = Math.cos(giro) * plano;
-        this.luz.color.copy(CIELO.color);
-        this.luz.intensity = CIELO.fuerza * 2;
-        this.luz.position.set(this.armado?.muros === 'L' ? Math.abs(x) : x, y * 0.92, Math.abs(Math.sin(giro)) * plano + 0.22);
+        p.set(soloIzq || soloDer ? Math.abs(x) : x, y * (cual === 'cielo' ? 0.92 : -0.92), Math.abs(Math.sin(giro)) * plano + 0.22);
       }
     }
-    // En la cocina en L el ventanal queda a la derecha: a la izquierda está el muro.
-    if (this.armado?.muros === 'L') this.luz.position.x = Math.abs(this.luz.position.x);
-    this.luz.position.normalize().multiplyScalar(lejos).add(this.luz.target.position);
+    if (!deAfuera) {
+      // Con muro a la izquierda el ventanal queda a la derecha; entre dos muros, casi al frente.
+      if (soloIzq) p.x = Math.abs(p.x);
+      else if (soloDer) p.x = -Math.abs(p.x);
+      else if (muros?.izq && muros.der && i === null) p.x = 0.15;
+    }
+    for (const m of this.tapan) m.castShadow = deAfuera;
+    if (deAfuera) this.abrirSombra(this.radio * 4.5, 0.03);
+    else this.abrirSombra(this.alcance, this.alcance < 1 ? 0.002 : 0.012);
+    p.normalize().multiplyScalar(lejos).add(this.luz.target.position);
     this.renderer.shadowMap.needsUpdate = true;
   }
 
@@ -791,11 +928,12 @@ export class Escena {
   };
 
   private agendar() {
-    if (!this.agendado) this.agendado = requestAnimationFrame(this.cuadro);
+    if (!this.agendado && !this.ocupado) this.agendado = requestAnimationFrame(this.cuadro);
   }
 
   private cuadro = (ahora: number) => {
     this.agendado = 0;
+    if (this.ocupado) return;
     const real = this.ultimo ? (ahora - this.ultimo) / 1000 : 1 / 60;
     this.ultimo = ahora;
     const dt = Math.min(real, 0.05);

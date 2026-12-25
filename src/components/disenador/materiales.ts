@@ -190,6 +190,10 @@ export const materialRanura = () => material('ranura', { tipo: 'liso', color: '#
 
 export const materialMuro = () => material('muro', { tipo: 'liso', color: '#dcdad6', aspereza: 0.95 });
 export const materialGuardapolvo = () => material('guardapolvo', { tipo: 'liso', color: '#f4f2ee', aspereza: 0.5 });
+export const materialMarcoVentana = () => material('marco-ventana', { tipo: 'liso', color: '#f3f3f1', aspereza: 0.4 });
+/** El vidrio de una ventana: casi no se ve, salvo por su reflejo. */
+export const materialCristal = () =>
+  guardar('cristal', () => conReflejo(new MeshStandardMaterial({ color: new Color('#ffffff'), roughness: 0.05, transparent: true, opacity: 0.08, depthWrite: false }), 1));
 export const materialPiso = () =>
   guardar('piso', () =>
     pintar(new MeshStandardMaterial({ roughness: 0.62, metalness: 0 }), {

@@ -26,6 +26,14 @@ describe('enlace "Mi diseño"', () => {
     expect(decodificar(codificar(d))).toEqual(d);
   });
 
+  it('una ventana inventada se bota o se lleva a sus límites', () => {
+    const texto = codificar(nuevoDiseno('cocina-lineal'));
+    expect(decodificar(`${texto}~v_a.x.90.100.100_z.1.1.1.1`)!.ventanas).toBeUndefined();
+    const v = decodificar(`${texto}~v_a.9999.90.100.100`)!.ventanas!.a!;
+    expect(v.desde + v.ancho).toBe(300);
+    expect(decodificar(`${codificar(nuevoDiseno('closet'))}~v_a.0.90.100.100`)!.ventanas).toBeUndefined();
+  });
+
   it('un enlace roto o inventado no abre nada', () => {
     for (const t of ['', '1', '2~closet', '1~closet~~~', 'hola', `1~${'a'.repeat(5000)}`, '1~closet~240.60~~blanco~a_<b>.60']) {
       expect(decodificar(t), t.slice(0, 30)).toBeNull();

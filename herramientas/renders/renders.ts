@@ -24,6 +24,7 @@ type Pedido = {
   materiales?: Partial<Materiales>;
   filas?: Partial<Record<IdFila, { tipo: TipoModulo; ancho: number; cantidad?: number; repisas?: number; arriba?: Arriba }[]>>;
   opciones?: Diseno['opciones'];
+  ventanas?: Diseno['ventanas'];
   /** Mostrar solo la fila, sin límites de largo: para las miniaturas de un módulo. */
   suelto?: boolean;
   vista?: Vista;
@@ -33,6 +34,8 @@ type Pedido = {
   alto?: number;
   tomas?: number;
   medidas?: boolean;
+  /** Con la decoración del render final. */
+  decorado?: boolean;
 };
 
 const visor = document.querySelector<HTMLElement>('#visor')!;
@@ -41,7 +44,7 @@ let escena: Escena | null = null;
 function disenoDe(p: Pedido): Diseno {
   const base = p.diseno ? decodificar(p.diseno) : p.parametros ? desdeParametros(new URLSearchParams(p.parametros)) : nuevoDiseno(p.tipo!, p.modelo);
   if (!base) throw new Error('el pedido no es un diseño');
-  const d = { ...base, opciones: { ...base.opciones, ...p.opciones }, materiales: { ...base.materiales, ...p.materiales }, filas: { ...base.filas, ...p.filas } } as Diseno;
+  const d = { ...base, opciones: { ...base.opciones, ...p.opciones }, materiales: { ...base.materiales, ...p.materiales }, filas: { ...base.filas, ...p.filas }, ...(p.ventanas ? { ventanas: p.ventanas } : {}) } as Diseno;
   if (p.suelto) return d;
   const limpio = sanear(d);
   if (!limpio) throw new Error('el pedido trae algo que no existe');
@@ -61,7 +64,7 @@ async function render(p: Pedido): Promise<string> {
   escena.abrir(p.abrir ?? false);
   await new Promise((r) => setTimeout(r, 150));
   escena.vista(p.vista ?? 'inicial', false);
-  return escena.captura(ancho, alto, tomas, p.elegido !== undefined).toDataURL('image/png');
+  return escena.captura(ancho, alto, tomas, p.elegido !== undefined, p.decorado).toDataURL('image/png');
 }
 
 /** El dibujo de veta o de mármol como imagen, para las muestras de color de la página. */

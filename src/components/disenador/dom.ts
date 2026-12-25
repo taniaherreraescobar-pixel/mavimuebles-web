@@ -86,7 +86,7 @@ export function segmentos<T extends string>(nombre: string, opciones: { clave: T
 }
 
 export function casilla(nombre: string, marcada: boolean, alCambiar: (si: boolean) => void): HTMLLabelElement {
-  return h('label', { class: 'casilla' }, h('input', { type: 'checkbox', checked: marcada, onchange: (e) => alCambiar((e.target as HTMLInputElement).checked) }), h('span', {}, nombre));
+  return h('label', { class: 'casilla' }, h('input', { type: 'checkbox', 'data-clave': nombre, checked: marcada, onchange: (e) => alCambiar((e.target as HTMLInputElement).checked) }), h('span', {}, nombre));
 }
 
 export type Tarjeta = { clave: string; nombre: string; detalle?: string; imagen: string | null; elegida?: boolean };

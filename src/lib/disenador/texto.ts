@@ -1,6 +1,6 @@
 import { DISENOS_CUBIERTA, LINEAS_CUBIERTA, melamina, textoTirador, type Cubierta } from '../materiales';
 import { ARRIBAS, type Modulo, MODULOS, mueble } from './catalogo';
-import { type Diseno, filasDe, largoDe, nuevoDiseno } from './diseno';
+import { arribaDe, type Diseno, filasDe, largoDe, murosVentana, nombreMuro, nuevoDiseno, puntasDe } from './diseno';
 import { armar } from './piezas';
 
 /** El diseño en palabras: lo usan el resumen en pantalla, el mensaje de WhatsApp, la planilla y la imagen que se guarda. */
@@ -31,11 +31,11 @@ export const textoModulo = (m: Modulo): string =>
 
 export function modulosDe(d: Diseno): { titulo: string; lineas: string[] }[] {
   const filas = filasDe(d);
-  const conEsquina = filas.includes('b');
   return filas.map((f) => {
-    const lineas = d.filas[f]!.map(textoModulo);
-    if (conEsquina && f === 'a') lineas.unshift('Esquinero');
-    if (conEsquina && f === 'b') lineas.push('Esquinero');
+    const lineas = d.filas[f]!.map((m, i) => textoModulo({ ...m, arriba: arribaDe(d, f, i) }));
+    const puntas = puntasDe(d, f);
+    if (puntas.izq) lineas.unshift('Esquinero');
+    if (puntas.der) lineas.push('Esquinero');
     const nombre = mueble(d.tipo).filas.find((x) => x.id === f)!.nombre;
     return { titulo: `${filas.length > 1 ? `${nombre} (${largoDe(d, f)} cm)` : 'Módulos'}, de izquierda a derecha`, lineas };
   });
@@ -45,6 +45,8 @@ export function medidasDe(d: Diseno): string {
   const { alto, fondo } = d.medidas;
   const largo = filasDe(d).map((f) => largoDe(d, f));
   if (d.tipo === 'cocina-isla') return `muro de ${largo[0]} cm e isla de ${largo[1]} cm, aéreos y torres hasta ${alto} cm`;
+  if (d.tipo === 'cocina-peninsula') return `muro de ${largo[0]} cm y península de ${largo[1]} cm, aéreos y torres hasta ${alto} cm`;
+  if (d.tipo === 'cocina-paralela') return `${largo.join(' + ')} cm de largo, pasillo de ${fondo} cm, aéreos y torres hasta ${alto} cm`;
   if (mueble(d.tipo).cubierta) return `${largo.join(' + ')} cm de largo, aéreos y torres hasta ${alto} cm`;
   if (d.tipo === 'repisas') return `${largo[0]} cm de ancho y ${fondo} cm de fondo, una repisa cada ${alto} cm`;
   return `${largo.join(' + ')} × ${alto} × ${fondo} cm (ancho × alto × fondo)`;
@@ -53,19 +55,23 @@ export function medidasDe(d: Diseno): string {
 /** 'modelo "3 m con torre"', o 'a partir del modelo …' si cambió algo más que los materiales. */
 export function modeloDe(d: Diseno): string {
   const original = nuevoDiseno(d.tipo, d.modelo);
-  const forma = (x: Diseno) => JSON.stringify([x.medidas.alto, x.medidas.fondo, Object.entries(x.opciones).sort(), filasDe(x).map((f) => x.filas[f]!.map((m) => [m.tipo, m.ancho, m.cantidad, m.arriba, m.repisas]))]);
+  const forma = (x: Diseno) => JSON.stringify([x.medidas.alto, x.medidas.fondo, Object.entries(x.opciones).sort(), filasDe(x).map((f) => x.filas[f]!.map((m) => [m.tipo, m.ancho, m.cantidad, m.arriba, m.repisas])), murosVentana(x).map((v) => x.ventanas?.[v] && Object.entries(x.ventanas[v]).sort())]);
   const nombre = mueble(d.tipo).modelos.find((m) => m.clave === d.modelo)!.nombre;
   return `${forma(original) === forma(d) ? '' : 'a partir del '}modelo "${nombre}"`;
 }
 
-/** Lo que no se ve en los módulos: puertas del clóset, melamina, panel y barra. */
+/** Lo que no se ve en los módulos: puertas del clóset, melamina, panel, barra y ventanas. */
 export function extrasDe(d: Diseno): string[] {
   const o = d.opciones;
   return [
     ...(o.puertas ? [`Puertas ${o.puertas}`] : []),
     ...(o.espesor ? [`Melamina de ${o.espesor} mm`] : []),
     ...(o.panel ? ['Panel de muro'] : []),
-    ...(o.barra ? ['Barra para sentarse en la isla'] : []),
+    ...(o.barra ? [`Barra para sentarse en la ${d.tipo === 'cocina-peninsula' ? 'península' : 'isla'}`] : []),
+    ...murosVentana(d).flatMap((m) => {
+      const v = d.ventanas?.[m];
+      return v ? [`Ventana en ${nombreMuro(d, m)}: ${v.ancho} × ${v.alto} cm, a ${v.desde} cm del borde izquierdo y a ${v.piso} cm del piso`] : [];
+    }),
   ];
 }
 
