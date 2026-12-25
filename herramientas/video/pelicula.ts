@@ -424,10 +424,18 @@ const escenaEn = (u: number): Escena => (u < E.cocina ? 'closet' : u < E.celular
 let activos: Mueble[] = [];
 const [corteNuevo, corteViejo] = [new Plane(v(-1, 0, 0), 0), new Plane(v(1, 0, 0), 0)];
 
-function cortar(m: Mueble, plano: Plane | null) {
-  const lista = plano ? [plano] : null;
+/** Los materiales se comparten entre muebles: cada corte se deshace antes del cuadro siguiente, o le faltarían piezas a otra escena. */
+const cortados = new Set<Material>();
+function sinCortes() {
+  for (const m of cortados) m.clippingPlanes = null;
+  cortados.clear();
+}
+function cortar(m: Mueble, plano: Plane) {
   m.grupo.traverse((o) => {
-    if (o instanceof Mesh) (o.material as Material).clippingPlanes = lista;
+    if (!(o instanceof Mesh)) return;
+    const material = o.material as Material;
+    material.clippingPlanes = [plano];
+    cortados.add(material);
   });
 }
 
@@ -451,7 +459,7 @@ function ponerCloset(t: number) {
   corteViejo.constant = -x;
   lineaColor.visible = avance > 0 && avance < 1;
   lineaColor.position.x = x;
-  cortar(nuevos[0], avance < 1 ? corteNuevo : null);
+  if (avance < 1) cortar(nuevos[0], corteNuevo);
   if (nuevos[1]) cortar(nuevos[1], corteViejo);
 
   // La planta se corre cuando el clóset crece.
@@ -542,6 +550,7 @@ function ponerMarca(t: number): Toma {
 
 function poner(t: number): Toma {
   const u = t / PULSO;
+  sinCortes();
   const cual = escenaEn(u);
   cuartoCloset.visible = cual === 'closet';
   cuartoCocina.visible = cual === 'cocina';
@@ -574,7 +583,7 @@ function proyectar(p: Vector3): [number, number] {
   return [((q.x + 1) / 2) * ANCHO, ((1 - q.y) / 2) * ALTO];
 }
 
-function dibujar(cuadro: number) {
+function dibujar(cuadro: number, portada = false) {
   const t = cuadro / CUADROS;
   const u = t / PULSO;
   const cual = escenaEn(u);
@@ -598,7 +607,8 @@ function dibujar(cuadro: number) {
   estudio.camara.updateMatrixWorld();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(imagen, 0, 0);
-  rotulos.dibujar(u, proyectar);
+  if (portada) rotulos.portada();
+  else rotulos.dibujar(u, proyectar);
 }
 
 async function preparar() {
@@ -629,8 +639,8 @@ async function preparar() {
 await preparar();
 Object.assign(window, {
   /** Dibuja el cuadro y lo devuelve como JPG en base64. */
-  async seek(cuadro: number, calidad = 0.97) {
-    dibujar(cuadro);
+  async seek(cuadro: number, calidad = 0.97, portada = false) {
+    dibujar(cuadro, portada);
     return lienzo.toDataURL('image/jpeg', calidad).split(',')[1];
   },
   ficha: { cuadros: Math.round(DURACION * CUADROS), porSegundo: CUADROS, ancho: ANCHO, alto: ALTO, pulso: PULSO, duracion: DURACION, golpes: golpes() },

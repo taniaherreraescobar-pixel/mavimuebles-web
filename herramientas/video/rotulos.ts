@@ -194,7 +194,7 @@ export class Rotulos {
     c.fillStyle = m.hex!;
     c.fillRect(x, y, lado * suave(tramo(u, COLORES[i].u, COLORES[i].u + BARRIDO)), lado);
     c.beginPath();
-    c.rect(x + lado, y - 10, 800, lado + 20);
+    c.rect(x + lado, y - 10, largo + 58, lado + 20);
     c.clip();
     c.textBaseline = 'middle';
     c.globalAlpha = a * k;
@@ -292,6 +292,14 @@ export class Rotulos {
     c.fillText('Clósets y cocinas a medida', x, base + 378);
     c.fillText('en Santiago y alrededores', x, base + 424);
     c.restore();
+  }
+
+  /** La portada para la grilla de Instagram: una imagen fija con su propio título. */
+  portada() {
+    this.c.setTransform(this.escala, 0, 0, this.escala, 0, 0);
+    this.velo(25, 20, 30, '236,231,223');
+    this.titulo(25, 20, 30, [{ texto: 'DISEÑA TU' }, { texto: 'CLÓSET EN 3D', resalta: true }], 'Hecho a la medida de tu espacio');
+    this.referencial(0);
   }
 
   dibujar(u: number, p: Proyeccion) {

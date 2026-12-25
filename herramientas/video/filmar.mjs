@@ -1,7 +1,8 @@
 /**
  * Filma el video: pide cada cuadro a la página y los une con ffmpeg.
  *   node herramientas/video/filmar.mjs --salida <carpeta> [--formato 9x16|16x9] [--escala 1] [--tomas 10]
- *        [--cuadros 0:750 | --lista 0,30,60] [--paginas 4] [--video archivo.mp4]
+ *        [--cuadros 0:750 | --lista 0,30,60] [--paginas 4] [--video archivo.mp4] [--portada]
+ * Con --portada, los cuadros salen con el título de la portada en lugar del guion.
  * Los cuadros quedan en la carpeta; si se corta, al repetir la orden sigue donde iba.
  */
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
@@ -49,7 +50,7 @@ await Promise.all(
   equipos.map(async ({ pagina }) => {
     for (let lote = cola.splice(0, 6); lote.length; lote = cola.splice(0, 6)) {
       for (const n of lote) {
-        const datos = await pagina.evaluate((x) => window.seek(x), n);
+        const datos = await pagina.evaluate(([x, portada]) => window.seek(x, 0.97, portada), [n, process.argv.includes('--portada')]);
         writeFileSync(`${nombre(n)}.tmp`, Buffer.from(datos, 'base64'));
         renameSync(`${nombre(n)}.tmp`, nombre(n));
         hechos += 1;
