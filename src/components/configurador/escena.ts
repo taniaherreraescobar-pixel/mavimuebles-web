@@ -32,7 +32,7 @@ import { armarTirador, calado, frentePara, lugarParaMirar } from './tiradores3d'
 import { crearAmbiente } from './visor/ambiente';
 import { MedidorDeGiro, type Nivel } from './visor/calidad';
 import { distanciaPara } from './visor/encuadre';
-import { campana, cocinaDePie, lavaplatos, lugarLavaplatos, refrigerador } from './visor/equipos';
+import { campana, cocinaDePie, cubiertaCalada, lavaplatos, lugarLavaplatos, refrigerador } from './visor/equipos';
 import { corrimientoDe, placa, placaConHueco, S } from './visor/geometrias';
 import { bajarManilla, manilla } from './visor/manillas';
 import { dibujarMascaras } from './visor/mascaras';
@@ -56,7 +56,7 @@ const TOMAS_ANTES_DE_MOSTRAR = 10;
 const TOMA_LENTA = 0.12;
 
 /** Luz de la pieza: la ventana da la forma y el cielo rellena. */
-const VENTANA = { color: new Color('#fff6ea'), fuerza: 1.55 };
+const VENTANA = { color: new Color('#fffaf4'), fuerza: 1.55 };
 const CIELO = { color: new Color('#f3f6ff'), fuerza: 2 };
 /** Relleno parejo: con la vista en movimiento reemplaza al cielo; quieta, solo aclara los rincones. */
 const RELLENO = { moviendo: 1.7, quieto: 0.75 };
@@ -159,7 +159,7 @@ export class Escena {
   private camara = new PerspectiveCamera(FOV, 1, 0.05, 60);
   private controles: OrbitControls;
   private luz = new DirectionalLight();
-  private relleno = new HemisphereLight(0xffffff, 0xe4dccf, RELLENO.moviendo);
+  private relleno = new HemisphereLight(0xffffff, 0xe9e5df, RELLENO.moviendo);
   private mueble = new Group();
   private entorno = new Group();
   private cotas = new Group();
@@ -243,7 +243,7 @@ export class Escena {
   /** Alta o liviana. Las texturas quedan como al abrir; cambian la nitidez y el afinado de sombras. */
   ponerNivel(nivel: Nivel) {
     this.nivel = nivel;
-    this.renderer.setPixelRatio(nivel === 'alta' ? Math.min(devicePixelRatio, 2) : 1);
+    this.renderer.setPixelRatio(nivel === 'alta' ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.5));
     if (nivel === 'alta') {
       this.refinado ??= new Refinado(this.renderer);
       this.tomaLenta = false;
@@ -324,6 +324,8 @@ export class Escena {
     } else {
       this.enfocarSombras(this.objetivo, this.radio * 1.9);
       const d = this.direcciones[v === 'manilla' ? 'inicial' : v].clone().normalize();
+      // En el celular los botones de vista van sobre el visor: el mueble sube un poco para que no lo tapen.
+      if (this.host.clientHeight < 400) mira = mira.clone().add(new Vector3(0, -0.035 * this.distancia(d), 0));
       hasta = mira.clone().addScaledVector(d, this.distancia(d));
     }
     this.controles.minDistance = 0.3;
@@ -340,7 +342,7 @@ export class Escena {
   }
 
   /** Imagen de la vista actual, afinada y al tamaño pedido (para guardar el diseño y para la imagen de respaldo). */
-  captura(ancho = 1600, alto = 1200, tomas = this.nivel === 'alta' ? 48 : 16): HTMLCanvasElement {
+  captura(ancho = 1600, alto = 1200, tomas = this.nivel === 'alta' ? 64 : 32): HTMLCanvasElement {
     const { clientWidth: w, clientHeight: h } = this.host;
     const razon = this.renderer.getPixelRatio();
     const refinado = new Refinado(this.renderer);
@@ -441,11 +443,7 @@ export class Escena {
       if (!p.abre) {
         const g =
           lugar?.cubierta === p.id
-            ? // La cubierta con el lavaplatos se corta acostada: su alto pasa a ser el espesor.
-              placaConHueco(p.w, p.d, p.h, { x: lugar.x - p.x, y: p.d - (lugar.z - p.z), w: lugar.w, h: lugar.d, radio: 2 }, {
-                ...opciones,
-                veta: opciones.veta === 'x' ? 'x' : 'y',
-              }).rotateX(-Math.PI / 2)
+            ? cubiertaCalada(p, lugar, { ...opciones, veta: opciones.veta === 'x' ? 'x' : 'y' })
             : placa(p.w, p.h, p.d, opciones);
         g.translate(this.X(p.x + p.w / 2), this.Y(p.y + p.h / 2), this.Z(p.z + p.d / 2));
         fijas.set(material, [...(fijas.get(material) ?? []), g]);
@@ -491,7 +489,9 @@ export class Escena {
       const haciaAfuera = tangente.z * normal.x - tangente.x * normal.z > 0;
       movible.angulo = haciaAfuera ? ANGULO_PUERTA : -ANGULO_PUERTA;
     } else if (p.abre === 'tira') {
-      movible.desplazamiento = normal.clone().multiplyScalar(Math.min(p.d * 0.7, 45) * S);
+      // Escalonados, el de más abajo sale más: así se ven todos.
+      const lugar = Number(p.id.match(/cajon-(\d+)$/)?.[1] ?? 1);
+      movible.desplazamiento = normal.clone().multiplyScalar(Math.max(Math.min(p.d * 0.7, 40) - (lugar - 1) * 9, 0) * S);
     } else if (p.abre === 'corre' && p.z === 0) {
       movible.desplazamiento = new Vector3(-p.x * S, 0, 0);
     }

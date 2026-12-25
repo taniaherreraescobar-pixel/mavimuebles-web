@@ -20,7 +20,7 @@ function paginas(): string[] {
 const rutas = paginas();
 
 test('el sitio construido tiene las páginas principales', () => {
-  for (const r of ['/', '/closets/', '/cocinas/', '/disena-tu-mueble/', '/contacto/', '/propuesta/ejemplo-cocina-160x200/']) {
+  for (const r of ['/', '/closets/', '/cocinas/', '/materiales/', '/disena-tu-mueble/', '/contacto/', '/propuesta/ejemplo-cocina-160x200/']) {
     expect(rutas).toContain(r);
   }
 });
@@ -247,6 +247,38 @@ test('el diseñador muestra las 18 manillas con dibujo y guarda la imagen del di
   const bajada = page.waitForEvent('download');
   await guardar.click();
   expect((await bajada).suggestedFilename()).toBe('mavimuebles-closet.jpg');
+});
+
+test('una combinación de la portada abre el diseñador con esos materiales puestos', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp' }));
+  await page.route('**/api/consulta', (r) => r.fulfill({ status: 204 }));
+  await page.goto('/');
+  const probador = page.locator('[data-probador]');
+  await probador.scrollIntoViewIfNeeded();
+  await probador.getByRole('radio', { name: 'Verde y roble' }).check({ force: true });
+  const ficha = probador.locator('[data-ficha]:visible');
+  await expect(ficha).toHaveCount(1);
+  await expect(ficha).toContainText('Verde Boreal');
+  await ficha.getByRole('link', { name: 'Diseñar con estos materiales' }).click();
+  await page.waitForURL('**/disena-tu-mueble/**');
+  await expect(page.locator('input[name="colorCocina"]:checked')).toHaveValue('verde-boreal');
+  await expect(page.locator('input[name="colorCocinaAereosOtro"]')).toBeChecked();
+  // La dirección queda limpia: al volver con "Atrás" manda lo que la persona dejó elegido.
+  expect(new URL(page.url()).search).toBe('');
+  const texto = await enviarConsulta(page);
+  expect(texto).toContain('Color de los aéreos: Roble Santana');
+  expect(texto).toContain('Calacatta Soft');
+  expect(texto).toContain('Barra tubular en Dorado cepillado');
+});
+
+test('un enlace con valores que no existen deja el diseñador como siempre', async ({ page }) => {
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await page.goto('/disena-tu-mueble/?mueble=cocina&colorCocina=rosado&muroACm=99999&utm_source=instagram');
+  await expect(page.locator('input[name="mueble"]:checked')).toHaveValue('cocina');
+  await expect(page.locator('input[name="colorCocina"]:checked')).toHaveValue('blanco');
+  await expect(page.locator('[data-medida="muroACm"] input[type="number"]')).toHaveValue('450');
+  expect(new URL(page.url()).search).toBe('?utm_source=instagram');
 });
 
 test('Clósets y Cocinas muestran las 49 melaminas reales por familia y las cubiertas Fintop y de cuarzo', async ({ page }) => {

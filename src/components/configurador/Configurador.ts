@@ -9,6 +9,7 @@ import { datosConsulta, ESTADO_INICIAL, type Estado, type Mueble, rangoDe, texto
 import { leerEquipo, type Nivel, nivelInicial } from './visor/calidad';
 import { enlazarCasilla, enlazarContador, enlazarMedida, enlazarOpcion, mostrarSi } from './panel';
 import { guardarImagen } from './imagen';
+import { precargar } from './precarga';
 import { enlazarCubierta, enlazarMelamina, enlazarOtroColor, enlazarTirador } from './selectores';
 
 function hayWebGL(): boolean {
@@ -32,6 +33,9 @@ function origen(): string {
 }
 
 export function iniciarConfigurador(raiz: HTMLElement) {
+  // La dirección queda limpia: al volver con "Atrás" manda lo que la persona dejó elegido, no el enlace.
+  const direccion = new URL(location.href);
+  if (precargar(raiz, direccion)) history.replaceState(history.state, '', direccion);
   const estado: Estado = structuredClone(ESTADO_INICIAL);
   const visor = raiz.querySelector<HTMLElement>('[data-visor]')!;
   const respaldo = raiz.querySelector<HTMLImageElement>('[data-respaldo]')!;

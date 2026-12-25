@@ -34,7 +34,7 @@ async function render(p: Pedido): Promise<string> {
   let modelo: Modelo;
   if (p.mueble === 'closet') {
     const o = { ...ESTADO_INICIAL.closet, ...p.opciones };
-    modelo = { piezas: piezasCloset(o), color: o.color, tirador: o.tirador, muros: 'atras', ...p.modelo };
+    modelo = { piezas: piezasCloset(o), color: o.color, colorCuerpo: o.colorCuerpo, tirador: o.tirador, muros: 'atras', ...p.modelo };
   } else {
     const o = { ...ESTADO_INICIAL.cocina, ...p.opciones };
     const espacios = { refrigerador: true, cocina: true, ...p.espacios };
@@ -42,6 +42,8 @@ async function render(p: Pedido): Promise<string> {
       piezas: piezasCocina(o, espacios),
       huecos: huecosCocina(o, espacios),
       color: o.color,
+      colorAereos: o.colorAereos,
+      colorCuerpo: o.colorCuerpo,
       cubierta: o.cubierta,
       tirador: o.tirador,
       muros: o.forma === 'L' ? 'L' : 'atras',

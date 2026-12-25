@@ -1,11 +1,14 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Acciones from '../components/Acciones.astro';
 import Colores from '../components/Colores.astro';
 import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
 import Preguntas from '../components/Preguntas.astro';
+import Probador from '../components/Probador.astro';
 import { AVISO_PRECIO, COBERTURA, PLAZO } from '../lib/contacto';
+import { fotoProyecto } from '../lib/imagenes';
 import { porTipo } from '../lib/proyectos';
 
 const closets = porTipo('closet');
@@ -43,13 +46,26 @@ const preguntas = [
   title="Clósets a medida en Santiago | MaviMuebles"
   description="Clósets de melamina a medida con puertas batientes o correderas, cajones, barras y repisas. Medimos en tu casa e instalamos en todo Santiago, Chicureo y Melipilla."
 >
-  <section class="contenedor encabezado" aria-labelledby="titulo-closets">
+  <section class="contenedor inicio" aria-labelledby="titulo-closets">
+    <div class="encabezado">
     <h1 id="titulo-closets">Clósets a medida</h1>
     <p class="entradilla">
       Clósets de melamina hechos para tu espacio, de muro a muro y de piso a cielo. Tú eliges las puertas, los cajones,
       las barras y las repisas. Los instalamos en {PLAZO}.
     </p>
     <Acciones origen="closets" mensaje={mensaje} />
+    </div>
+    <Image
+      src={fotoProyecto('closet-grafito/1.jpg')}
+      alt="Clóset grafito de muro a muro con tiradores negros"
+      widths={[480, 760, 1100]}
+      sizes="(min-width: 64rem) 34rem, 100vw"
+      format="webp"
+      quality={78}
+      loading="eager"
+      fetchpriority="high"
+      class="inicio__foto"
+    />
   </section>
 
   <section class="seccion" aria-labelledby="titulo-incluye">
@@ -86,7 +102,17 @@ const preguntas = [
     )
   }
 
-  <section class="seccion" aria-labelledby="titulo-materiales">
+  <section class="seccion" aria-labelledby="titulo-combinaciones">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-combinaciones">Combinaciones para tu clóset</h2>
+        <p>Elige una para partir, ábrela en 3D y cámbiale las medidas, los colores y las manillas.</p>
+      </div>
+      <Probador mueble="closet" />
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-materiales">
     <div class="contenedor dos-columnas">
       <div class="cabeza">
         <h2 id="titulo-materiales">Materiales y colores</h2>
@@ -96,12 +122,13 @@ const preguntas = [
           Trabajamos con melamina Masisa y otras marcas, y con herrajes Kutz y Ducasse. Estos son los colores de
           melamina con los que trabajamos:
         </p>
-        <Colores />
+        <Colores mueble="closet" />
+        <p><a class="enlace" href="/materiales">Ver manillas y terminaciones</a></p>
       </div>
     </div>
   </section>
 
-  <section class="seccion seccion--tinte" aria-labelledby="titulo-preguntas">
+  <section class="seccion" aria-labelledby="titulo-preguntas">
     <div class="contenedor">
       <div class="cabeza">
         <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
@@ -119,6 +146,31 @@ const preguntas = [
 </Base>
 
 <style>
+  /* Encabezado con un trabajo real al lado. */
+  .inicio {
+    display: grid;
+  }
+
+  .inicio__foto {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--niebla);
+  }
+
+  @media (min-width: 64rem) {
+    .inicio {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: center;
+      padding-top: 2.5rem;
+    }
+
+    .inicio__foto {
+      aspect-ratio: 5 / 4;
+    }
+  }
+
   .dos-columnas {
     display: grid;
     gap: 0.5rem;

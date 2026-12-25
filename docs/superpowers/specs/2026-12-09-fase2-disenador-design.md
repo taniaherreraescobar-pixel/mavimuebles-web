@@ -387,3 +387,13 @@ Medido en 390 × 844, con CPU 4 veces más lenta y red 4G rápida (modo liviano:
 - La vista de frente y el formulario funcionan antes de que cargue el 3D. El 3D se descarga solo cuando hace falta, como hoy.
 - Las imágenes de catálogo se cargan en diferido, en webp y con el tamaño justo para cada pantalla.
 - Las mediciones y sus capturas quedan anotadas en el plan, en cada tarea de la etapa 3.
+
+## Avance al 25 dic 2026 (rama `web/fase2-realismo-y-diseno`)
+
+Tania pidió integrar la variedad de manillas, colores y materiales, subir la calidad del 3D y de la página, y usar 3D Builds en vez de Blender.
+
+- **Etapa 1 (materiales):** lista. Además, las 18 manillas se eligen con su dibujo, hay color aparte para aéreos y para interior y costados, y el visor se acerca a la manilla. Regla de precio con dos colores: frentes = promedio de bajos y aéreos; total = promedio de frentes y cuerpo.
+- **Etapa 3 (realismo):** lista en el visor: luz de ventana, sombras que se afinan al quedar quieto, vetas, equipos de referencia, calidad alta o liviana, y "Guardar imagen" rotulada.
+- **Etapa 4 (renders):** en vez de Blender, las manillas se modelaron en 3D Builds (`herramientas/manillas`) y los renders salen del mismo visor (`herramientas/renders`). Hay 7 combinaciones en `src/data/combinaciones.json`, que abren el diseñador con esos materiales puestos.
+- **Página:** portada nueva, `/materiales/`, y foto real y combinaciones en Cocinas y Clósets.
+- **Pendiente:** etapa 2 (10 muebles por módulos), etapa 5 (propuestas por cliente) y las confirmaciones de Tania: formas reales de Milano, Verona, Roma, París, Oslo, Nápoles y Concha clásica; puertas de vidrio, luces LED y panel listonado.

@@ -6,7 +6,7 @@ export const S = 0.01;
 const CANTO = 0.12;
 
 type Eje = 'x' | 'y' | 'z';
-type OpcionesPlaca = {
+export type OpcionesPlaca = {
   /** Hacia dónde corre la veta: 'y' en puertas y costados, 'x' o 'z' en repisas y cubiertas. */
   veta?: Eje;
   /** Corre la textura (en metros) para que dos puertas vecinas no tengan la misma veta. */

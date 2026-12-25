@@ -5,22 +5,29 @@ import Acciones from '../components/Acciones.astro';
 import AntesDespues from '../components/AntesDespues.astro';
 import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
+import Manillas from '../components/Manillas.astro';
+import Muestra from '../components/Muestra.astro';
 import Pasos from '../components/Pasos.astro';
+import Probador from '../components/Probador.astro';
 import SchemaNegocio from '../components/SchemaNegocio.astro';
 import Testimonios from '../components/Testimonios.astro';
 import { COBERTURA, PLAZO } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
+import { DISENOS_CUBIERTA, MELAMINAS, MODELOS_TIRADOR } from '../lib/materiales';
 import { PROYECTOS, destacados } from '../lib/proyectos';
 import { TESTIMONIOS, hayTestimonios } from '../lib/testimonios';
 
-const portada = fotoProyecto('closet-ocho-puertas/1.jpg');
-const og = await getImage({ src: portada, width: 1200, format: 'jpeg', quality: 80 });
+const cocina = fotoProyecto('cocina-isla-cuarzo/1.jpg');
+const closet = fotoProyecto('closet-ocho-puertas/1.jpg');
+const og = await getImage({ src: cocina, width: 1200, format: 'jpeg', quality: 80 });
 
-// El proyecto con antes y después va primero; el resto de los destacados, en la grilla.
+// El proyecto con antes y después va aparte y la cocina ya está en la portada; de los demás destacados, cinco.
 const conAntes = PROYECTOS.find((p) => p.antes);
 const grilla = destacados()
-  .filter((p) => p !== conAntes)
-  .slice(0, 6);
+  .filter((p) => p !== conAntes && p.slug !== 'cocina-isla-cuarzo')
+  .slice(0, 5);
+
+const conTono = MELAMINAS.filter((m) => m.hex);
 ---
 <Base
   title="MaviMuebles | Cocinas y clósets a medida en Santiago"
@@ -37,17 +44,67 @@ const grilla = destacados()
       </p>
       <Acciones origen="portada" />
     </div>
-    <div class="portada__foto">
+    <div class="portada__fotos">
+      <div class="portada__marco">
+        <Image
+          src={cocina}
+          alt="Cocina gris con isla de cuarzo, instalada en una casa con piso de madera"
+          widths={[420, 640, 860, 1100]}
+          sizes="(min-width: 64rem) 27rem, 58vw"
+          format="webp"
+          quality={78}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
       <Image
-        src={portada}
-        alt="Clóset blanco de ocho puertas instalado en un dormitorio con luz de tarde"
-        widths={[420, 640, 860, 1100]}
-        sizes="(min-width: 64rem) 34rem, calc(100vw - 2 * var(--margen) - 2.75rem)"
+        src={closet}
+        alt="Clóset de ocho puertas instalado en un dormitorio con luz de tarde"
+        widths={[300, 480, 700]}
+        sizes="(min-width: 64rem) 17rem, 36vw"
         format="webp"
-        quality={78}
+        quality={76}
         loading="eager"
-        fetchpriority="high"
+        class="portada__segunda"
       />
+    </div>
+  </section>
+
+  <section class="datos" aria-label="Cómo trabajamos, en corto">
+    <ul class="contenedor" role="list">
+      <li><strong>Taller propio</strong> Fabricamos cada mueble nosotros.</li>
+      <li><strong>7 días</strong> desde la confirmación hasta la instalación.</li>
+      <li><strong>1 año de garantía</strong> en bisagras, correderas y accesorios.</li>
+      <li><strong>Todo Santiago</strong> y alrededores, con visita para medir.</li>
+    </ul>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-probador">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-probador">Tú lo diseñas y nosotros lo hacemos realidad</h2>
+        <p>Elige una combinación, ábrela en 3D y ajústala a tus medidas. Ves un rango de precio al instante.</p>
+      </div>
+      <Probador />
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-carta">
+    <div class="contenedor carta">
+      <div class="carta__texto">
+        <h2 id="titulo-carta">Tu color, tu cubierta, tu manilla</h2>
+        <p>
+          {MELAMINAS.length} colores de melamina, {DISENOS_CUBIERTA.length} diseños de cubierta y {MODELOS_TIRADOR.length} manillas en
+          13 terminaciones. Todo se puede probar en el diseñador.
+        </p>
+        <p><a class="enlace" href="/materiales">Ver todos los materiales</a></p>
+      </div>
+      <div class="carta__muestras">
+        <div class="abanico" aria-hidden="true">
+          {conTono.map((m) => <Muestra hex={m.hex} madera={m.familia === 'madera'} />)}
+        </div>
+        <Manillas claves={['barra-tubular', 'arco', 'concha-clasica', 'boton-redondo', 'perfil-j', 'tirador-embutido']} />
+      </div>
     </div>
   </section>
 
@@ -70,7 +127,7 @@ const grilla = destacados()
         )
       }
 
-      <Galeria proyectos={grilla} />
+      <Galeria proyectos={grilla} destacarPrimero />
 
       <p class="mas">
         <a class="enlace" href="/proyectos">Ver todos los proyectos</a>
@@ -129,11 +186,11 @@ const grilla = destacados()
 </Base>
 
 <style>
-  /* Portada: la foto va dentro del marco celeste del logo, abierto hacia abajo. */
+  /* Portada: la cocina va dentro del marco celeste del logo, abierto hacia abajo; el clóset la acompaña. */
   .portada {
     display: grid;
-    gap: 2.5rem;
-    padding-block: clamp(2rem, 1.5rem + 3vw, 4.5rem) 0;
+    gap: 2.25rem;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) 0;
   }
 
   .portada__texto {
@@ -142,12 +199,19 @@ const grilla = destacados()
     align-content: center;
   }
 
-  .portada__foto {
-    position: relative;
-    padding: calc(var(--marco) + 0.875rem) calc(var(--marco) + 0.875rem) 0;
+  .portada__fotos {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: end;
   }
 
-  .portada__foto::before {
+  .portada__marco {
+    position: relative;
+    padding: calc(var(--marco) + 0.75rem) calc(var(--marco) + 0.75rem) 0;
+  }
+
+  .portada__marco::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
@@ -157,22 +221,102 @@ const grilla = destacados()
     pointer-events: none;
   }
 
-  .portada__foto :global(img) {
+  .portada__fotos :global(img) {
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     object-fit: cover;
     background: var(--niebla);
   }
 
+  .portada__fotos :global(.portada__segunda) {
+    aspect-ratio: 3 / 5;
+  }
+
   @media (min-width: 64rem) {
     .portada {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: 4rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+      gap: 3.5rem;
       align-items: center;
     }
 
-    .portada__foto :global(img) {
-      aspect-ratio: 5 / 6;
+    .portada__fotos {
+      gap: 1.25rem;
+    }
+  }
+
+  /* Cuatro datos concretos, en una línea bajo la portada. */
+  .datos {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    background: var(--negro);
+    color: #d5d8dc;
+  }
+
+  .datos ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+    padding-block: 1.75rem;
+    list-style: none;
+    font-size: var(--t-xs);
+    line-height: 1.45;
+  }
+
+  .datos ul {
+    margin-block: 0;
+  }
+
+  .datos strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-family: var(--font-titulo);
+    font-size: var(--t-s);
+    font-weight: 600;
+    color: var(--blanco);
+  }
+
+  @media (min-width: 64rem) {
+    .datos ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  /* La carta de colores, junta como un muestrario. */
+  .carta {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .carta__texto {
+    display: grid;
+    gap: 1.1rem;
+    align-content: center;
+  }
+
+  .carta__muestras {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .abanico {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .abanico :global(.muestra-color) {
+    aspect-ratio: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .abanico {
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .carta {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4rem;
     }
   }
 

@@ -1,0 +1,74 @@
+---
+/** Los modelos de manilla con su dibujo. Cada uno se abre en el diseñador, visto de cerca. */
+import { MODELOS_TIRADOR } from '../lib/materiales';
+
+interface Props {
+  /** Solo algunas claves, en ese orden; si falta, todas. */
+  claves?: string[];
+}
+
+const { claves } = Astro.props;
+const modelos = claves ? claves.map((c) => MODELOS_TIRADOR.find((m) => m.clave === c)!) : MODELOS_TIRADOR;
+---
+<ul class="modelos" role="list">
+  {
+    modelos.map((m) => (
+      <li>
+        <a href={`/disena-tu-mueble/?modeloTirador=${m.clave}`} rel="nofollow">
+          <img src={`/img/manillas/${m.clave}.webp`} alt="" width="320" height="240" loading="lazy" decoding="async" />
+          <span class="modelos__nombre">{m.nombre}</span>
+          {!claves && m.referencial && <span class="modelos__detalle">Forma referencial</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .modelos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .modelos {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1.5rem 0.85rem;
+    }
+  }
+
+  a {
+    display: grid;
+    gap: 0.2rem;
+    text-decoration: none;
+  }
+
+  img {
+    width: 100%;
+    margin-bottom: 0.3rem;
+    background: var(--niebla);
+  }
+
+  .modelos__nombre {
+    font-size: var(--t-xs);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--negro);
+  }
+
+  a:hover .modelos__nombre {
+    text-decoration: underline;
+    text-decoration-color: var(--celeste);
+    text-decoration-thickness: 2px;
+  }
+
+  .modelos__detalle {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--texto-suave);
+  }
+</style>

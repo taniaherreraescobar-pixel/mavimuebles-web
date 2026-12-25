@@ -1,0 +1,45 @@
+[
+  {
+    "clave": "verde-y-roble",
+    "nombre": "Verde y roble",
+    "mueble": "cocina",
+    "opciones": { "forma": "lineal", "muroACm": 340, "color": "verde-boreal", "colorAereos": "roble-santana", "cubierta": { "linea": "cuarzo", "diseno": "calacatta-soft" }, "tirador": { "modelo": "barra-tubular", "acabado": "dorado-cepillado" } }
+  },
+  {
+    "clave": "grafito-y-blanco",
+    "nombre": "Grafito y blanco",
+    "mueble": "cocina",
+    "opciones": { "forma": "L", "muroACm": 360, "muroBCm": 240, "color": "gris-grafito", "colorAereos": "blanco", "cubierta": { "linea": "cuarzo", "diseno": "blanco-absoluto" }, "tirador": { "modelo": "perfil-j", "acabado": "negro-mate" } }
+  },
+  {
+    "clave": "nogal-y-marmol",
+    "nombre": "Nogal y mármol",
+    "mueble": "cocina",
+    "opciones": { "forma": "lineal", "muroACm": 340, "color": "nogal-amazonico", "colorAereos": "castano-blanco", "cubierta": { "linea": "fintop-xtrim-13", "diseno": "marmol-blanco" }, "tirador": { "modelo": "barra-cuadrada", "acabado": "negro-mate" } }
+  },
+  {
+    "clave": "blanco-y-madera",
+    "nombre": "Blanco y madera",
+    "mueble": "cocina",
+    "opciones": { "forma": "L", "muroACm": 360, "muroBCm": 240, "color": "blanco", "cubierta": { "linea": "fintop-plus-38", "diseno": "roble-amazona" }, "tirador": { "modelo": "arco", "acabado": "niquel-satinado" } }
+  },
+  {
+    "clave": "closet-grafito",
+    "nombre": "Clóset grafito",
+    "mueble": "closet",
+    "opciones": { "anchoCm": 280, "altoCm": 240, "fondoCm": 60, "puertas": "batientes", "cajones": 3, "color": "gris-grafito", "espesor": 18, "tirador": { "modelo": "perfil-c", "acabado": "negro-mate" } }
+  },
+  {
+    "clave": "closet-olmo",
+    "nombre": "Clóset olmo",
+    "mueble": "closet",
+    "abierto": true,
+    "opciones": { "anchoCm": 260, "altoCm": 240, "fondoCm": 60, "puertas": "batientes", "cajones": 4, "color": "olmo-alpino", "colorCuerpo": "blanco", "espesor": 18, "tirador": { "modelo": "barcelona", "acabado": "negro-mate" } }
+  },
+  {
+    "clave": "closet-arena",
+    "nombre": "Clóset arena",
+    "mueble": "closet",
+    "opciones": { "anchoCm": 280, "altoCm": 240, "fondoCm": 60, "puertas": "batientes", "cajones": 3, "color": "uyuni", "espesor": 18, "tirador": { "modelo": "barra-cuadrada", "acabado": "dorado-cepillado" } }
+  }
+]

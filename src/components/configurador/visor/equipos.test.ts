@@ -1,8 +1,9 @@
+import { Mesh, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { huecosCocina, piezasCocina } from '../../../lib/configurador/cocina';
 import { CUBIERTA_POR_DEFECTO, TIRADOR_POR_DEFECTO } from '../../../lib/materiales';
 import type { OpcionesCocina } from '../../../lib/precios';
-import { lugarLavaplatos } from './equipos';
+import { cubiertaCalada, lugarLavaplatos } from './equipos';
 
 const base: OpcionesCocina = {
   forma: 'lineal',
@@ -51,5 +52,37 @@ describe('dónde se dibuja el lavaplatos de referencia', () => {
 
   it('una cocina muy corta con todo ocupado se queda sin lavaplatos', () => {
     expect(lugarLavaplatos([])).toBeNull();
+  });
+});
+
+describe('el calado de la cubierta', () => {
+  it('queda justo donde se dibuja el lavaplatos, también en L', () => {
+    for (const o of [{}, { forma: 'L' as const, muroBCm: 180 }, { forma: 'L' as const, muroACm: 360, muroBCm: 240 }]) {
+      const piezas = piezasCocina({ ...base, ...o }, {});
+      const l = lugarLavaplatos(piezas)!;
+      const c = piezas.find((p) => p.id === l.cubierta)!;
+      const malla = new Mesh(cubiertaCalada(c, l));
+      // En el 3D, la z del plano va hacia el muro y la de la escena hacia quien mira.
+      const tapa = (x: number, z: number) =>
+        new Raycaster(
+          new Vector3((x - c.x - c.w / 2) / 100, 1, -(z - c.z - c.d / 2) / 100),
+          new Vector3(0, -1, 0),
+        ).intersectObject(malla).length > 0;
+      for (const [a, b] of [
+        [0, 0],
+        [0.45, 0.4],
+        [-0.45, -0.4],
+      ]) {
+        expect(tapa(l.x + a * l.w, l.z + b * l.d)).toBe(false);
+      }
+      for (const [a, b] of [
+        [0.54, 0],
+        [-0.54, 0],
+        [0, 0.54],
+        [0, -0.54],
+      ]) {
+        expect(tapa(l.x + a * l.w, l.z + b * l.d)).toBe(true);
+      }
+    }
   });
 });

@@ -352,3 +352,20 @@ describe('cocina: volumen', () => {
     revisarVolumen(piezasCocina({ ...cocina, muroACm: 900 }), 450, ALTO_SUPERIOR_AEREO, 60);
   });
 });
+
+describe('clóset: zócalo', () => {
+  it('corre parejo de punta a punta: solo los costados de los extremos llegan al piso', () => {
+    for (const anchoCm of [80, 200, 280, 300]) {
+      const piezas = piezasCloset({ ...closet, anchoCm });
+      const alPiso = piezas.filter((p) => p.tipo === 'casco' && p.y < EPS).sort((a, b) => a.x - b.x);
+      expect(alPiso).toHaveLength(2);
+      expect(alPiso[0].x).toBeCloseTo(0);
+      expect(alPiso[1].x + alPiso[1].w).toBeCloseTo(anchoCm);
+      const zocalos = piezas.filter((p) => p.tipo === 'zocalo').sort((a, b) => a.x - b.x);
+      expect(zocalos[0].x).toBeCloseTo(alPiso[0].w);
+      for (let i = 1; i < zocalos.length; i++) expect(zocalos[i].x).toBeCloseTo(zocalos[i - 1].x + zocalos[i - 1].w);
+      const ultimo = zocalos.at(-1)!;
+      expect(ultimo.x + ultimo.w).toBeCloseTo(anchoCm - alPiso[1].w);
+    }
+  });
+});

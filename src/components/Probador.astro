@@ -1,0 +1,262 @@
+---
+/**
+ * Probador de combinaciones: una escena 3D nuestra que cambia al elegir, con la ficha de sus materiales.
+ * Las imágenes no son trabajos reales: van siempre rotuladas "Imagen referencial".
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { COMBINACIONES, enlaceDiseno, materialesDe } from '../lib/combinaciones';
+import Muestra from './Muestra.astro';
+
+interface Props {
+  mueble?: 'closet' | 'cocina';
+}
+
+const { mueble } = Astro.props;
+const FOTOS = import.meta.glob<{ default: ImageMetadata }>('/src/assets/combinaciones/*.jpg', { eager: true });
+const lista = COMBINACIONES.filter((c) => !mueble || c.mueble === mueble).map((c) => ({
+  ...c,
+  foto: FOTOS[`/src/assets/combinaciones/${c.clave}.jpg`].default,
+  materiales: materialesDe(c),
+}));
+const grupo = `combinacion-${mueble ?? 'todas'}`;
+---
+<div class="probador" data-probador>
+  <div class="probador__escena">
+    {
+      lista.map((c, i) => (
+        <div data-imagen={c.clave} hidden={i > 0}>
+          <Image
+            src={c.foto}
+            alt={`${c.mueble === 'closet' ? 'Clóset' : 'Cocina'} en 3D: ${c.materiales.map((m) => `${m.parte.toLowerCase()} ${m.nombre}`).join(', ')}`}
+            widths={[480, 760, 1100, 1600]}
+            sizes="(min-width: 76rem) 48rem, (min-width: 64rem) 62vw, 100vw"
+            format="webp"
+            quality={82}
+            loading="lazy"
+          />
+        </div>
+      ))
+    }
+    <p class="probador__rotulo">Imagen referencial</p>
+  </div>
+
+  <div class="probador__panel">
+    <fieldset class="probador__opciones">
+      <legend class="visualmente-oculto">Elige una combinación</legend>
+      {
+        lista.map((c, i) => (
+          <label class="combinacion">
+            <input type="radio" name={grupo} value={c.clave} checked={i === 0} autocomplete="off" />
+            <span class="combinacion__tarjeta">
+              {c.materiales
+                .filter((m) => m.hex)
+                .map((m) => (
+                  <Muestra hex={m.hex} madera={m.madera} />
+                ))}
+            </span>
+            <span class="combinacion__nombre">{c.nombre}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <div class="probador__fichas" aria-live="polite">
+      {
+        lista.map((c, i) => (
+          <div class="ficha" data-ficha={c.clave} hidden={i > 0}>
+            <dl>
+              {c.materiales.map((m) => (
+                <div>
+                  <dt>{m.parte}</dt>
+                  <dd>{m.nombre}</dd>
+                </div>
+              ))}
+            </dl>
+            <a class="boton boton-principal" href={enlaceDiseno(c)} rel="nofollow" data-evento="clic_configurador" data-origen="combinacion">
+              Diseñar con estos materiales
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const probador of document.querySelectorAll<HTMLElement>('[data-probador]')) {
+    const imagenes = [...probador.querySelectorAll<HTMLElement>('[data-imagen]')];
+    const fichas = [...probador.querySelectorAll<HTMLElement>('[data-ficha]')];
+    let pedida = '';
+    for (const radio of probador.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+      const caja = imagenes.find((i) => i.dataset.imagen === radio.value)!;
+      const foto = caja.querySelector('img')!;
+      // Al acercarse a una opción su imagen se empieza a bajar.
+      const adelantar = () => (foto.loading = 'eager');
+      radio.closest('label')!.addEventListener('pointerenter', adelantar, { once: true });
+      radio.addEventListener('change', async () => {
+        pedida = radio.value;
+        for (const f of fichas) f.hidden = f.dataset.ficha !== radio.value;
+        adelantar();
+        // La anterior se queda a la vista hasta que la nueva esté lista, para que no parpadee.
+        await foto.decode().catch(() => undefined);
+        if (pedida === radio.value) for (const i of imagenes) i.hidden = i !== caja;
+      });
+    }
+  }
+</script>
+
+<style>
+  .probador {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .probador__escena {
+    position: relative;
+    margin-inline: calc(-1 * var(--margen));
+    background: #dedbd6;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .probador__escena :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .probador__escena > div:not([hidden]) {
+    height: 100%;
+    animation: aparecer 0.35s ease;
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .probador__rotulo {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    background: rgb(255 255 255 / 0.9);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--grafito);
+  }
+
+  .probador__panel {
+    display: grid;
+    gap: 1.75rem;
+    align-content: start;
+  }
+
+  .probador__opciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .combinacion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    cursor: pointer;
+  }
+
+  .combinacion input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  /* Tarjeta de muestras, como las del muestrario: una franja por material. */
+  .combinacion__tarjeta {
+    flex: none;
+    display: grid;
+    grid-auto-rows: 1fr;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: var(--radio);
+    overflow: hidden;
+  }
+
+  .combinacion input:checked + .combinacion__tarjeta {
+    box-shadow:
+      0 0 0 2px var(--fondo-seccion, var(--blanco)),
+      0 0 0 4px var(--negro);
+  }
+
+  .combinacion input:focus-visible + .combinacion__tarjeta {
+    outline: 3px solid var(--celeste);
+    outline-offset: 5px;
+  }
+
+  .combinacion__nombre {
+    font-family: var(--font-titulo);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .combinacion input:checked ~ .combinacion__nombre {
+    font-weight: 700;
+    color: var(--negro);
+  }
+
+  .ficha:not([hidden]) {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .ficha dl {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    margin: 0;
+  }
+
+  .ficha dt {
+    font-size: var(--t-xs);
+    line-height: 1.4;
+    color: var(--texto-suave);
+  }
+
+  .ficha dd {
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--negro);
+  }
+
+  @media (max-width: 29.99rem) {
+    .ficha .boton {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .probador {
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+
+    .probador__escena {
+      margin-inline: 0;
+    }
+
+    .ficha {
+      font-size: var(--t-s);
+    }
+  }
+</style>

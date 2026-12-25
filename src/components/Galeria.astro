@@ -12,10 +12,12 @@ interface Props {
   proyectos: Proyecto[];
   /** Muestra los botones Todos / Cocinas / Clósets / Otros. */
   filtros?: boolean;
+  /** El primer proyecto va en grande (portada). Pensado para 5 proyectos. */
+  destacarPrimero?: boolean;
 }
 
 // Cada proyecto lleva un h3: la galería va siempre dentro de una sección con h2.
-const { proyectos, filtros = false } = Astro.props;
+const { proyectos, filtros = false, destacarPrimero = false } = Astro.props;
 const botones = filtros ? filtrosDisponibles(proyectos) : [];
 
 const items = await Promise.all(
@@ -46,9 +48,9 @@ const items = await Promise.all(
     )
   }
 
-  <ul class:list={['galeria__grilla', { 'galeria__grilla--uno': items.length === 1 }]} role="list">
+  <ul class:list={['galeria__grilla', { 'galeria__grilla--uno': items.length === 1, 'galeria__grilla--destacada': destacarPrimero }]} role="list">
     {
-      items.map(({ p, portada, grandes }) => (
+      items.map(({ p, portada, grandes }, i) => (
         <li class="galeria__item" data-tipo={p.tipo}>
           <a
             class="galeria__enlace"
@@ -59,8 +61,8 @@ const items = await Promise.all(
             <Image
               src={portada}
               alt={altFoto(p, 0)}
-              widths={[360, 540, 720, 960]}
-              sizes="(min-width: 48rem) 30vw, 50vw"
+              widths={[360, 540, 720, 960, 1280]}
+              sizes={destacarPrimero && i === 0 ? '(min-width: 76rem) 38rem, (min-width: 64rem) 50vw, 100vw' : '(min-width: 48rem) 30vw, 50vw'}
               format="webp"
               quality={75}
               loading="lazy"
@@ -197,6 +199,36 @@ const items = await Promise.all(
   .galeria__grilla.galeria__grilla--uno {
     grid-template-columns: minmax(0, 1fr);
     max-width: 24rem;
+  }
+
+  .galeria__grilla--destacada .galeria__item:first-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 64rem) {
+    .galeria__grilla.galeria__grilla--destacada {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* En grande: ocupa dos columnas y dos filas, y la foto llena el alto. */
+    .galeria__grilla--destacada .galeria__item:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+      display: grid;
+      grid-template-rows: 1fr auto auto;
+    }
+
+    .galeria__grilla--destacada .galeria__item:first-child .galeria__enlace {
+      position: relative;
+      min-height: 100%;
+    }
+
+    .galeria__grilla--destacada .galeria__item:first-child :global(.galeria__foto) {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
   }
 
   .galeria__item[hidden] {

@@ -2,7 +2,7 @@ import { BufferGeometry, CatmullRomCurve3, CylinderGeometry, type Material, Grou
 import { ALTO_BASE, ALTO_INFERIOR_AEREO, ALTO_SUPERIOR_AEREO } from '../../../lib/configurador/cocina';
 import type { Pieza } from '../../../lib/configurador/pieza';
 import { materialAcero, materialAceroOscuro, materialFierro, materialVidrio } from '../materiales';
-import { placa, S } from './geometrias';
+import { type OpcionesPlaca, placa, placaConHueco, S } from './geometrias';
 
 /**
  * Refrigerador, cocina de pie, campana y lavaplatos: están para que la persona se ubique y vea su cocina completa.
@@ -135,6 +135,12 @@ export function lugarLavaplatos(piezas: Pieza[]): LugarLavaplatos | null {
   return deLado
     ? { cubierta: c.id, techo: t.id, x: c.x + c.w - 28, z: centro, w: LAVAPLATOS.fondo, d: LAVAPLATOS.largo, deLado }
     : { cubierta: c.id, techo: t.id, x: centro, z: c.z + 28, w: LAVAPLATOS.largo, d: LAVAPLATOS.fondo, deLado };
+}
+
+/** La cubierta con el calado del lavaplatos, centrada en su pieza: x a la derecha, y arriba, z hacia quien mira. */
+export function cubiertaCalada(p: Pieza, l: LugarLavaplatos, opciones: OpcionesPlaca = {}): BufferGeometry {
+  // Se corta parada y se acuesta: su alto pasa a ser el fondo, con el borde de arriba hacia el muro (z mayor).
+  return placaConHueco(p.w, p.d, p.h, { x: l.x - p.x, y: l.z - p.z, w: l.w, h: l.d, radio: 2 }, opciones).rotateX(-Math.PI / 2);
 }
 
 /** La cubeta y la grifería, centradas en el calado; z hacia afuera del muro. */

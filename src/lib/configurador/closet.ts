@@ -42,15 +42,20 @@ export function piezasCloset(o: OpcionesCloset): Pieza[] {
   const piezas: Pieza[] = [];
   let x0 = 0;
 
-  anchosCuerpos(ancho).forEach((w, i) => {
+  anchosCuerpos(ancho).forEach((w, i, cuerpos) => {
     const c = `c${i + 1}`;
     const xi = x0 + e;
     const wi = w - 2 * e;
     const dInterior = fondoInterior - zCasco;
 
+    // Solo los costados de las puntas llegan al piso: entre medio, el zócalo pasa de corrido.
+    const [pieIzq, pieDer] = [i === 0 ? 0 : yPiso, i === cuerpos.length - 1 ? 0 : yPiso];
+    const inicioZocalo = i === 0 ? xi : x0;
+    const finZocalo = i === cuerpos.length - 1 ? x0 + w - e : x0 + w;
+
     piezas.push(
-      { id: `${c}-lateral-izq`, tipo: 'casco', x: x0, y: 0, z: zCasco, w: e, h: alto, d: fondo - zCasco },
-      { id: `${c}-lateral-der`, tipo: 'casco', x: x0 + w - e, y: 0, z: zCasco, w: e, h: alto, d: fondo - zCasco },
+      { id: `${c}-lateral-izq`, tipo: 'casco', x: x0, y: pieIzq, z: zCasco, w: e, h: alto - pieIzq, d: fondo - zCasco },
+      { id: `${c}-lateral-der`, tipo: 'casco', x: x0 + w - e, y: pieDer, z: zCasco, w: e, h: alto - pieDer, d: fondo - zCasco },
       { id: `${c}-piso`, tipo: 'casco', x: xi, y: yPiso, z: zCasco, w: wi, h: e, d: dInterior },
       { id: `${c}-techo`, tipo: 'casco', x: xi, y: yTecho, z: zCasco, w: wi, h: e, d: dInterior },
       {
@@ -63,7 +68,7 @@ export function piezasCloset(o: OpcionesCloset): Pieza[] {
         h: yTecho - yPiso - e,
         d: ESPESOR_FONDO,
       },
-      { id: `${c}-zocalo`, tipo: 'zocalo', x: xi, y: 0, z: zCasco + RETIRO_ZOCALO, w: wi, h: ZOCALO, d: e },
+      { id: `${c}-zocalo`, tipo: 'zocalo', x: inicioZocalo, y: 0, z: zCasco + RETIRO_ZOCALO, w: finZocalo - inicioZocalo, h: ZOCALO, d: e },
       { id: `${c}-repisa-alta`, tipo: 'repisa', x: xi, y: yRepisaAlta, z: zCasco, w: wi, h: e, d: dInterior },
     );
 
