@@ -409,3 +409,11 @@ Tania pidió que el diseñador se parezca en uso al de IKEA "arma tu escritorio"
 - **No se ofrece hasta que Tania confirme:** puertas de vidrio, luces LED y panel listonado.
 - **Dibujos de las tarjetas:** `node herramientas/renders/sacar.mjs <carpeta> --web` y después `node herramientas/renders/miniaturas.mjs <carpeta>`.
 - **Pendiente:** etapa 5 (propuestas por cliente).
+
+### Módulos nuevos de clóset y walk-in (pedidos por Tania, 25 dic 2026)
+
+- **Doble barra:** dos barras para ropa corta (40 a 100 cm). Reemplaza al contador "Barras" que tenía "Para colgar", que queda con una sola barra.
+- **Cajones y repisas:** de 1 a 6 cajones abajo y de 1 a 6 repisas arriba (40 a 100 cm). Si no caben todas las repisas, se quitan las que sobran.
+- **Espacio para TV:** nicho a la vista de 80 a 140 cm, con 1 a 4 filas de cajones abajo (dos columnas desde 90 cm) y altillo con puertas, como el proyecto real `closet-nicho-tv`. La TV se dibuja de referencia y no va incluida. Con puertas correderas queda detrás de las hojas, y el editor lo avisa.
+- **Modelo listo nuevo:** "Muro a muro con TV, 3 m" (el clóset pasa a tener 4 modelos).
+- Los anchos y altos son propuestas: falta que Víctor los revise.

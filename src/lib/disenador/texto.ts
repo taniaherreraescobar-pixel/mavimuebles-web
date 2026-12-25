@@ -14,13 +14,15 @@ export function textoCubierta(c: Cubierta): string {
   return linea ? `${diseno} (${linea.material === 'cuarzo' ? 'cuarzo' : linea.nombre})` : diseno;
 }
 
-const PLURAL: Record<string, string> = { cajón: 'cajones', repisa: 'repisas', barra: 'barras' };
+const PLURAL: Record<string, string> = { cajón: 'cajones', repisa: 'repisas', 'fila de cajones': 'filas de cajones' };
+const contar = (n: number, uno: string) => (n === 0 ? `sin ${PLURAL[uno]}` : `${n} ${n === 1 ? uno : PLURAL[uno]}`);
 
-/** "3 cajones", "1 barra" o "sin repisas". */
+/** "3 cajones", "3 cajones y 4 repisas" o "sin repisas". */
 export function textoCantidad(m: Modulo): string {
-  const c = MODULOS[m.tipo].cantidad;
-  if (!c || m.cantidad === undefined) return '';
-  return m.cantidad === 0 ? `sin ${PLURAL[c.uno]}` : `${m.cantidad} ${m.cantidad === 1 ? c.uno : PLURAL[c.uno]}`;
+  const { cantidad, repisas } = MODULOS[m.tipo];
+  return [cantidad && m.cantidad !== undefined && contar(m.cantidad, cantidad.uno), repisas && m.repisas !== undefined && contar(m.repisas, repisas.uno)]
+    .filter(Boolean)
+    .join(' y ');
 }
 
 /** "Cajonera de 45 cm, 3 cajones, con aéreo con puertas". */
@@ -51,7 +53,7 @@ export function medidasDe(d: Diseno): string {
 /** 'modelo "3 m con torre"', o 'a partir del modelo …' si cambió algo más que los materiales. */
 export function modeloDe(d: Diseno): string {
   const original = nuevoDiseno(d.tipo, d.modelo);
-  const forma = (x: Diseno) => JSON.stringify([x.medidas.alto, x.medidas.fondo, Object.entries(x.opciones).sort(), filasDe(x).map((f) => x.filas[f]!.map((m) => [m.tipo, m.ancho, m.cantidad, m.arriba]))]);
+  const forma = (x: Diseno) => JSON.stringify([x.medidas.alto, x.medidas.fondo, Object.entries(x.opciones).sort(), filasDe(x).map((f) => x.filas[f]!.map((m) => [m.tipo, m.ancho, m.cantidad, m.arriba, m.repisas]))]);
   const nombre = mueble(d.tipo).modelos.find((m) => m.clave === d.modelo)!.nombre;
   return `${forma(original) === forma(d) ? '' : 'a partir del '}modelo "${nombre}"`;
 }

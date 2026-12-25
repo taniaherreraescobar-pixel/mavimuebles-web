@@ -218,6 +218,33 @@ test('agregar, mover, angostar y quitar módulos queda en el diseño, y se puede
   expect(await anchos()).toEqual(antes);
 });
 
+test('el clóset suma cajones con repisas, doble barra y espacio para TV', async ({ page }) => {
+  await sinRed(page);
+  await page.goto('/disena-tu-mueble/');
+  await partir(page, 'closet');
+  await parte(page, 'Módulos');
+  const cantidad = page.locator('[data-contador="cantidad"] output');
+  const repisas = page.locator('[data-contador="repisas"] output');
+
+  await page.locator('.tarjeta[data-clave="cajones-repisas"]').click();
+  await expect(repisas).toHaveText('4');
+  // Más cajones dejan menos alto: las repisas que no caben se quitan solas.
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Más: Cajones' }).click();
+  await expect(cantidad).toHaveText('6');
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Menos: Repisas' }).click();
+  await expect(repisas).toHaveText('2');
+
+  await page.locator('.tarjeta[data-clave="doble-barra"]').click();
+  await expect(cantidad).toHaveCount(0);
+  await page.locator('.tarjeta[data-clave="tv"]').click();
+  await expect(cantidad).toHaveText('3');
+  await expect(page.getByText('no va incluida')).toBeVisible();
+  await parte(page, 'Medidas');
+  await page.getByText('Correderas', { exact: true }).click();
+  await parte(page, 'Módulos');
+  await expect(page.getByText('la TV queda detrás de las hojas')).toBeVisible();
+});
+
 test('tocar un módulo en el 3D abre sus opciones', async ({ page }) => {
   await sinRed(page);
   await page.goto('/disena-tu-mueble/');

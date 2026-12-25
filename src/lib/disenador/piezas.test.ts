@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MUEBLES } from './catalogo';
-import { agregar, ajustarLargo, cambiarArriba, cambiarCantidad, cambiarMedida, type Diseno, filasDe, largoDe, nuevoDiseno, ponerOpcion } from './diseno';
+import {
+  agregar, ajustarLargo, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarRepisas, cambiarTipo, defFila, type Diseno, filasDe, largoDe, nuevoDiseno, ponerOpcion,
+} from './diseno';
 import { armar, type Caja, type Pieza } from './piezas';
 
 const modelos = MUEBLES.flatMap((m) => m.modelos.map((x) => nuevoDiseno(m.clave, x.clave)));
@@ -16,6 +18,16 @@ const variantes: Diseno[] = modelos.flatMap((d) => {
     ponerOpcion(d, { enL: true, barra: true, panel: true, puertas: 'correderas', espesor: 18 }),
   ];
 });
+/** Cada módulo de ropa solo, en el clóset y en el walk-in, angosto y ancho, con lo menos y lo más que admite. */
+for (const tipo of ['closet', 'walk-in'] as const) {
+  for (const t of defFila(tipo, 'a').modulos) {
+    const d = cambiarTipo(nuevoDiseno(tipo), 'a', 0, t);
+    for (const n of [0, 99]) {
+      const x = cambiarRepisas(cambiarCantidad(cambiarAncho(d, 'a', 0, n * 5), 'a', 0, n), 'a', 0, n);
+      variantes.push(x, cambiarMedida(x, 'alto', 0), cambiarMedida(x, 'alto', 999), ponerOpcion(x, { puertas: 'correderas', espesor: 18 }));
+    }
+  }
+}
 const nombre = (d: Diseno) => `${d.modelo} ${filasDe(d).map((f) => largoDe(d, f))} ${d.medidas.alto}x${d.medidas.fondo}`;
 const seCruzan = (a: Caja, b: Caja, holgura = 0.05) =>
   a.x + a.w > b.x + holgura && b.x + b.w > a.x + holgura &&
@@ -126,6 +138,59 @@ describe('dormitorio, living y entrada', () => {
     expect(cajones(nuevoDiseno('closet')).every((p) => p.interior)).toBe(true);
     expect(cajones(nuevoDiseno('walk-in')).length).toBeGreaterThan(0);
     expect(cajones(nuevoDiseno('walk-in')).some((p) => p.interior)).toBe(false);
+  });
+
+  const conModulo = (tipo: 'closet' | 'walk-in', t: 'doble-barra' | 'cajones-repisas' | 'tv') =>
+    cambiarTipo({ ...nuevoDiseno(tipo), filas: { a: [{ tipo: 'colgador', ancho: 100 }] } }, 'a', 0, t);
+
+  it('la doble barra deja al menos 75 cm para colgar en cada una', () => {
+    for (const alto of [200, 240, 260]) {
+      const { piezas } = armar(cambiarMedida(conModulo('closet', 'doble-barra'), 'alto', alto));
+      const [abajo, arriba] = piezas.filter((p) => p.tipo === 'barra').map((p) => p.y).sort((a, b) => a - b);
+      expect(arriba - abajo, `${alto}`).toBeGreaterThanOrEqual(75);
+      expect(abajo - 10, `${alto}`).toBeGreaterThanOrEqual(75);
+    }
+  });
+
+  it('cajones y repisas: los cajones abajo, y arriba las repisas pedidas con al menos 18 cm entre ellas', () => {
+    for (const [cajones, repisas] of [[1, 6], [3, 4], [6, 99]]) {
+      for (const alto of [200, 260]) {
+        const d = cambiarMedida(cambiarRepisas(cambiarCantidad(conModulo('closet', 'cajones-repisas'), 'a', 0, cajones), 'a', 0, repisas), 'alto', alto);
+        const { piezas } = armar(d);
+        const c = piezas.filter((p) => p.tipo === 'cajon');
+        const r = piezas.filter((p) => p.tipo === 'repisa').sort((a, b) => a.y - b.y);
+        expect(c).toHaveLength(cajones);
+        expect(r).toHaveLength(d.filas.a![0].repisas! + 1); // la que tapa los cajones
+        expect(r[0].y).toBeGreaterThanOrEqual(Math.max(...c.map((p) => p.y + p.h)) - 0.01);
+        const cortes = [...r.map((p) => p.y), alto];
+        cortes.slice(1).forEach((y, i) => expect(y - cortes[i], `${cajones} ${repisas} ${alto}`).toBeGreaterThanOrEqual(18));
+      }
+    }
+  });
+
+  it('el espacio para TV queda a la vista, con la tele adentro, cajones abajo y altillo con puertas', () => {
+    for (const ancho of [80, 120, 140]) for (const cajones of [1, 4]) for (const alto of [200, 260]) {
+      const d = cambiarMedida(cambiarCantidad(cambiarAncho(conModulo('closet', 'tv'), 'a', 0, ancho), 'a', 0, cajones), 'alto', alto);
+      const { piezas, equipos } = armar(d);
+      const donde = `${ancho} ${cajones} ${alto}`;
+      const [tv] = equipos;
+      expect(equipos.map((x) => x.tipo), donde).toEqual(['tv']);
+      expect(tv.w, donde).toBeGreaterThan(55);
+      expect(piezas.filter((p) => seCruzan(p, tv)).map((p) => p.id), donde).toEqual([]);
+      // Nada la tapa por delante.
+      const adelante: Caja = { ...tv, z: 0, d: tv.z };
+      expect(piezas.filter((p) => seCruzan(p, adelante)).map((p) => p.id), donde).toEqual([]);
+      expect(piezas.filter((p) => p.tipo === 'cajon'), donde).toHaveLength(cajones * (ancho >= 90 ? 2 : 1));
+      expect(piezas.filter((p) => p.tipo === 'cajon').some((p) => p.interior), donde).toBe(false);
+      const puertas = piezas.filter((p) => p.tipo === 'puerta');
+      expect(puertas, donde).toHaveLength(2);
+      expect(Math.min(...puertas.map((p) => p.h)), donde).toBeGreaterThanOrEqual(30);
+    }
+    // Con correderas las hojas tapan todo: el nicho queda adentro. En el walk-in no hay puertas.
+    const correderas = armar(ponerOpcion(conModulo('closet', 'tv'), { puertas: 'correderas' })).piezas;
+    expect(correderas.filter((p) => p.tipo === 'puerta')).toHaveLength(2);
+    expect(correderas.filter((p) => p.tipo === 'cajon').every((p) => p.interior)).toBe(true);
+    expect(armar(conModulo('walk-in', 'tv')).piezas.filter((p) => p.tipo === 'puerta')).toHaveLength(0);
   });
 
   it('las correderas son dos hojas que tapan todo el ancho', () => {

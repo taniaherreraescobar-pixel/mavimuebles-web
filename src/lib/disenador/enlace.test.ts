@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COMBINACIONES, enlaceDiseno } from '../combinaciones';
 import { MUEBLES } from './catalogo';
-import { largoDe, nuevoDiseno } from './diseno';
+import { cambiarCantidad, cambiarRepisas, cambiarTipo, largoDe, nuevoDiseno } from './diseno';
 import { codificar, decodificar, desdeOpciones, desdeParametros } from './enlace';
 
 describe('enlace "Mi diseño"', () => {
@@ -18,6 +18,12 @@ describe('enlace "Mi diseño"', () => {
         expect(texto.length).toBeLessThan(400);
       }
     }
+  });
+
+  it('los cajones y las repisas de un mismo módulo viajan los dos', () => {
+    const d = cambiarRepisas(cambiarCantidad(cambiarTipo(nuevoDiseno('closet'), 'a', 0, 'cajones-repisas'), 'a', 0, 2), 'a', 0, 5);
+    expect(d.filas.a![0]).toMatchObject({ cantidad: 2, repisas: 5 });
+    expect(decodificar(codificar(d))).toEqual(d);
   });
 
   it('un enlace roto o inventado no abre nada', () => {

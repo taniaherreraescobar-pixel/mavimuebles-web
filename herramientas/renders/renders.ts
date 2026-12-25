@@ -22,7 +22,7 @@ type Pedido = {
   diseno?: string;
   /** Cambios sobre ese diseño: materiales sueltos, o una fila con otros módulos. */
   materiales?: Partial<Materiales>;
-  filas?: Partial<Record<IdFila, { tipo: TipoModulo; ancho: number; cantidad?: number; arriba?: Arriba }[]>>;
+  filas?: Partial<Record<IdFila, { tipo: TipoModulo; ancho: number; cantidad?: number; repisas?: number; arriba?: Arriba }[]>>;
   opciones?: Diseno['opciones'];
   /** Mostrar solo la fila, sin límites de largo: para las miniaturas de un módulo. */
   suelto?: boolean;
@@ -94,8 +94,8 @@ function pedidos(): Record<string, Pedido | { mascara: Mascara }> {
     for (const f of m.filas) {
       for (const t of f.modulos) {
         if (t === 'libre') continue;
-        const { normal: ancho, cantidad } = MODULOS[t];
-        p[`modulo-${GRUPO[m.clave]}-${t}`] ??= { ...modulo, tipo, filas: { a: [{ tipo: t, ancho, cantidad: cantidad?.normal }] }, vista: ['lavaplatos', 'encimera'].includes(t) ? 'aerea' : 'inicial' };
+        const { normal: ancho, cantidad, repisas } = MODULOS[t];
+        p[`modulo-${GRUPO[m.clave]}-${t}`] ??= { ...modulo, tipo, filas: { a: [{ tipo: t, ancho, cantidad: cantidad?.normal, repisas: repisas?.normal }] }, vista: ['lavaplatos', 'encimera'].includes(t) ? 'aerea' : 'inicial' };
       }
       for (const arriba of f.arriba) {
         const abajo = arriba === 'campana' ? 'cocina' : f.modulos.includes('base') ? 'base' : 'cajonera';

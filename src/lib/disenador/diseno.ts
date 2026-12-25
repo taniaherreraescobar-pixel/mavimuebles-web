@@ -18,6 +18,8 @@ export type Diseno = {
 const MAX_MODULOS = 15;
 /** Lo que ocupa el esquinero por cada muro en la cocina en L. */
 export const ESQUINA_COCINA = 90;
+/** Alto del frente de un cajón de clóset. */
+export const ALTO_CAJON = 20;
 /** En el walk-in, lo que se abre la esquina por cada lado para alcanzar sus repisas. */
 const ACCESO_ESQUINA = 30;
 
@@ -46,12 +48,13 @@ export function limitesLargo(d: Diseno, fila: IdFila): [number, number] {
   return [Math.max(def.largo[0], esquinaDe(d) + (esquinaDe(d) ? MODULOS[def.relleno].ancho[0] : 0)), def.largo[1]];
 }
 
-export function crearModulo(def: DefFila, tipo: TipoModulo, ancho = MODULOS[tipo].normal, arriba?: Arriba, cantidad?: number): Modulo {
+export function crearModulo(def: DefFila, tipo: TipoModulo, ancho = MODULOS[tipo].normal, arriba?: Arriba, cantidad?: number, repisas?: number): Modulo {
   const x = MODULOS[tipo];
   return {
     tipo,
     ancho: limitar(ancho, x.ancho, x.normal),
     ...(x.cantidad ? { cantidad: limitar(cantidad, x.cantidad.limites, x.cantidad.normal) } : {}),
+    ...(x.repisas ? { repisas: limitar(repisas, x.repisas.limites, x.repisas.normal) } : {}),
     ...(arriba && arribasPara(def, tipo).includes(arriba) ? { arriba } : {}),
   };
 }
@@ -113,6 +116,22 @@ export function limitesCantidad(d: Pick<Diseno, 'tipo' | 'medidas'>, m: Modulo):
   return d.tipo === 'repisas' ? [c.limites[0], Math.min(c.limites[1], Math.floor(200 / d.medidas.alto) + 1)] : c.limites;
 }
 
+/** Cuántas repisas caben sobre los cajones, con unos 18 cm libres entre una y otra. */
+export function limitesRepisas(d: Pick<Diseno, 'medidas'>, m: Modulo): readonly [number, number] | null {
+  const r = MODULOS[m.tipo].repisas;
+  if (!r) return null;
+  const libre = d.medidas.alto - 15 - m.cantidad! * ALTO_CAJON;
+  return [r.limites[0], Math.max(r.limites[0], Math.min(r.limites[1], Math.floor(libre / 20) - 1))];
+}
+
+/** El módulo con lo que de verdad cabe, o el mismo si no sobra nada. */
+function recortar(d: Diseno, m: Modulo): Modulo {
+  const [cantidad, repisas] = [limitesCantidad(d, m)?.[1], limitesRepisas(d, m)?.[1]];
+  const sobra = (n: number | undefined, max: number | undefined) => n !== undefined && max !== undefined && n > max;
+  if (!sobra(m.cantidad, cantidad) && !sobra(m.repisas, repisas)) return m;
+  return { ...m, ...(sobra(m.cantidad, cantidad) ? { cantidad } : {}), ...(sobra(m.repisas, repisas) ? { repisas } : {}) };
+}
+
 const conFila = (d: Diseno, fila: IdFila, modulos: Modulo[]): Diseno => ({ ...d, filas: { ...d.filas, [fila]: modulos } });
 
 export function ajustarLargo(d: Diseno, fila: IdFila, largo: number): Diseno {
@@ -125,8 +144,8 @@ const encajar = (d: Diseno): Diseno =>
   filasDe(d).reduce((x, f) => {
     const [min, max] = limitesLargo(x, f);
     const y = ajustarLargo(x, f, Math.min(max, Math.max(min, largoDe(x, f))));
-    const sobra = (m: Modulo) => m.cantidad! > (limitesCantidad(y, m)?.[1] ?? Infinity);
-    return y.filas[f]!.some(sobra) ? conFila(y, f, y.filas[f]!.map((m) => (sobra(m) ? { ...m, cantidad: limitesCantidad(y, m)![1] } : m))) : y;
+    const modulos = y.filas[f]!.map((m) => recortar(y, m));
+    return modulos.some((m, i) => m !== y.filas[f]![i]) ? conFila(y, f, modulos) : y;
   }, d);
 
 /** Achica los módulos para que la fila quepa en el máximo, sin quitar ninguno. null si no hay caso. */
@@ -181,15 +200,21 @@ export function cambiarTipo(d: Diseno, fila: IdFila, i: number, tipo: TipoModulo
   const def = defFila(d.tipo, fila);
   const m = d.filas[fila]![i];
   if (!m || m.tipo === tipo || !def.modulos.includes(tipo)) return d;
-  // Un equipo parte con su ancho normal; un mueble conserva el que tenía.
-  const ancho = MODULOS[tipo].equipo || MODULOS[m.tipo].equipo ? MODULOS[tipo].normal : m.ancho;
+  // Un equipo y el nicho de la TV parten con su ancho normal; un mueble conserva el que tenía.
+  const ancho = tipo === 'tv' || MODULOS[tipo].equipo || MODULOS[m.tipo].equipo ? MODULOS[tipo].normal : m.ancho;
   return apretar(conModulo(d, fila, i, crearModulo(def, tipo, ancho, m.arriba)), fila) ?? d;
 }
 
 export function cambiarCantidad(d: Diseno, fila: IdFila, i: number, cantidad: number): Diseno {
   const m = d.filas[fila]![i];
   const limites = m && limitesCantidad(d, m);
-  return limites ? conModulo(d, fila, i, { ...m, cantidad: limitar(cantidad, limites) }) : d;
+  return limites ? encajar(conModulo(d, fila, i, { ...m, cantidad: limitar(cantidad, limites) })) : d;
+}
+
+export function cambiarRepisas(d: Diseno, fila: IdFila, i: number, repisas: number): Diseno {
+  const m = d.filas[fila]![i];
+  const limites = m && limitesRepisas(d, m);
+  return limites ? conModulo(d, fila, i, { ...m, repisas: limitar(repisas, limites) }) : d;
 }
 
 export function cambiarArriba(d: Diseno, fila: IdFila, i: number, arriba: Arriba | undefined): Diseno {
@@ -287,7 +312,7 @@ export function sanear(v: unknown): Diseno | null {
     const modulos = fila.map((x) => {
       const m = objeto(x);
       const tipo = df.modulos.find((t) => t === m?.tipo);
-      return m && tipo ? crearModulo(df, tipo, m.ancho as number, m.arriba as Arriba, m.cantidad as number) : null;
+      return m && tipo ? crearModulo(df, tipo, m.ancho as number, m.arriba as Arriba, m.cantidad as number, m.repisas as number) : null;
     });
     if (modulos.some((m) => !m)) return null;
     limpias[f] = modulos as Modulo[];

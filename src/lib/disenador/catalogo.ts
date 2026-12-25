@@ -10,11 +10,13 @@ type Limites = readonly [number, number];
 export type TipoModulo =
   | 'base' | 'cajonera' | 'lavaplatos' | 'encimera' | 'abierto' | 'cocina' | 'refrigerador'
   | 'torre' | 'torre-horno' | 'torre-refri' | 'libre'
-  | 'colgador' | 'estantes' | 'cajones'
+  | 'colgador' | 'doble-barra' | 'estantes' | 'cajones' | 'cajones-repisas' | 'tv'
   | 'puesto' | 'flotantes' | 'columna';
 
 /** Lo que va arriba de un módulo, colgado del muro. */
 export type Arriba = 'aereo' | 'aereo-abierto' | 'campana' | 'repisa';
+
+type Contable = { nombre: string; uno: string; limites: Limites; normal: number };
 
 export type DefModulo = {
   nombre: string;
@@ -22,7 +24,9 @@ export type DefModulo = {
   detalle: string;
   ancho: Limites;
   normal: number;
-  cantidad?: { nombre: string; uno: string; limites: Limites; normal: number };
+  cantidad?: Contable;
+  /** Lo segundo que se cuenta, en los módulos que llevan cajones y también repisas. */
+  repisas?: Contable;
   /** Equipo de pie: conserva su ancho cuando el mueble se ajusta al muro. */
   equipo?: true;
 };
@@ -42,9 +46,15 @@ export const MODULOS: Record<TipoModulo, DefModulo> = {
   'torre-horno': { nombre: 'Torre para horno', detalle: 'Horno, microondas y guardado', ancho: [60, 90], normal: 60 },
   'torre-refri': { nombre: 'Torre para refrigerador', detalle: 'Costados y altillo con puertas', ancho: [70, 100], normal: 80 },
   libre: { nombre: 'Espacio libre', detalle: 'Un hueco sin mueble', ancho: [10, 200], normal: 40 },
-  colgador: { nombre: 'Para colgar', detalle: 'Barra y repisa alta', ancho: [40, 100], normal: 80, cantidad: { nombre: 'Barras', uno: 'barra', limites: [1, 2], normal: 1 } },
+  colgador: { nombre: 'Para colgar', detalle: 'Una barra, para ropa larga', ancho: [40, 100], normal: 80 },
+  'doble-barra': { nombre: 'Doble barra', detalle: 'Dos barras, para camisas y pantalones', ancho: [40, 100], normal: 80 },
   estantes: { nombre: 'Repisas', detalle: 'Para ropa doblada, zapatos o cajas', ancho: [40, 100], normal: 60, cantidad: repisas(3, 8, 5) },
   cajones: { nombre: 'Cajones y barra', detalle: 'Cajones abajo y colgar arriba', ancho: [40, 100], normal: 80, cantidad: cajones(6, 3, 1) },
+  'cajones-repisas': { nombre: 'Cajones y repisas', detalle: 'Cajones abajo y repisas arriba', ancho: [40, 100], normal: 80, cantidad: cajones(6, 3, 1), repisas: repisas(1, 6, 4) },
+  tv: {
+    nombre: 'Espacio para TV', detalle: 'Nicho a la vista, con cajones y altillo', ancho: [80, 140], normal: 120,
+    cantidad: { nombre: 'Filas de cajones', uno: 'fila de cajones', limites: [1, 4], normal: 3 },
+  },
   puesto: { nombre: 'Puesto para sentarse', detalle: 'Espacio libre bajo la cubierta', ancho: [50, 100], normal: 80 },
   flotantes: { nombre: 'Repisas de muro', detalle: 'Sin costados, a la vista', ancho: [30, 100], normal: 80, cantidad: repisas(1, 6, 3) },
   columna: { nombre: 'Columna de repisas', detalle: 'Con costados y fondo', ancho: [30, 100], normal: 60, cantidad: repisas(2, 6, 4) },
@@ -68,7 +78,7 @@ export type Opciones = {
   enL?: boolean;
 };
 
-export type Modulo = { tipo: TipoModulo; ancho: number; cantidad?: number; arriba?: Arriba };
+export type Modulo = { tipo: TipoModulo; ancho: number; cantidad?: number; repisas?: number; arriba?: Arriba };
 export type Materiales = { frentes: string; aereos?: string; cuerpo?: string; cubierta?: Cubierta; tirador: Tirador };
 export type IdFila = 'a' | 'b' | 'isla';
 
@@ -108,6 +118,7 @@ const m = (tipo: TipoModulo, ancho: number, arriba?: Arriba, cantidad = MODULOS[
   tipo,
   ancho,
   ...(cantidad !== undefined ? { cantidad } : {}),
+  ...(MODULOS[tipo].repisas ? { repisas: MODULOS[tipo].repisas.normal } : {}),
   ...(arriba ? { arriba } : {}),
 });
 
@@ -119,6 +130,8 @@ const muroCocina = (id: IdFila, nombre: string): DefFila => ({
 });
 const ALTO_COCINA: Medida = { nombre: 'Alto de aéreos y torres', limites: [200, 240], normal: 220 };
 const FONDO_COCINA: Medida = { nombre: 'Fondo', limites: [60, 60], normal: 60 };
+
+const MODULOS_ROPA: TipoModulo[] = ['colgador', 'doble-barra', 'estantes', 'cajones', 'cajones-repisas', 'tv'];
 
 export const MUEBLES: DefMueble[] = [
   {
@@ -168,7 +181,7 @@ export const MUEBLES: DefMueble[] = [
   },
   {
     clave: 'closet', nombre: 'Clóset con puertas', articulo: 'un clóset', ambiente: 'Dormitorio',
-    filas: [{ id: 'a', nombre: 'Muro', largo: [60, 300], modulos: ['colgador', 'estantes', 'cajones'], relleno: 'colgador', arriba: [] }],
+    filas: [{ id: 'a', nombre: 'Muro', largo: [60, 300], modulos: MODULOS_ROPA, relleno: 'colgador', arriba: [] }],
     alto: { nombre: 'Alto', limites: [200, 260], normal: 240 }, fondo: { nombre: 'Fondo', limites: [55, 60], normal: 60 },
     opciones: { puertas: 'batientes', espesor: 15 }, cubierta: false,
     materiales: { frentes: 'blanco', tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' } },
@@ -176,20 +189,21 @@ export const MUEBLES: DefMueble[] = [
       { clave: 'closet-2m', nombre: '2 cuerpos, 2 m', filas: { a: [m('cajones', 100, undefined, 2), m('colgador', 100)] } },
       { clave: 'closet-3-cuerpos', nombre: '3 cuerpos con cajonera', filas: { a: [m('colgador', 90), m('cajones', 80, undefined, 4), m('estantes', 90)] } },
       { clave: 'closet-correderas', nombre: 'Correderas, 2,4 m', opciones: { puertas: 'correderas' }, filas: { a: [m('colgador', 80), m('cajones', 80), m('estantes', 80)] } },
+      { clave: 'closet-tv', nombre: 'Muro a muro con TV, 3 m', filas: { a: [m('doble-barra', 90), m('tv', 120), m('cajones-repisas', 90)] } },
     ],
   },
   {
     clave: 'walk-in', nombre: 'Walk-in clóset', articulo: 'un walk-in clóset', ambiente: 'Dormitorio',
     filas: [
-      { id: 'a', nombre: 'Muro principal', largo: [60, 400], modulos: ['colgador', 'estantes', 'cajones'], relleno: 'colgador', arriba: [] },
-      { id: 'b', nombre: 'Muro lateral', largo: [130, 400], modulos: ['colgador', 'estantes', 'cajones'], relleno: 'colgador', arriba: [] },
+      { id: 'a', nombre: 'Muro principal', largo: [60, 400], modulos: MODULOS_ROPA, relleno: 'colgador', arriba: [] },
+      { id: 'b', nombre: 'Muro lateral', largo: [130, 400], modulos: MODULOS_ROPA, relleno: 'colgador', arriba: [] },
     ],
     alto: { nombre: 'Alto', limites: [200, 260], normal: 240 }, fondo: { nombre: 'Fondo', limites: [45, 60], normal: 50 },
     opciones: { enL: false, espesor: 18 }, cubierta: false,
     materiales: { frentes: 'blanco', cuerpo: 'roble-santana', tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' } },
     modelos: [
-      { clave: 'walk-in-muro', nombre: 'Un muro, 2,4 m', filas: { a: [m('colgador', 90, undefined, 2), m('cajones', 80), m('estantes', 70)] } },
-      { clave: 'walk-in-l', nombre: 'En L', opciones: { enL: true }, filas: { a: [m('colgador', 90), m('cajones', 90)], b: [m('estantes', 60), m('colgador', 90, undefined, 2)] } },
+      { clave: 'walk-in-muro', nombre: 'Un muro, 2,4 m', filas: { a: [m('doble-barra', 90), m('cajones', 80), m('estantes', 70)] } },
+      { clave: 'walk-in-l', nombre: 'En L', opciones: { enL: true }, filas: { a: [m('colgador', 90), m('cajones', 90)], b: [m('estantes', 60), m('doble-barra', 90)] } },
     ],
   },
   {

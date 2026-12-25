@@ -20,7 +20,7 @@ export function codificar(d: Diseno): string {
     unir([d.medidas.alto, d.medidas.fondo]),
     [puertas, espesor && `e${espesor}`, panel && 'panel', barra && 'barra', enL && 'L'].filter(Boolean).join('.'),
     unir([frentes, aereos, cuerpo, cubierta?.linea, cubierta?.diseno, tirador.modelo, tirador.acabado]),
-    ...filasDe(d).map((f) => [f, ...d.filas[f]!.map((m) => unir([m.tipo, m.ancho, m.cantidad, m.arriba]))].join('_')),
+    ...filasDe(d).map((f) => [f, ...d.filas[f]!.map((m) => unir([m.tipo, m.ancho, m.cantidad, m.arriba, m.repisas]))].join('_')),
   ].join('~');
 }
 
@@ -50,8 +50,8 @@ export function decodificar(texto: string): Diseno | null {
         return [
           id,
           modulos.map((m) => {
-            const [mod, ancho, cantidad, arriba] = m.split('.');
-            return { tipo: mod, ancho: Number(ancho || Number.NaN), cantidad: cantidad ? Number(cantidad) : undefined, arriba: arriba || undefined };
+            const [mod, ancho, cantidad, arriba, repisas] = m.split('.');
+            return { tipo: mod, ancho: Number(ancho || Number.NaN), cantidad: cantidad ? Number(cantidad) : undefined, arriba: arriba || undefined, repisas: repisas ? Number(repisas) : undefined };
           }),
         ];
       }),

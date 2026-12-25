@@ -44,12 +44,12 @@ function fabricable(d: Diseno) {
 }
 
 describe('los 10 muebles y sus modelos listos', () => {
-  it('son los 10 que aprobó Tania, con 2 o 3 modelos cada uno', () => {
+  it('son los 10 que aprobó Tania, con 2 a 4 modelos cada uno', () => {
     expect(TIPOS).toEqual([
       'cocina-lineal', 'cocina-l', 'cocina-isla', 'torre-despensa',
       'closet', 'walk-in', 'escritorio', 'mueble-tv', 'repisas', 'recibidor',
     ]);
-    for (const m of MUEBLES) expect([2, 3]).toContain(m.modelos.length);
+    for (const m of MUEBLES) expect([2, 3, 4]).toContain(m.modelos.length);
   });
 
   it('cada modelo se puede fabricar y queda igual al revisarlo', () => {

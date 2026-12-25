@@ -44,7 +44,7 @@ describe('registrarConsulta', () => {
       '+56933889061',
       'Puente Alto',
       'Clóset con puertas',
-      '200 × 240 × 60 cm (ancho × alto × fondo). Puertas batientes. Melamina de 15 mm. Módulos, de izquierda a derecha: 1) Cajones y barra de 100 cm, 2 cajones; 2) Para colgar de 100 cm, 1 barra',
+      '200 × 240 × 60 cm (ancho × alto × fondo). Puertas batientes. Melamina de 15 mm. Módulos, de izquierda a derecha: 1) Cajones y barra de 100 cm, 2 cajones; 2) Para colgar de 100 cm',
       'Blanco, Manillas: Barra tubular en Negro mate',
       '',
       '',

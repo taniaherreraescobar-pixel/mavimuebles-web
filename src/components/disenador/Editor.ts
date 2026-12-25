@@ -4,8 +4,8 @@ import { evento } from '../../lib/eventos';
 import { ACABADOS_TIRADOR, disenoValido, melamina, MODELOS_TIRADOR } from '../../lib/materiales';
 import { type Arriba, ARRIBAS, arribasPara, type IdFila, type Materiales, MODULOS, mueble, type TipoModulo, type TipoMueble } from '../../lib/disenador/catalogo';
 import {
-  agregar, ajustarLargo, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarTipo, defFila, type Diseno, filasDe, largoDe,
-  limitesCantidad, limitesLargo, mover, nuevoDiseno, ponerOpcion, quitar,
+  agregar, ajustarLargo, cambiarAncho, cambiarArriba, cambiarCantidad, cambiarMedida, cambiarRepisas, cambiarTipo, defFila, type Diseno, filasDe, largoDe,
+  limitesCantidad, limitesLargo, limitesRepisas, mover, nuevoDiseno, ponerOpcion, quitar,
 } from '../../lib/disenador/diseno';
 import { codificar, decodificar, desdeParametros, PARAMETROS } from '../../lib/disenador/enlace';
 import { coloresDe, extrasDe, medidasDe, modeloDe, modulosDe, type ParteColor, terminacionesDe, tieneManillas } from '../../lib/disenador/texto';
@@ -263,7 +263,7 @@ export function iniciarDisenador(raiz: HTMLElement) {
           clave: t, nombre: MODULOS[t].nombre, detalle: MODULOS[t].detalle, imagen: imagenModulo(d.tipo, t), ...(elegida ? { elegida: t === elegida } : {}),
         }));
 
-      rearmar('modulos', [d.tipo, fila, i, modo, m?.arriba, filas, lista.map((x) => x.tipo)], () => {
+      rearmar('modulos', [d.tipo, fila, i, modo, m?.arriba, d.opciones.puertas, filas, lista.map((x) => x.tipo)], () => {
         const nodos: (Node | null)[] = [
           filas.length > 1
             ? segmentos('Parte', filas.map((f) => ({ clave: f, nombre: defFila(d.tipo, f).nombre })), fila, (f) => {
@@ -316,6 +316,14 @@ export function iniciarDisenador(raiz: HTMLElement) {
           controles.cantidad = contador(MODULOS[m.tipo].cantidad!.nombre, (n) => cambiar(cambiarCantidad(d, fila, i, n)), 'cantidad');
           nodos.push(controles.cantidad.el);
         }
+        delete controles.repisas;
+        if (MODULOS[m.tipo].repisas) {
+          controles.repisas = contador(MODULOS[m.tipo].repisas!.nombre, (n) => cambiar(cambiarRepisas(d, fila, i, n)), 'repisas');
+          nodos.push(controles.repisas.el);
+        }
+        if (m.tipo === 'tv') {
+          nodos.push(h('p', { class: 'opcion__nota' }, d.opciones.puertas === 'correderas' ? 'Con puertas correderas la TV queda detrás de las hojas. Para dejarla a la vista, elige puertas batientes.' : 'La TV se dibuja para que veas el espacio: no va incluida.'));
+        }
         const arribas = arribasPara(def, m.tipo);
         if (arribas.length) {
           nodos.push(
@@ -347,6 +355,7 @@ export function iniciarDisenador(raiz: HTMLElement) {
         const [amin, amax] = MODULOS[m.tipo].ancho;
         controles.ancho.poner(m.ancho, [Math.max(amin, min - resto), Math.min(amax, max - resto)]);
         controles.cantidad?.poner(m.cantidad!, limitesCantidad(d, m)!);
+        controles.repisas?.poner(m.repisas!, limitesRepisas(d, m)!);
       }
     },
 

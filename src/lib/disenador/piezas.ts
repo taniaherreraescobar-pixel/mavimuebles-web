@@ -1,5 +1,5 @@
 import { type Arriba, type IdFila, type Modulo, mueble } from './catalogo';
-import { type Diseno, ESQUINA_COCINA, esquinaDe, filasDe, largoDe } from './diseno';
+import { ALTO_CAJON, type Diseno, ESQUINA_COCINA, esquinaDe, filasDe, largoDe } from './diseno';
 
 /**
  * De un diseño a sus piezas, en cm. El origen está abajo, a la izquierda y al frente: x crece hacia la derecha,
@@ -322,7 +322,6 @@ export function armar(d: Diseno): Armado {
     const correderas = opciones.puertas === 'correderas';
     const frente = !esCloset ? 0 : correderas ? 2 * e + 1 : e;
     const [alto, zoc, vFrente] = [medidas.alto, 10, fondo - frente];
-    const yRepisa = alto - e - 40 - e;
     const barra = (id: string, u: number, w: number, y: number) =>
       pieza(f, id, 'barra', 'metal', { u: u + e, w: w - 2 * e, y, h: BARRA, v: (vFrente - BARRA) / 2, d: BARRA });
 
@@ -332,21 +331,29 @@ export function armar(d: Diseno): Armado {
       const w = m.ancho;
       const pie = { izq: i === 0 && !seguido.izq, der: i === modulos.length - 1 && !seguido.der };
       zonas.push({ fila: f, i, parte: 'abajo', ...lugar(f, { u, w, y: 0, h: alto, v: 0, d: fondo }) });
-      const n = m.cantidad!;
-      const repisas = m.tipo === 'estantes' ? parejas(n, zoc + e, alto - e, e) : [yRepisa];
-      const sobreCajones = zoc + e + n * 20;
-      if (m.tipo === 'cajones') repisas.push(sobreCajones);
+      const n = m.cantidad ?? 0;
+      // En los clósets bajos el altillo se achica: así queda alto para dos barras o para la TV.
+      const altillo = m.tipo === 'doble-barra' || m.tipo === 'tv' ? Math.min(40, Math.max(27, alto - 200)) : 40;
+      const yRepisa = alto - e - altillo - e;
+      const sobreCajones = zoc + e + n * ALTO_CAJON;
+      const repisas =
+        m.tipo === 'estantes' ? parejas(n, zoc + e, alto - e, e)
+        : m.tipo === 'cajones-repisas' ? [sobreCajones, ...parejas(m.repisas!, sobreCajones + e, alto - e, e)]
+        : m.tipo === 'cajones' || m.tipo === 'tv' ? [yRepisa, sobreCajones]
+        : [yRepisa];
       cuerpo(f, id, { u, w, y0: zoc, y1: alto, v: 0, d: vFrente, pie, repisas });
       zocalo(f, id, u, w, vFrente, zoc, pie);
-      if (m.tipo === 'cajones') {
+      if (m.tipo === 'tv') nichoTv(f, id, u, w, n, sobreCajones, yRepisa, vFrente, esCloset && !correderas, correderas);
+      else if (m.tipo === 'cajones' || m.tipo === 'cajones-repisas') {
         // Los del walk-in van a la vista; los del clóset, detrás de las puertas.
-        cajonera(f, id, u + e, w - 2 * e, zoc + e, Array(n).fill(20), vFrente - e, vFrente - 8, esCloset);
-        if (yRepisa - sobreCajones - e >= 100) barra(`${id}-barra-1`, u, w, yRepisa - 5 - BARRA);
-      } else if (m.tipo === 'colgador') {
-        barra(`${id}-barra-1`, u, w, yRepisa - 5 - BARRA);
-        if (n > 1) barra(`${id}-barra-2`, u, w, zoc + (yRepisa - zoc) / 2 - 5);
+        cajonera(f, id, u + e, w - 2 * e, zoc + e, Array(n).fill(ALTO_CAJON), vFrente - e, vFrente - 8, esCloset);
+        if (m.tipo === 'cajones' && yRepisa - sobreCajones - e >= 100) barra(`${id}-barra-1`, u, w, yRepisa - 5 - BARRA);
+      } else if (m.tipo !== 'estantes') {
+        const y = yRepisa - 5 - BARRA;
+        barra(`${id}-barra-1`, u, w, y);
+        if (m.tipo === 'doble-barra') barra(`${id}-barra-2`, u, w, zoc + (y - zoc) / 2);
       }
-      if (esCloset && !correderas) puertas(f, id, u, w, zoc, alto, vFrente);
+      if (esCloset && !correderas && m.tipo !== 'tv') puertas(f, id, u, w, zoc, alto, vFrente);
       u += w;
     });
     if (correderas) {
@@ -356,6 +363,29 @@ export function armar(d: Diseno): Armado {
       pieza('a', 'hoja-1', 'puerta', 'frentes', { ...hoja, u: 0, v: vFrente }, { abre: 'corre-izq' });
       pieza('a', 'hoja-2', 'puerta', 'frentes', { ...hoja, u: largoA - w, v: vFrente + e + 1 }, { abre: 'corre-der' });
     }
+  }
+
+  /**
+   * El nicho de la TV: cajones abajo (en dos columnas si hay ancho) y altillo arriba. No lleva puerta adelante.
+   * `tapado`: los frentes van por fuera del cuerpo, como las puertas de los módulos vecinos.
+   */
+  function nichoTv(f: IdFila, id: string, u: number, w: number, filas: number, base: number, techo: number, vFrente: number, tapado: boolean, interior: boolean) {
+    const columnas = w >= 90 ? 2 : 1;
+    const desde = tapado ? 10 : 10 + e;
+    const altos = Array(filas).fill((base + (tapado ? e : 0) - desde) / filas);
+    const ancho = tapado ? w / columnas : (w - (columnas + 1) * e) / columnas;
+    for (let i = 0; i < columnas; i++) {
+      const uc = tapado ? u + i * ancho : u + e + i * (ancho + e);
+      cajonera(f, `${id}-col-${i + 1}`, uc, ancho, desde, altos, tapado ? vFrente : vFrente - e, vFrente - 8, interior);
+    }
+    if (columnas === 2) {
+      pieza(f, `${id}-division`, 'casco', 'cuerpo', { u: u + (w - e) / 2, w: e, y: 10 + e, h: base - 10 - e, v: ESPESOR_FONDO, d: vFrente - ESPESOR_FONDO - 1 });
+    }
+    if (tapado) puertas(f, id, u, w, techo, medidas.alto, vFrente);
+    const libre = techo - base - e;
+    const wTv = Math.min(124, w - 2 * e - 8, (libre - 8) / 0.57);
+    const hTv = wTv * 0.57;
+    equipo(f, 'tv', { u: u + (w - wTv) / 2, w: wTv, y: base + e + (libre - hTv) / 2, h: hTv, v: 3, d: 4 });
   }
 
   /** Repisas en L en la esquina del walk-in: entran por los dos lados. */

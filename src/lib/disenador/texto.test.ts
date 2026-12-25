@@ -19,6 +19,14 @@ describe('el diseño en palabras', () => {
     ]);
   });
 
+  it('cuenta los cajones y las repisas de los módulos de clóset', () => {
+    expect(modulosDe(nuevoDiseno('closet', 'closet-tv'))[0].lineas).toEqual([
+      'Doble barra de 90 cm',
+      'Espacio para TV de 120 cm, 3 filas de cajones',
+      'Cajones y repisas de 90 cm, 3 cajones y 4 repisas',
+    ]);
+  });
+
   it('en L separa los dos muros y nombra la esquina', () => {
     const g = modulosDe(nuevoDiseno('cocina-l'));
     expect(g.map((x) => x.titulo)).toEqual(['Muro principal (300 cm), de izquierda a derecha', 'Muro lateral (200 cm), de izquierda a derecha']);
