@@ -453,4 +453,4 @@ y una página de quiénes son.
 - Marcas: por pedido de Tania van con su logo (Masisa, Finsa, Kutz, Ducasse e Imperial) en `src/assets/marcas/`. Imperial se nombra como marca; sus precios siguen siendo internos.
 - Sale la foto de los cajones grises abiertos (`cocina-logia-grafito/2.jpg`), por pedido de Tania.
 - Cobertura: "Todo Santiago y alrededores, dentro de la Región Metropolitana", por pedido de Tania. Ya no se invita a escribir desde fuera de esa zona.
-- `/quienes-somos`: la cabecera lleva una foto de banco (Burst) de un taller, rotulada "Imagen referencial", hasta tener la real.
+- `/quienes-somos`: la cabecera lleva una foto libre (Wikimedia, con crédito) de una escuadradora, rotulada "Imagen referencial", hasta tener la real.
