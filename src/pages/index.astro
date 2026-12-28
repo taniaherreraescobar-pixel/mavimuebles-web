@@ -5,6 +5,7 @@ import Acciones from '../components/Acciones.astro';
 import AntesDespues from '../components/AntesDespues.astro';
 import Galeria from '../components/Galeria.astro';
 import Llamado from '../components/Llamado.astro';
+import Marcas from '../components/Marcas.astro';
 import Muebles from '../components/Muebles.astro';
 import Muestra from '../components/Muestra.astro';
 import Pasos from '../components/Pasos.astro';
@@ -15,10 +16,10 @@ import { COBERTURA, PLAZO } from '../lib/contacto';
 import { MUEBLES } from '../lib/disenador/catalogo';
 import { fotoProyecto } from '../lib/imagenes';
 import { DISENOS_CUBIERTA, MELAMINAS, MODELOS_TIRADOR } from '../lib/materiales';
-import { PROYECTOS } from '../lib/proyectos';
+import { PROYECTOS, destacados } from '../lib/proyectos';
 import { TESTIMONIOS, hayTestimonios } from '../lib/testimonios';
 
-const portada = fotoProyecto('cocina-isla-cuarzo/2.jpg');
+const portada = fotoProyecto('cocina-u-madera/1.jpg');
 const og = await getImage({ src: portada, width: 1200, format: 'jpeg', quality: 80 });
 
 const ambientes = [
@@ -26,8 +27,8 @@ const ambientes = [
     nombre: 'Cocinas',
     texto: 'Lineales, en L, en U o con isla.',
     href: '/cocinas',
-    foto: 'cocina-logia-grafito/1.jpg',
-    alt: 'Cocina grafito con cubierta de madera y lavaplatos negro',
+    foto: 'cocina-verde-salvia/1.jpg',
+    alt: 'Cocina verde salvia con cubierta blanca',
   },
   {
     nombre: 'Clósets',
@@ -52,11 +53,9 @@ const ambientes = [
   },
 ];
 
-// El proyecto con antes y después va aparte. Los demás, elegidos para no repetir las fotos de arriba.
+// Los mejores trabajos; los demás van en Cocinas, Clósets y Proyectos. La cocina de la portada no se repite.
 const conAntes = PROYECTOS.find((p) => p.antes);
-const grilla = ['walk-in-repisas-iluminadas', 'closet-nicho-tv', 'cocina-l-cuarzo', 'walk-in-led-marmol', 'walk-in-techo-madera'].map(
-  (slug) => PROYECTOS.find((p) => p.slug === slug)!,
-);
+const grilla = destacados().slice(1);
 
 const conTono = MELAMINAS.filter((m) => m.hex);
 ---
@@ -71,9 +70,9 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     <figure class="portada__foto">
       <Image
         src={portada}
-        alt="Cocina grafito con isla de cuarzo blanco y ventanal al patio"
-        widths={[640, 860, 1100, 1500, 2000, 2400]}
-        sizes="(min-width: 64rem) 100vw, 130vw"
+        alt="Cocina en U blanca y madera, con cubierta blanca y luz bajo los muebles"
+        widths={[480, 640, 860, 1100, 1500, 1909]}
+        sizes="(min-width: 64rem) 62vw, 100vw"
         format="webp"
         quality={76}
         loading="eager"
@@ -130,7 +129,7 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     <div class="contenedor">
       <div class="cabeza cabeza--fila">
         <div>
-          <h2 id="titulo-trabajos">Trabajos recientes</h2>
+          <h2 id="titulo-trabajos">Nuestros mejores trabajos</h2>
           <p>Fotos reales, tomadas al terminar cada instalación.</p>
         </div>
         <a class="enlace" href="/proyectos">Ver los {PROYECTOS.length} proyectos</a>
@@ -149,6 +148,12 @@ const conTono = MELAMINAS.filter((m) => m.hex);
           </div>
         )
       }
+    </div>
+  </section>
+
+  <section class="seccion marcas-inicio" aria-labelledby="titulo-marcas">
+    <div class="contenedor">
+      <Marcas />
     </div>
   </section>
 
@@ -231,7 +236,7 @@ const conTono = MELAMINAS.filter((m) => m.hex);
 </Base>
 
 <style>
-  /* Portada: la foto manda. El texto va en un panel negro sólido, para no oscurecer el trabajo,
+  /* Portada: la foto manda y nada la tapa. El texto va al lado (abajo en el celular), en un panel negro
      con el marco celeste del logo abierto hacia abajo. */
   .portada {
     position: relative;
@@ -246,7 +251,7 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     width: 100%;
     height: clamp(17rem, 46svh, 26rem);
     object-fit: cover;
-    object-position: 68% 50%;
+    object-position: 50% 34%;
     background: var(--niebla);
   }
 
@@ -293,9 +298,19 @@ const conTono = MELAMINAS.filter((m) => m.hex);
   }
 
   @media (min-width: 64rem) {
+    .portada {
+      display: grid;
+      grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+      background: var(--negro);
+    }
+
+    .portada__foto {
+      order: 2;
+    }
+
     .portada__foto :global(img) {
-      height: clamp(32rem, calc(100svh - 9.5rem), 50rem);
-      object-position: 50% 74%;
+      height: clamp(34rem, calc(100svh - 9.5rem), 56rem);
+      object-position: 50% 30%;
     }
 
     .portada__foto figcaption {
@@ -304,21 +319,18 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     }
 
     .portada__fila {
-      position: absolute;
-      inset: auto 0 0;
-      padding-inline: var(--margen);
-      pointer-events: none;
+      display: grid;
+      width: 100%;
     }
 
     .portada__panel {
-      width: 35rem;
-      gap: 1.25rem;
-      padding: 3.25rem 2.75rem 2.5rem;
-      pointer-events: auto;
+      gap: 1.5rem;
+      align-content: center;
+      padding: 3.25rem 3rem 2.5rem max(3rem, calc((100vw - var(--ancho)) / 4));
     }
 
     .portada__panel::before {
-      height: 7rem;
+      height: 9rem;
     }
 
     .portada__panel h1 {

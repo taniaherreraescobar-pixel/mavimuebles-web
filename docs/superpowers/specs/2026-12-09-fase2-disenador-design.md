@@ -434,3 +434,16 @@ Pedido de Tania: una portada más profesional, con fotos más limpias, tomando i
 - **Orden:** foto principal, cuatro datos, ambientes, trabajos, antes y después, diseñador, proceso, opiniones, cierre con cobertura.
 - **Fotos:** `herramientas/fotos/limpiar.py` con `herramientas/fotos/fotos.json` reemplaza a `scripts/optimizar-fotos.mjs`. Endereza verticales, corrige el tono, aclara y recorta. No agrega ni borra partes del trabajo. Lo único que se tapa son datos personales (`tapar`): las fotos familiares del refrigerador de la cocina con isla.
 - **Celular:** el botón flotante de WhatsApp se aparta mientras el botón de WhatsApp de la página está a la vista.
+
+## Cocinas al frente, marcas y Quiénes somos (28 dic 2026)
+
+Pedido de Tania: cambiar la portada, dar foco a las últimas cocinas, sacar las fotos oscuras, dejar los mejores
+proyectos en el inicio y los demás en las otras páginas, decir que se trabaja con marcas reconocidas y con garantía,
+y una página de quiénes son.
+
+- Portada: la cocina en U blanca y madera (noviembre de 2026). La foto va completa al lado del texto, sin nada encima.
+- Las fotos nuevas venían con el logo puesto. Se usan solo las que permiten recortarlo; no se borra ni se inventa nada.
+- `destacado: true` en `proyectos.json` significa "va en el inicio" (la mitad o más, cocinas). `/closets` muestra primero los que no están ahí.
+- Salieron de la web 7 proyectos y varias fotos sueltas por oscuras, desordenadas o tapadas por el logo. Los originales siguen en el Drive.
+- Marcas: solo las confirmadas (Masisa, Finsa/Fintop, Kutz, Ducasse). La garantía publicada es la de MaviMuebles: 1 año en accesorios. No se promete garantía de fábrica mientras Tania no la confirme.
+- `/quienes-somos` parte con lo confirmado. Falta que Tania mande: la historia, una foto o video trabajando y otras redes.

@@ -1,0 +1,204 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Acciones from '../components/Acciones.astro';
+import Llamado from '../components/Llamado.astro';
+import Marcas from '../components/Marcas.astro';
+import { COBERTURA, INSTAGRAM, INSTAGRAM_URL, PLAZO, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
+import { fotoProyecto } from '../lib/imagenes';
+
+// La historia (cómo y cuándo empezaron) y la foto del equipo se agregan cuando Tania las mande. No se inventan.
+const mosaico = [
+  { foto: 'closet-grafito/3.jpg', alt: 'Clóset grafito de muro a muro' },
+  { foto: 'recibidor-led/2.jpg', alt: 'Recibidor con mueble flotante y luz cálida' },
+  { foto: 'cocina-u-madera/3.jpg', alt: 'Cocina blanca y madera con luz bajo los muebles' },
+];
+---
+<Base
+  title="Quiénes somos | MaviMuebles"
+  description="Somos un equipo chico con taller propio en Santiago. Tania te atiende y coordina, y Víctor fabrica e instala tu cocina o clóset a medida."
+>
+  <section class="contenedor inicio" aria-labelledby="titulo-quienes">
+    <div class="encabezado">
+      <h1 id="titulo-quienes">Quiénes somos</h1>
+      <p class="entradilla">
+        Somos MaviMuebles, un equipo chico con taller propio. Fabricamos cocinas y clósets a medida y los instalamos en
+        casas de todo Santiago.
+      </p>
+      <Acciones origen="quienes-somos" />
+    </div>
+    <Image
+      src={fotoProyecto('cocina-logia-grafito/3.jpg')}
+      alt="Cocina grafito hecha e instalada por MaviMuebles"
+      widths={[480, 760, 1100]}
+      sizes="(min-width: 64rem) 34rem, 100vw"
+      format="webp"
+      quality={78}
+      loading="eager"
+      fetchpriority="high"
+      class="inicio__foto"
+    />
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-equipo">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-equipo">Quién hace qué</h2>
+      </div>
+      <div class="equipo">
+        <div>
+          <h3>Tania</h3>
+          <p>Te atiende y coordina: es quien responde tu consulta y organiza la visita a tu casa.</p>
+        </div>
+        <div>
+          <h3>Víctor</h3>
+          <p>Es el maestro del taller. Fabrica cada mueble y después lo instala en tu casa.</p>
+        </div>
+        <div>
+          <h3>El taller</h3>
+          <p>
+            Es nuestro, y ahí fabricamos cada cocina y cada clóset. Instalamos en {PLAZO}.
+          </p>
+        </div>
+      </div>
+      <p class="equipo__donde">{COBERTURA}. <a class="enlace" href="/como-trabajamos">Ver cómo trabajamos</a></p>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-marcas">
+    <div class="contenedor">
+      <Marcas />
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-redes">
+    <div class="contenedor redes">
+      <div class="redes__texto">
+        <h2 id="titulo-redes">Síguenos</h2>
+        <p>En Instagram mostramos cada instalación nueva y el trabajo en el taller.</p>
+        <ul role="list">
+          <li>
+            <span>Instagram</span>
+            <a class="enlace" href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a>
+          </li>
+          <li>
+            <span>WhatsApp</span>
+            <a
+              class="enlace"
+              href={waLink('Hola, quiero cotizar un mueble a medida.')}
+              target="_blank"
+              rel="noopener"
+              data-evento="clic_whatsapp"
+              data-origen="quienes-somos-redes">{WHATSAPP_VISIBLE}</a
+            >
+          </li>
+        </ul>
+      </div>
+      <a class="redes__fotos" href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label="Ver más trabajos en Instagram">
+        {
+          mosaico.map((m) => (
+            <Image src={fotoProyecto(m.foto)} alt={m.alt} widths={[240, 400, 560]} sizes="(min-width: 64rem) 16rem, 33vw" format="webp" quality={74} loading="lazy" />
+          ))
+        }
+      </a>
+    </div>
+  </section>
+
+  <Llamado
+    titulo="Conversemos de tu proyecto"
+    texto="Escríbenos por WhatsApp y coordinamos la visita, o parte armando tu mueble en 3D."
+    origen="cierre-quienes-somos"
+  />
+</Base>
+
+<style>
+  .inicio {
+    display: grid;
+    gap: 2rem;
+    padding-bottom: 3rem;
+  }
+
+  .inicio__foto {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--niebla);
+  }
+
+  .equipo {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .equipo > div {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  .equipo__donde {
+    margin-top: 2.5rem;
+  }
+
+  .redes {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .redes__texto {
+    display: grid;
+    gap: 1.25rem;
+    align-content: center;
+  }
+
+  .redes ul {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .redes li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .redes__fotos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .redes__fotos :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: var(--niebla);
+  }
+
+  @media (min-width: 48rem) {
+    .equipo {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .inicio {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: center;
+      padding-block: 2.5rem var(--seccion);
+    }
+
+    .inicio__foto {
+      aspect-ratio: 5 / 4;
+    }
+
+    .redes {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+      gap: 4.5rem;
+    }
+  }
+</style>

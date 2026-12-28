@@ -1,0 +1,114 @@
+---
+/** Marcas con las que se fabrica y la garantía. Solo nombres confirmados por Tania. */
+import { Image } from 'astro:assets';
+import { fotoProyecto } from '../lib/imagenes';
+
+const marcas = [
+  { nombre: 'Masisa', uso: 'Melamina de tus muebles.' },
+  { nombre: 'Finsa', uso: 'Cubiertas de cocina, línea Fintop.' },
+  { nombre: 'Kutz y Ducasse', uso: 'Herrajes de tus muebles.' },
+];
+---
+<div class="marcas">
+  <div class="marcas__foto">
+    <Image
+      src={fotoProyecto('cocina-u-madera/2.jpg')}
+      alt="Cajones abiertos de una cocina color madera, con cubierta blanca y manillas negras"
+      widths={[480, 760, 1100]}
+      sizes="(min-width: 64rem) 36rem, 100vw"
+      format="webp"
+      quality={76}
+      loading="lazy"
+    />
+  </div>
+  <div class="marcas__texto">
+    <h2 id="titulo-marcas">Trabajamos con las marcas más reconocidas en Chile</h2>
+    <dl>
+      {
+        marcas.map((m) => (
+          <div>
+            <dt>{m.nombre}</dt>
+            <dd>{m.uso}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="marcas__garantia">
+      <strong>1 año de garantía</strong>
+      en bisagras, correderas y accesorios. Si algo falla, escríbenos y vamos a revisarlo.
+    </p>
+    <p><a class="enlace" href="/materiales">Ver materiales y colores</a></p>
+  </div>
+</div>
+
+<style>
+  .marcas {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .marcas__foto :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 50% 35%;
+    background: var(--niebla);
+  }
+
+  .marcas__texto {
+    display: grid;
+    gap: 1.75rem;
+    align-content: center;
+  }
+
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  dt {
+    font-family: var(--font-titulo);
+    font-size: var(--t-m);
+    font-weight: 600;
+    color: var(--negro);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .marcas__garantia {
+    padding-left: 1.1rem;
+    border-left: var(--marco) solid var(--celeste);
+  }
+
+  .marcas__garantia strong {
+    display: block;
+    font-family: var(--font-titulo);
+    font-size: var(--t-l);
+    font-weight: 600;
+    color: var(--negro);
+  }
+
+  @media (min-width: 64rem) {
+    .marcas {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4.5rem;
+    }
+
+    .marcas__foto :global(img) {
+      height: 100%;
+      min-height: 34rem;
+      aspect-ratio: auto;
+    }
+  }
+</style>

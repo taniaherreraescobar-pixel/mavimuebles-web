@@ -9,9 +9,9 @@ import Preguntas from '../components/Preguntas.astro';
 import Probador from '../components/Probador.astro';
 import { COBERTURA, PLAZO } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
-import { porTipo } from '../lib/proyectos';
+import { otrosPrimero, porTipo } from '../lib/proyectos';
 
-const closets = porTipo('closet');
+const closets = otrosPrimero(porTipo('closet'));
 const mensaje = 'Hola, quiero cotizar un clóset a medida.';
 
 const preguntas = [
@@ -56,8 +56,8 @@ const preguntas = [
     <Acciones origen="closets" mensaje={mensaje} />
     </div>
     <Image
-      src={fotoProyecto('closet-grafito/3.jpg')}
-      alt="Clóset grafito de muro a muro con tiradores negros"
+      src={fotoProyecto('walk-in-repisas-iluminadas/1.jpg')}
+      alt="Walk-in clóset blanco con cajoneras y repisas iluminadas"
       widths={[480, 760, 1100]}
       sizes="(min-width: 64rem) 34rem, 100vw"
       format="webp"

@@ -20,7 +20,7 @@ function paginas(): string[] {
 const rutas = paginas();
 
 test('el sitio construido tiene las páginas principales', () => {
-  for (const r of ['/', '/closets/', '/cocinas/', '/materiales/', '/disena-tu-mueble/', '/contacto/', '/propuesta/ejemplo-cocina-160x200/']) {
+  for (const r of ['/', '/closets/', '/cocinas/', '/materiales/', '/disena-tu-mueble/', '/contacto/', '/quienes-somos/', '/propuesta/ejemplo-cocina-160x200/']) {
     expect(rutas).toContain(r);
   }
 });
