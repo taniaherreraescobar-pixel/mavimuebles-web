@@ -42,18 +42,39 @@
     "destacado": false
   },
   {
+    "slug": "walk-in-techo-madera",
+    "titulo": "Walk-in clóset blanco con repisas y ocho cajones",
+    "tipo": "closet",
+    "fotos": ["walk-in-techo-madera/1.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "closet-repisas-centrales",
+    "titulo": "Clóset blanco con repisas al centro y dos cajoneras",
+    "tipo": "closet",
+    "fotos": ["closet-repisas-centrales/1.jpg", "closet-repisas-centrales/2.jpg"],
+    "destacado": true
+  },
+  {
     "slug": "walk-in-repisas-iluminadas",
     "titulo": "Walk-in clóset con repisas iluminadas",
     "tipo": "closet",
     "fotos": ["walk-in-repisas-iluminadas/1.jpg"],
-    "destacado": true
+    "destacado": false
   },
   {
     "slug": "walk-in-led-marmol",
     "titulo": "Walk-in clóset blanco con perfiles LED",
     "tipo": "closet",
     "fotos": ["walk-in-led-marmol/2.jpg", "walk-in-led-marmol/3.jpg"],
-    "destacado": true
+    "destacado": false
+  },
+  {
+    "slug": "closet-seis-puertas",
+    "titulo": "Clóset blanco de seis puertas, de muro a muro",
+    "tipo": "closet",
+    "fotos": ["closet-seis-puertas/1.jpg"],
+    "destacado": false
   },
   {
     "slug": "closet-grafito",
@@ -99,6 +120,13 @@
     "destacado": false
   },
   {
+    "slug": "closet-doble-barra",
+    "titulo": "Clóset abierto con doble barra y ocho cajones",
+    "tipo": "closet",
+    "fotos": ["closet-doble-barra/1.jpg"],
+    "destacado": false
+  },
+  {
     "slug": "closet-abierto-led",
     "titulo": "Clóset abierto con iluminación LED",
     "tipo": "closet",
@@ -123,7 +151,14 @@
     "slug": "walk-in-esquinero",
     "titulo": "Walk-in clóset esquinero con puerta corredera",
     "tipo": "closet",
-    "fotos": ["walk-in-esquinero/1.jpg", "walk-in-esquinero/3.jpg"],
+    "fotos": ["walk-in-esquinero/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "biblioteca-corredera",
+    "titulo": "Biblioteca blanca con módulos que se deslizan",
+    "tipo": "otro",
+    "fotos": ["biblioteca-corredera/1.jpg"],
     "destacado": false
   },
   {

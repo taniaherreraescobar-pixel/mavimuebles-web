@@ -447,6 +447,6 @@ y una página de quiénes son.
 - Salieron de la web 7 proyectos y varias fotos sueltas por oscuras, desordenadas o tapadas por el logo. Los originales siguen en el Drive.
 - Marcas: solo las confirmadas (Masisa, Finsa/Fintop, Kutz, Ducasse). La garantía publicada es la de MaviMuebles: 1 año en accesorios. No se promete garantía de fábrica mientras Tania no la confirme.
 - `/quienes-somos`: la historia es la que contó Tania (empezaron en 2019 con muebles estándar, compraron maquinaria, armaron la fábrica en pandemia). El origen del nombre no se publica, por pedido suyo. Tania y Víctor aceptan salir con nombre y foto. Falta la foto o video trabajando.
-- Redes en `src/lib/contacto.ts` (`REDES`). Facebook es la página conectada en Metricool; el TikTok @mavimuebles está por confirmar.
+- Redes en `src/lib/contacto.ts` (`REDES`). Facebook es la página conectada en Metricool. Sin TikTok y sin mencionar el anticipo, por pedido de Tania.
 - Portada: por pedido de Tania, el panel del texto es negro transparente (64 %) sobre la foto a todo el ancho.
 - La foto de la cocina con la isla al centro salió de la web, porque a Tania no le gusta.

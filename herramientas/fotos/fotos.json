@@ -28,7 +28,6 @@
   {"foto": "IMG_1121.jpg", "salida": "closet-madera-clara/1.jpg"},
   {"foto": "IMG_8704.jpg", "salida": "walk-in-pasillo/1.jpg", "blanco": "mueble", "tibio": 0.3},
   {"foto": "IMG_8658.jpg", "salida": "walk-in-esquinero/1.jpg", "blanco": "mueble", "tibio": 0.3},
-  {"foto": "IMG_8513.jpg", "salida": "walk-in-esquinero/3.jpg", "blanco": "mueble", "tibio": 0.3},
   {"foto": "IMG_7233.jpg", "salida": "closet-corredera-muro-piedra/1.jpg", "piso": 0.62, "proporciones": [0.75, 1.4]},
   {"foto": "IMG_5394.jpg", "salida": "cocina-isla-cuarzo/2.jpg", "recorte": [0.11, 0.07, 0.935, 0.93], "tapar": [[0.6, 0.215, 0.65, 0.275]], "lado": 2400},
   {"foto": "IMG_5417.jpg", "salida": "cocina-isla-cuarzo/3.jpg"},
@@ -41,5 +40,11 @@
   {"foto": "IMG_4481.jpg", "salida": "recibidor-led/1.jpg", "proporciones": [0.75, 1.3], "piso": 0.6},
   {"foto": "IMG_4475.jpg", "salida": "recibidor-led/2.jpg", "proporciones": [0.95, 1.4], "piso": 0.58},
   {"foto": "IMG_1288.jpg", "salida": "recibidor-panel-varillado/1.jpg"},
-  {"foto": "20261129_221532.jpg", "salida": "cajonera-panel-tv/1.jpg", "blanco": "mueble", "tibio": 0.3}
+  {"foto": "20261129_221532.jpg", "salida": "cajonera-panel-tv/1.jpg", "blanco": "mueble", "tibio": 0.3},
+  {"foto": "IMG_9708.jpg", "salida": "walk-in-techo-madera/1.jpg", "recorte": [0.08, 0.03, 0.9, 0.93], "blanco": "mueble", "tibio": 0.6, "luz": 0.56},
+  {"foto": "IMG_9548.jpg", "salida": "closet-repisas-centrales/1.jpg", "recorte": [0.1, 0.138, 0.84, 0.857], "blanco": "mueble", "tibio": 0.25, "luz": 0.6},
+  {"foto": "IMG_9537.jpg", "salida": "closet-repisas-centrales/2.jpg", "recorte": [0.13, 0.15, 0.87, 0.836], "blanco": "mueble", "tibio": 0.25, "luz": 0.6},
+  {"foto": "IMG_7318.jpg", "salida": "closet-seis-puertas/1.jpg", "recorte": [0.18, 0.216, 0.92, 0.83], "blanco": "mueble", "tibio": 0.25, "luz": 0.56},
+  {"foto": "IMG_2191.jpg", "salida": "closet-doble-barra/1.jpg", "recorte": [0.16, 0.1, 0.97, 0.9], "blanco": "mueble", "tibio": 0.2, "luz": 0.64, "color": 0.8},
+  {"foto": "IMG_6483.jpg", "salida": "biblioteca-corredera/1.jpg", "recorte": [0.285, 0.13, 0.665, 0.72], "tibio": 0.3, "luz": 0.62}
 ]

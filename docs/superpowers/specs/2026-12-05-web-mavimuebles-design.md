@@ -66,7 +66,7 @@ Decisiones de Tania: **rango de precio + WhatsApp** en el cotizador público; **
 2. **Cocinas** y 3. **Clósets:** qué incluye, materiales (Masisa) y herrajes (Kutz e Imperial), colores, galería filtrada y preguntas frecuentes.
 4. **Proyectos:** galería de trabajos reales con filtros (cocina, clóset, otros) y antes/después.
 5. **Diseña tu mueble:** el configurador 3D (ver abajo).
-6. **Cómo trabajamos y garantía:** visita y medición, diseño 3D, fabricación e instalación; anticipo; 1 año de garantía en accesorios.
+6. **Cómo trabajamos y garantía:** visita y medición, diseño 3D, fabricación e instalación; 1 año de garantía en accesorios.
 7. **Opiniones:** testimonios reales con nombre y comuna (con permiso).
 8. **Contacto:** WhatsApp, correo, comunas que atiende y horario. **Sin dirección.**
 9. **Propuesta de cliente** (`/propuesta/<codigo>`): página privada, no indexada, con el formato de la cocina 1,60 × 2,00: modelo 3D a escala, colores, abrir puertas, planos y despiece. La primera versión incluye la plantilla y la cocina existente como ejemplo.

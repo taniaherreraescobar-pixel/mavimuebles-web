@@ -8,7 +8,6 @@ export const REDES = [
   { red: 'Instagram', texto: `@${INSTAGRAM}`, url: INSTAGRAM_URL },
   // El número es el de la página de Facebook conectada a la cuenta de Metricool de MaviMuebles.
   { red: 'Facebook', texto: 'MaviMuebles', url: 'https://www.facebook.com/1714372542184793' },
-  { red: 'TikTok', texto: '@mavimuebles', url: 'https://www.tiktok.com/@mavimuebles' },
 ];
 export const PLAZO = '7 días desde la confirmación';
 export const COBERTURA = 'Todo Santiago y alrededores, incluidos Chicureo y Melipilla';
