@@ -2,8 +2,7 @@
 import {
   CORREO,
   COBERTURA,
-  INSTAGRAM,
-  INSTAGRAM_URL,
+  REDES,
   WHATSAPP_VISIBLE,
   waLink,
 } from '../lib/contacto';
@@ -42,9 +41,12 @@ const anio = new Date().getFullYear();
         <li>
           Correo <a href={`mailto:${CORREO}`}>{CORREO}</a>
         </li>
-        <li>
-          Instagram <a href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a>
-        </li>
+        {REDES.map((r) => (
+          <li>
+            {r.red}{' '}
+            <a href={r.url} target="_blank" rel="noopener">{r.texto}</a>
+          </li>
+        ))}
       </ul>
     </div>
 

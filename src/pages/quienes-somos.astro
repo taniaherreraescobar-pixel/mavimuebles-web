@@ -4,10 +4,16 @@ import Base from '../layouts/Base.astro';
 import Acciones from '../components/Acciones.astro';
 import Llamado from '../components/Llamado.astro';
 import Marcas from '../components/Marcas.astro';
-import { COBERTURA, INSTAGRAM, INSTAGRAM_URL, PLAZO, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
+import { COBERTURA, INSTAGRAM_URL, PLAZO, REDES, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
 
-// La historia (cómo y cuándo empezaron) y la foto del equipo se agregan cuando Tania las mande. No se inventan.
+// Historia contada por Tania el 28 de diciembre de 2026. La foto del equipo va en la cabecera cuando la mande.
+const historia = [
+  { cuando: '2019', titulo: 'Empezamos', texto: 'Partimos haciendo muebles estándar, y de a poco fuimos comprando nuestra maquinaria.' },
+  { cuando: 'En pandemia', titulo: 'Armamos nuestra fábrica', texto: 'Ahí dimos nuestro paso fuerte: tener un lugar propio para fabricar.' },
+  { cuando: 'Hoy', titulo: 'Tu casa completa', texto: 'Hacemos cocinas y clósets a medida. Varias familias parten con un clóset y después nos piden el resto de la casa.' },
+];
+
 const mosaico = [
   { foto: 'closet-grafito/3.jpg', alt: 'Clóset grafito de muro a muro' },
   { foto: 'recibidor-led/2.jpg', alt: 'Recibidor con mueble flotante y luz cálida' },
@@ -22,8 +28,8 @@ const mosaico = [
     <div class="encabezado">
       <h1 id="titulo-quienes">Quiénes somos</h1>
       <p class="entradilla">
-        Somos MaviMuebles, un equipo chico con taller propio. Fabricamos cocinas y clósets a medida y los instalamos en
-        casas de todo Santiago.
+        Somos MaviMuebles y hacemos muebles desde 2019. Fabricamos cocinas y clósets a medida en nuestro taller y los
+        instalamos en casas de todo Santiago.
       </p>
       <Acciones origen="quienes-somos" />
     </div>
@@ -38,6 +44,41 @@ const mosaico = [
       fetchpriority="high"
       class="inicio__foto"
     />
+  </section>
+
+  <section class="seccion seccion--tinte" aria-labelledby="titulo-historia">
+    <div class="contenedor">
+      <div class="cabeza">
+        <h2 id="titulo-historia">Cómo empezamos</h2>
+      </div>
+      <ol class="historia" role="list">
+        {
+          historia.map((h) => (
+            <li>
+              <p class="historia__cuando">{h.cuando}</p>
+              <h3>{h.titulo}</h3>
+              <p>{h.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-importa">
+    <div class="contenedor importa">
+      <h2 id="titulo-importa">Lo que más nos importa es que te sientas en confianza</h2>
+      <div class="importa__texto">
+        <p>
+          Queremos que te sientas en familia. Por eso te damos el tiempo y la atención que necesitas, y cuidamos la
+          calidad de cada mueble.
+        </p>
+        <p>
+          Tú no tienes que andar buscando materiales ni preocupándote de los detalles: de eso nos encargamos nosotros.
+        </p>
+        <p>Varias familias nos recomiendan, y eso es lo que queremos cuidar.</p>
+      </div>
+    </div>
   </section>
 
   <section class="seccion seccion--tinte" aria-labelledby="titulo-equipo">
@@ -77,10 +118,16 @@ const mosaico = [
         <h2 id="titulo-redes">Síguenos</h2>
         <p>En Instagram mostramos cada instalación nueva y el trabajo en el taller.</p>
         <ul role="list">
-          <li>
-            <span>Instagram</span>
-            <a class="enlace" href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a>
-          </li>
+          {
+            REDES.map((r) => (
+              <li>
+                <span>{r.red}</span>
+                <a class="enlace" href={r.url} target="_blank" rel="noopener">
+                  {r.texto}
+                </a>
+              </li>
+            ))
+          }
           <li>
             <span>WhatsApp</span>
             <a
@@ -123,6 +170,42 @@ const mosaico = [
     aspect-ratio: 4 / 3;
     object-fit: cover;
     background: var(--niebla);
+  }
+
+  /* La historia en orden, con el marco celeste del logo sobre cada etapa. */
+  .historia {
+    display: grid;
+    gap: 2.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .historia li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding-top: 1.25rem;
+    border-top: var(--marco) solid var(--celeste);
+  }
+
+  .historia__cuando {
+    font-family: var(--font-titulo);
+    font-size: var(--t-xl);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--negro);
+  }
+
+  .importa {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .importa__texto {
+    display: grid;
+    gap: 1.1rem;
+    font-size: var(--t-l);
   }
 
   .equipo {
@@ -178,6 +261,11 @@ const mosaico = [
   }
 
   @media (min-width: 48rem) {
+    .historia {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+
     .equipo {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 3rem;
@@ -194,6 +282,11 @@ const mosaico = [
 
     .inicio__foto {
       aspect-ratio: 5 / 4;
+    }
+
+    .importa {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 4.5rem;
     }
 
     .redes {

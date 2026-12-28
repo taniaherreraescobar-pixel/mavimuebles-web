@@ -7,13 +7,6 @@
     "destacado": true
   },
   {
-    "slug": "cocina-isla-cuarzo",
-    "titulo": "Cocina grafito con isla de cuarzo blanco",
-    "tipo": "cocina",
-    "fotos": ["cocina-isla-cuarzo/1.jpg", "cocina-isla-cuarzo/2.jpg", "cocina-isla-cuarzo/3.jpg"],
-    "destacado": true
-  },
-  {
     "slug": "walk-in-led-zapatero",
     "titulo": "Walk-in clóset con luz LED y zapatero extraíble",
     "tipo": "closet",
@@ -22,9 +15,9 @@
   },
   {
     "slug": "cocina-l-cuarzo",
-    "titulo": "Cocina en L blanca y grafito con cubierta de cuarzo",
+    "titulo": "Cocina blanca y grafito con cubierta de cuarzo",
     "tipo": "cocina",
-    "fotos": ["cocina-l-cuarzo/2.jpg", "cocina-l-cuarzo/1.jpg"],
+    "fotos": ["cocina-l-cuarzo/2.jpg"],
     "destacado": true
   },
   {
@@ -39,6 +32,20 @@
     "titulo": "Cocina y logia grafito con cubierta de madera",
     "tipo": "cocina",
     "fotos": ["cocina-logia-grafito/1.jpg", "cocina-logia-grafito/2.jpg", "cocina-logia-grafito/3.jpg"],
+    "destacado": true
+  },
+  {
+    "slug": "cocina-verde-salvia",
+    "titulo": "Cocina verde salvia con cubierta blanca",
+    "tipo": "cocina",
+    "fotos": ["cocina-verde-salvia/1.jpg"],
+    "destacado": false
+  },
+  {
+    "slug": "walk-in-repisas-iluminadas",
+    "titulo": "Walk-in clóset con repisas iluminadas",
+    "tipo": "closet",
+    "fotos": ["walk-in-repisas-iluminadas/1.jpg"],
     "destacado": true
   },
   {
@@ -63,24 +70,10 @@
     "destacado": false
   },
   {
-    "slug": "cocina-verde-salvia",
-    "titulo": "Cocina verde salvia con cubierta blanca",
-    "tipo": "cocina",
-    "fotos": ["cocina-verde-salvia/1.jpg"],
-    "destacado": false
-  },
-  {
     "slug": "closet-fresno-diez-puertas",
     "titulo": "Clóset de diez puertas color fresno",
     "tipo": "closet",
     "fotos": ["closet-fresno-diez-puertas/1.jpg", "closet-fresno-diez-puertas/2.jpg"],
-    "destacado": false
-  },
-  {
-    "slug": "walk-in-repisas-iluminadas",
-    "titulo": "Walk-in clóset con repisas iluminadas",
-    "tipo": "closet",
-    "fotos": ["walk-in-repisas-iluminadas/1.jpg"],
     "destacado": false
   },
   {
@@ -89,6 +82,13 @@
     "tipo": "closet",
     "fotos": ["closet-ocho-puertas/1.jpg", "closet-ocho-puertas/2.jpg"],
     "antes": "closet-ocho-puertas/antes.jpg",
+    "destacado": false
+  },
+  {
+    "slug": "cocina-isla-cuarzo",
+    "titulo": "Cocina grafito con isla de cuarzo blanco",
+    "tipo": "cocina",
+    "fotos": ["cocina-isla-cuarzo/2.jpg", "cocina-isla-cuarzo/3.jpg"],
     "destacado": false
   },
   {

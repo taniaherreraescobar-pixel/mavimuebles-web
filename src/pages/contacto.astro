@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import IconoWhatsApp from '../components/iconos/IconoWhatsApp.astro';
 import SchemaNegocio from '../components/SchemaNegocio.astro';
-import { COBERTURA, CORREO, INSTAGRAM, INSTAGRAM_URL, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
+import { COBERTURA, CORREO, REDES, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
 ---
 <Base
   title="Contacto | MaviMuebles"
@@ -47,8 +47,13 @@ import { COBERTURA, CORREO, INSTAGRAM, INSTAGRAM_URL, WHATSAPP_VISIBLE, waLink }
         <p><a href={`mailto:${CORREO}`}>{CORREO}</a></p>
       </div>
       <div class="dato">
-        <h2 class="dato__titulo">Instagram</h2>
-        <p><a href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a></p>
+        <h2 class="dato__titulo">Redes</h2>
+        {REDES.map((r) => (
+          <p>
+            {r.red}{' '}
+            <a href={r.url} target="_blank" rel="noopener">{r.texto}</a>
+          </p>
+        ))}
       </div>
       <div class="dato">
         <h2 class="dato__titulo">Dónde trabajamos</h2>

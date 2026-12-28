@@ -441,9 +441,12 @@ Pedido de Tania: cambiar la portada, dar foco a las últimas cocinas, sacar las 
 proyectos en el inicio y los demás en las otras páginas, decir que se trabaja con marcas reconocidas y con garantía,
 y una página de quiénes son.
 
-- Portada: la cocina en U blanca y madera (noviembre de 2026). La foto va completa al lado del texto, sin nada encima.
+- Portada: la cocina en U blanca y madera (noviembre de 2026). La foto va de borde a borde.
 - Las fotos nuevas venían con el logo puesto. Se usan solo las que permiten recortarlo; no se borra ni se inventa nada.
 - `destacado: true` en `proyectos.json` significa "va en el inicio" (la mitad o más, cocinas). `/closets` muestra primero los que no están ahí.
 - Salieron de la web 7 proyectos y varias fotos sueltas por oscuras, desordenadas o tapadas por el logo. Los originales siguen en el Drive.
 - Marcas: solo las confirmadas (Masisa, Finsa/Fintop, Kutz, Ducasse). La garantía publicada es la de MaviMuebles: 1 año en accesorios. No se promete garantía de fábrica mientras Tania no la confirme.
-- `/quienes-somos` parte con lo confirmado. Falta que Tania mande: la historia, una foto o video trabajando y otras redes.
+- `/quienes-somos`: la historia es la que contó Tania (empezaron en 2019 con muebles estándar, compraron maquinaria, armaron la fábrica en pandemia). El origen del nombre no se publica, por pedido suyo. Tania y Víctor aceptan salir con nombre y foto. Falta la foto o video trabajando.
+- Redes en `src/lib/contacto.ts` (`REDES`). Facebook es la página conectada en Metricool; el TikTok @mavimuebles está por confirmar.
+- Portada: por pedido de Tania, el panel del texto es negro transparente (64 %) sobre la foto a todo el ancho.
+- La foto de la cocina con la isla al centro salió de la web, porque a Tania no le gusta.

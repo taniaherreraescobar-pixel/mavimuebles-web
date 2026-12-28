@@ -72,7 +72,7 @@ const conTono = MELAMINAS.filter((m) => m.hex);
         src={portada}
         alt="Cocina en U blanca y madera, con cubierta blanca y luz bajo los muebles"
         widths={[480, 640, 860, 1100, 1500, 1909]}
-        sizes="(min-width: 64rem) 62vw, 100vw"
+        sizes="(min-width: 64rem) 100vw, 145vw"
         format="webp"
         quality={76}
         loading="eager"
@@ -236,10 +236,16 @@ const conTono = MELAMINAS.filter((m) => m.hex);
 </Base>
 
 <style>
-  /* Portada: la foto manda y nada la tapa. El texto va al lado (abajo en el celular), en un panel negro
+  /* Portada: foto de borde a borde y el texto encima, en un panel negro transparente que deja ver la cocina,
      con el marco celeste del logo abierto hacia abajo. */
   .portada {
     position: relative;
+    display: grid;
+    background: var(--grafito);
+  }
+
+  .portada > * {
+    grid-area: 1 / 1;
   }
 
   .portada__foto {
@@ -249,9 +255,10 @@ const conTono = MELAMINAS.filter((m) => m.hex);
 
   .portada__foto :global(img) {
     width: 100%;
-    height: clamp(17rem, 46svh, 26rem);
+    height: 100%;
+    min-height: clamp(40rem, 86svh, 52rem);
     object-fit: cover;
-    object-position: 50% 34%;
+    object-position: 62% 30%;
     background: var(--niebla);
   }
 
@@ -267,11 +274,16 @@ const conTono = MELAMINAS.filter((m) => m.hex);
   }
 
   .portada__fila {
+    position: relative;
+    display: grid;
+    align-content: end;
+    width: 100%;
     padding-inline: 0;
   }
 
   .portada__panel {
     position: relative;
+    background: rgb(0 0 0 / 0.64);
     display: grid;
     gap: 1rem;
     padding: calc(var(--marco) + 1.4rem) var(--margen) 1.75rem;
@@ -288,7 +300,7 @@ const conTono = MELAMINAS.filter((m) => m.hex);
   }
 
   .portada__panel p {
-    color: #d5d8dc;
+    color: var(--blanco);
   }
 
   @media (max-width: 63.99rem) {
@@ -298,19 +310,10 @@ const conTono = MELAMINAS.filter((m) => m.hex);
   }
 
   @media (min-width: 64rem) {
-    .portada {
-      display: grid;
-      grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-      background: var(--negro);
-    }
-
-    .portada__foto {
-      order: 2;
-    }
-
     .portada__foto :global(img) {
       height: clamp(34rem, calc(100svh - 9.5rem), 56rem);
-      object-position: 50% 30%;
+      min-height: 0;
+      object-position: 50% 36%;
     }
 
     .portada__foto figcaption {
@@ -319,18 +322,20 @@ const conTono = MELAMINAS.filter((m) => m.hex);
     }
 
     .portada__fila {
-      display: grid;
-      width: 100%;
+      align-content: stretch;
+      max-width: none;
+      margin: 0;
     }
 
     .portada__panel {
+      width: 38%;
       gap: 1.5rem;
       align-content: center;
       padding: 3.25rem 3rem 2.5rem max(3rem, calc((100vw - var(--ancho)) / 4));
     }
 
     .portada__panel::before {
-      height: 9rem;
+      height: 7rem;
     }
 
     .portada__panel h1 {
