@@ -6,8 +6,10 @@ import Llamado from '../components/Llamado.astro';
 import Marcas from '../components/Marcas.astro';
 import { COBERTURA, INSTAGRAM_URL, PLAZO, REDES, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
 import { fotoProyecto } from '../lib/imagenes';
+import taller from '../assets/referenciales/taller.jpg';
 
-// Historia contada por Tania el 28 de diciembre de 2026. La foto del equipo va en la cabecera cuando la mande.
+// Historia contada por Tania el 28 de diciembre de 2026. 
+// La foto de la cabecera es de un banco de fotos (ver src/assets/referenciales/LEEME.md) y va rotulada; se cambia por la real.
 const historia = [
   { cuando: '2019', titulo: 'Empezamos', texto: 'Partimos haciendo muebles estándar, y de a poco fuimos comprando nuestra maquinaria.' },
   { cuando: 'En pandemia', titulo: 'Armamos nuestra fábrica', texto: 'Ahí dimos nuestro paso fuerte: tener un lugar propio para fabricar.' },
@@ -29,21 +31,23 @@ const mosaico = [
       <h1 id="titulo-quienes">Quiénes somos</h1>
       <p class="entradilla">
         Somos MaviMuebles y hacemos muebles desde 2019. Fabricamos cocinas y clósets a medida en nuestro taller y los
-        instalamos en casas de todo Santiago.
+        instalamos en casas de todo Santiago y alrededores.
       </p>
       <Acciones origen="quienes-somos" />
     </div>
-    <Image
-      src={fotoProyecto('cocina-logia-grafito/3.jpg')}
-      alt="Cocina grafito hecha e instalada por MaviMuebles"
-      widths={[480, 760, 1100]}
-      sizes="(min-width: 64rem) 34rem, 100vw"
-      format="webp"
-      quality={78}
-      loading="eager"
-      fetchpriority="high"
-      class="inicio__foto"
-    />
+    <figure class="inicio__foto">
+      <Image
+        src={taller}
+        alt="Una persona corta una tabla de madera en un taller de muebles"
+        widths={[480, 760, 1100]}
+        sizes="(min-width: 64rem) 34rem, 100vw"
+        format="webp"
+        quality={78}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>Imagen referencial</figcaption>
+    </figure>
   </section>
 
   <section class="seccion seccion--tinte" aria-labelledby="titulo-historia">
@@ -166,10 +170,27 @@ const mosaico = [
   }
 
   .inicio__foto {
+    position: relative;
+    margin: 0;
+  }
+
+  .inicio__foto :global(img) {
+    display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     background: var(--niebla);
+  }
+
+  .inicio__foto figcaption {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--grafito);
+    background: var(--blanco);
   }
 
   /* La historia en orden, con el marco celeste del logo sobre cada etapa. */
@@ -280,7 +301,7 @@ const mosaico = [
       padding-block: 2.5rem var(--seccion);
     }
 
-    .inicio__foto {
+    .inicio__foto :global(img) {
       aspect-ratio: 5 / 4;
     }
 

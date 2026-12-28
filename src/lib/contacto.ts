@@ -10,7 +10,7 @@ export const REDES = [
   { red: 'Facebook', texto: 'MaviMuebles', url: 'https://www.facebook.com/1714372542184793' },
 ];
 export const PLAZO = '7 días desde la confirmación';
-export const COBERTURA = 'Todo Santiago y alrededores, incluidos Chicureo y Melipilla';
+export const COBERTURA = 'Todo Santiago y alrededores, dentro de la Región Metropolitana';
 export const AVISO_PRECIO =
   'Precio referencial. El valor final se confirma después de la medición en tu casa.';
 

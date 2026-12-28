@@ -452,3 +452,5 @@ y una página de quiénes son.
 - La foto de la cocina con la isla al centro salió de la web, porque a Tania no le gusta.
 - Marcas: por pedido de Tania van con su logo (Masisa, Finsa, Kutz, Ducasse e Imperial) en `src/assets/marcas/`. Imperial se nombra como marca; sus precios siguen siendo internos.
 - Sale la foto de los cajones grises abiertos (`cocina-logia-grafito/2.jpg`), por pedido de Tania.
+- Cobertura: "Todo Santiago y alrededores, dentro de la Región Metropolitana", por pedido de Tania. Ya no se invita a escribir desde fuera de esa zona.
+- `/quienes-somos`: la cabecera lleva una foto de banco (Burst) de un taller, rotulada "Imagen referencial", hasta tener la real.
