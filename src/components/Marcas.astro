@@ -1,12 +1,19 @@
 ---
-/** Marcas con las que se fabrica y la garantía. Solo nombres confirmados por Tania. */
+/** Marcas con las que se trabaja y la garantía. Solo las confirmadas por Tania. Cada logo es de su marca y va sin cambios. */
 import { Image } from 'astro:assets';
+import ducasse from '../assets/marcas/ducasse.svg?url';
+import finsa from '../assets/marcas/finsa.png';
+import imperial from '../assets/marcas/imperial.png';
+import kutz from '../assets/marcas/kutz.png';
+import masisa from '../assets/marcas/masisa.svg?url';
 import { fotoProyecto } from '../lib/imagenes';
 
 const marcas = [
-  { nombre: 'Masisa', uso: 'Melamina de tus muebles.' },
-  { nombre: 'Finsa', uso: 'Cubiertas de cocina, línea Fintop.' },
-  { nombre: 'Kutz y Ducasse', uso: 'Herrajes de tus muebles.' },
+  { nombre: 'Masisa', logo: masisa, ancho: 128, alto: 33, uso: 'Melamina de tus muebles.' },
+  { nombre: 'Finsa', logo: finsa.src, ancho: finsa.width, alto: finsa.height, uso: 'Cubiertas de cocina, línea Fintop.' },
+  { nombre: 'Kutz', logo: kutz.src, ancho: kutz.width, alto: kutz.height, uso: 'Herrajes de tus muebles.' },
+  { nombre: 'Ducasse', logo: ducasse, ancho: 400, alto: 88, uso: 'Herrajes de tus muebles.' },
+  { nombre: 'Imperial', logo: imperial.src, ancho: imperial.width, alto: imperial.height, uso: 'Herrajes y accesorios.' },
 ];
 ---
 <div class="marcas">
@@ -27,7 +34,9 @@ const marcas = [
       {
         marcas.map((m) => (
           <div>
-            <dt>{m.nombre}</dt>
+            <dt>
+              <img src={m.logo} alt={m.nombre} width={m.ancho} height={m.alto} loading="lazy" decoding="async" />
+            </dt>
             <dd>{m.uso}</dd>
           </div>
         ))
@@ -70,16 +79,22 @@ const marcas = [
     display: grid;
     grid-template-columns: 9.5rem minmax(0, 1fr);
     gap: 1rem;
-    align-items: baseline;
+    align-items: center;
     padding-block: 0.9rem;
     border-bottom: 1px solid var(--linea);
   }
 
   dt {
-    font-family: var(--font-titulo);
-    font-size: var(--t-m);
-    font-weight: 600;
-    color: var(--negro);
+    display: flex;
+    align-items: center;
+    height: 2rem;
+  }
+
+  dt img {
+    width: auto;
+    height: auto;
+    max-width: 7.5rem;
+    max-height: 1.75rem;
   }
 
   dd {

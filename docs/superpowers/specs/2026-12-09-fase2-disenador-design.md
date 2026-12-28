@@ -450,3 +450,5 @@ y una página de quiénes son.
 - Redes en `src/lib/contacto.ts` (`REDES`). Facebook es la página conectada en Metricool. Sin TikTok y sin mencionar el anticipo, por pedido de Tania.
 - Portada: por pedido de Tania, el panel del texto es negro transparente (64 %) sobre la foto a todo el ancho.
 - La foto de la cocina con la isla al centro salió de la web, porque a Tania no le gusta.
+- Marcas: por pedido de Tania van con su logo (Masisa, Finsa, Kutz, Ducasse e Imperial) en `src/assets/marcas/`. Imperial se nombra como marca; sus precios siguen siendo internos.
+- Sale la foto de los cajones grises abiertos (`cocina-logia-grafito/2.jpg`), por pedido de Tania.
