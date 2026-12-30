@@ -1,5 +1,5 @@
 /** "¿Por qué una cuesta más?": dos cocinas que se ven iguales, y las cuatro cosas que cambian el precio. */
-import { BoxGeometry, CylinderGeometry, Group } from 'three';
+import { BoxGeometry, Group } from 'three';
 import { materialMelamina, materialMetal } from '../../src/components/disenador/materiales';
 import { bajarManilla } from '../../src/components/disenador/visor/manillas';
 import type { Toma } from '../video/estudio';
@@ -8,8 +8,8 @@ import { type Colores, Mueble } from '../video/mueble';
 import { florero, fuente, tablas } from '../video/utileria';
 import type { Video } from './indice';
 import { ALTO, ANCHO, c, CELESTE, Pagina } from './pagina';
-import { aereos, bajos, cubierta, dentro, entre, malla, mate, olla, Plato, v } from './taller3d';
-import { botella, canasto, cubiertaCortada, CUARZO } from './muestras';
+import { aereos, bajos, cubierta, dentro, entre, malla, olla, Plato, v } from './taller3d';
+import { cubiertaCortada, CUARZO, despensa, frasco, vajilla } from './muestras';
 
 const H = 580;
 const [YA, YB] = [534, 1124];
@@ -29,18 +29,6 @@ const pagina = new Pagina();
 /** `saca` es el canasto extraíble, que solo trae la B; `k` va de 0 (adentro) a 1 (afuera). */
 type Cocina = { g: Group; m: Mueble; saca: (k: number) => void };
 const cocinas: Cocina[] = [];
-
-function vajilla() {
-  const g = new Group();
-  const loza = mate('#ffffff', 0.35);
-  for (let i = 0; i < 6; i++) g.add(malla(new CylinderGeometry(0.095, 0.06, 0.014, 40), loza, 0, 0.007 + i * 0.013, 0));
-  return g;
-}
-const frasco = (color: string) => {
-  const g = new Group();
-  g.add(malla(new CylinderGeometry(0.032, 0.032, 0.085, 28), mate(color, 0.4), 0, 0.043, 0), malla(new CylinderGeometry(0.033, 0.033, 0.018, 28), mate('#2a2d32', 0.5), 0, 0.094, 0));
-  return g;
-};
 
 function armarCocina(cual: 'A' | 'B'): Cocina {
   const g = plato.escena();
@@ -96,35 +84,9 @@ function armarCocina(cual: 'A' | 'B'): Cocina {
     });
   }
   // Y adentro del mueble angosto: una repisa fija o un canasto extraíble, con lo mismo guardado.
-  const cosas: [Group, number, number, number][] = [
-    [botella('#c98f2b', 0.29), -0.1, 0.15, 0],
-    [botella('#5d6b3c', 0.27), 0.0, 0.15, 0],
-    [botella('#6b2d25', 0.25), 0.1, 0.14, 0],
-    [olla(CELESTE, 0.085, 0.1), -0.05, -0.1, 0],
-    [frasco('#d9cfc0'), 0.1, 0.0, 0],
-    [frasco('#c9a86a'), -0.11, 0.17, 1],
-    [frasco('#b9765a'), -0.03, 0.17, 1],
-    [frasco('#8a9a7b'), 0.05, 0.17, 1],
-    [frasco('#d9cfc0'), 0.12, 0.17, 1],
-    [vajilla(), 0, -0.06, 1],
-  ];
-  if (cual === 'A') {
-    for (const [o, x, z, piso] of cosas) poner(o, 300 + x * 100, 31 - z * 60, piso ? 0.503 : 0.12);
-    return { g, m, saca: () => {} };
-  }
-  const { g: cesto, pisos } = canasto(0.31, 0.46, 0.62);
-  for (const [o, x, z, piso] of cosas) {
-    o.position.set(x, pisos[piso], z);
-    cesto.add(o);
-  }
-  // Dos rieles fijos en el piso del mueble y otros dos que salen con el canasto.
-  for (const lado of [-1, 1]) {
-    poner(new Group().add(malla(new BoxGeometry(0.016, 0.018, 0.5), materialMetal())), 300 + lado * 12, 31, 0.128);
-    cesto.add(malla(new BoxGeometry(0.011, 0.012, 0.46), materialMetal(), lado * 0.12, -0.011, 0));
-  }
-  poner(cesto, 300, 31, 0.155);
-  const adentro = cesto.position.z;
-  return { g, m, saca: (k) => (cesto.position.z = adentro + 0.43 * k) };
+  const angosto = despensa(cual === 'B');
+  poner(angosto.g, 300, 31, 0);
+  return { g, m, saca: angosto.saca };
 }
 
 const LEJOS: Toma = { pos: v(-0.75, 1.38, 6.9), mira: v(-0.24, 1.13, 0.3), fov: 25 };

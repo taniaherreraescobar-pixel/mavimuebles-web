@@ -1,7 +1,6 @@
 /** El estudio blanco de los explicativos y las piezas que se muestran de cerca: planchas cortadas, cubiertas y muebles a la carta. */
 import {
   BoxGeometry,
-  BufferAttribute,
   type BufferGeometry,
   CanvasTexture,
   Color,
@@ -102,7 +101,7 @@ export function entre(a: Toma, b: Toma, k: number): Toma {
   return { pos: a.pos.clone().lerp(b.pos, k), mira: a.mira.clone().lerp(b.mira, k), fov: a.fov + (b.fov - a.fov) * k };
 }
 
-// Lo que hay dentro de una plancha ------------------------------------------------------
+// Lo que hay dentro de una cubierta ------------------------------------------------------
 let astillas: CanvasTexture | null = null;
 /** El corazón de la melamina: madera molida y prensada. La imagen cubre 12 cm. */
 export function materialAglomerado(anchoCm: number, altoCm: number) {
@@ -138,27 +137,6 @@ export function materialAglomerado(anchoCm: number, altoCm: number) {
   m.bumpMap = mapa;
   m.bumpScale = 0.6;
   return m;
-}
-
-/** Una plancha de melamina con los cantos sin tapar. `curvar(δ)` la dobla δ cm al medio. */
-export function plancha(w: number, e: number, d: number, cara: Material) {
-  const g = new BoxGeometry(w / 100, e / 100, d / 100, 48, 1, 1);
-  const base = (g.getAttribute('position').array as Float32Array).slice();
-  const canto = materialAglomerado(w, e);
-  const lado = materialAglomerado(d, e);
-  const m = malla(g, [lado, lado, cara, cara, canto, canto]);
-  const curvar = (delta: number) => {
-    const p = g.getAttribute('position') as BufferAttribute;
-    for (let i = 0; i < p.count; i++) p.setY(i, base[i * 3 + 1] - caida(base[i * 3] * 100, w, delta) / 100);
-    p.needsUpdate = true;
-    g.computeVertexNormals();
-  };
-  return { malla: m, curvar };
-}
-/** Cuánto baja una repisa apoyada en los extremos, a x cm del centro (carga pareja). */
-export function caida(x: number, w: number, delta: number) {
-  const s = Math.min(1, Math.abs((2 * x) / w));
-  return delta * (1 - (6 / 5) * s * s + (1 / 5) * s ** 4);
 }
 
 /** Un pedazo de cubierta cortado, para ver de qué está hecha. En cm; el corte mira a +x. */

@@ -98,7 +98,8 @@ Van en la primera línea del texto y en el título del video, porque así te enc
 
 - **"Somos 4":** "Para 4 suele acomodar una en L. ¿Cuánto miden tus muros? Escríbenos por WhatsApp y te orientamos: +56 9 3388 9061."
 - **"¿Precio?":** "Depende de las medidas y de lo que lleve adentro. Mándanos tus medidas por WhatsApp y te damos un rango. El valor final se confirma después de la medición en tu casa."
-- **"¿Ustedes usan 15 o 18 mm?":** ten tu respuesta lista, porque el capítulo 3 de la serie la va a provocar. Una forma honesta: "Las dos. En módulos angostos 15 mm funciona bien; en repisas largas o con mucho peso conviene 18."
+- **"¿Qué accesorios tienen?":** ten tu lista a mano, porque el video 1 y el capítulo 3 de la serie van a provocar la pregunta. Una forma: "Depende de cómo uses tu cocina. ¿Qué te cuesta más encontrar o alcanzar hoy? Con eso te decimos cuál te sirve."
+- **"¿Ustedes usan 15 o 18 mm?":** una forma honesta de responder: "Las dos. En módulos angostos 15 mm funciona bien; en repisas largas o con mucho peso conviene 18."
 
 ## 4. Qué se estudió
 

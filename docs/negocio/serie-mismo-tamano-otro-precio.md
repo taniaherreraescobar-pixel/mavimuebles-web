@@ -70,7 +70,7 @@ Archivos: `adivina-2-cocina-240.mp4` y `adivina-2-cocina-240-para-tu-voz.mp4`
 >
 > #cocinasamedida #cubiertadecocina #cuarzo #postformado #cocinasantiago
 
-## Capítulo 3: cocina de 3,20 m. Respuesta: la plancha
+## Capítulo 3: cocina de 3,20 m. Respuesta: los accesorios
 
 Archivos: `adivina-3-cocina-320.mp4` y `adivina-3-cocina-320-para-tu-voz.mp4`
 
@@ -79,23 +79,23 @@ Archivos: `adivina-3-cocina-320.mp4` y `adivina-3-cocina-320-para-tu-voz.mp4`
 | Segundos | Tu voz | Lo que se ve |
 |---|---|---|
 | 0:00 a 0:04 | Dos cocinas de tres veinte. Mismo tamaño, otro precio. | Las dos cocinas se arman y giran. Aparecen $ y $$$ |
-| 0:04 a 0:08 | ¿Adivinas por qué? ¿El lavaplatos, el color o la plancha? | Tres opciones y cuenta regresiva 3, 2, 1 |
-| 0:10 a 0:15 | Es la plancha. Son sesenta y nueve tablas. Más gruesas, todas suman. | Se prende la respuesta y la cocina se abre o se separa |
-| 0:16 a 0:21 | Con el mismo peso encima, la de dieciocho milímetros se curva menos que la de quince. | La muestra de cerca, girando |
-| 0:22 a 0:25 | Si tus módulos son angostos, te sirve la A. | Tarjeta "Elige A si…" |
-| 0:25 a 0:28 | Si usas repisas largas o con mucho peso, la B. | Tarjeta "Elige B si…" |
+| 0:04 a 0:08 | ¿Adivinas por qué? ¿Los accesorios, el color o el lavaplatos? | Tres opciones y cuenta regresiva 3, 2, 1 |
+| 0:10 a 0:15 | Son los accesorios. La B trae un canasto extraíble y un cubertero. | Se prende la respuesta; sale el canasto y después se abre el cajón |
+| 0:16 a 0:21 | Con la repisa, metes la mano al fondo. El canasto lo trae todo hacia ti. | La muestra de cerca, girando |
+| 0:22 a 0:25 | Si te bastan las repisas y los cajones, la A. | Tarjeta "Elige A si…" |
+| 0:25 a 0:28 | Si quieres todo ordenado y a mano, la B. | Tarjeta "Elige B si…" |
 | 0:29 a 0:33 | ¿Elegirías la A o la B? Coméntalo, y cotiza la tuya por WhatsApp. | Tu logo, WhatsApp e Instagram |
 
 **Texto para publicar**
 
 > Mismo tamaño, otro precio. Capítulo 3: 3,20 m 👀
 >
-> Esta cocina lleva 69 tablas. Pueden ser de 15 o de 18 mm. En módulos angostos, la de 15 anda bien. En repisas largas o con mucho peso, conviene la de 18.
+> Por fuera son iguales. La diferencia son los accesorios: la B trae un canasto extraíble y un cubertero, y cada uno suma al precio. Conviene ponerlos donde más los vas a usar.
 >
 > 💬 ¿A o B? Te leo.
 > 📲 Cotiza la tuya: +56 9 3388 9061
 >
-> #cocinasamedida #melamina #mueblesdecocina #mueblesamedida #cocinasantiago
+> #cocinasamedida #accesoriosdecocina #mueblesdecocina #mueblesamedida #cocinasantiago
 
 ## Cómo publicarlos
 
@@ -106,8 +106,6 @@ Archivos: `adivina-3-cocina-320.mp4` y `adivina-3-cocina-320-para-tu-voz.mp4`
 ## Para que quede claro
 
 - Los signos $ solo comparan. No hay precios reales en los videos.
-- Las 69 tablas son las del diseño que aparece en el video. Se cuentan costados, pisos, repisas, puertas, zócalos y las piezas de cada cajón; no se cuentan la cubierta ni los fondos.
-- La curva de la repisa está exagerada para que se note, y el video lo dice.
 - Todo es imagen referencial, y también lo dice.
 
 ## Siguientes capítulos posibles

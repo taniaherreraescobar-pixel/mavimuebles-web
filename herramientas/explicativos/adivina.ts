@@ -6,15 +6,14 @@ import { BoxGeometry, CanvasTexture, CylinderGeometry, Euler, Group, MeshStandar
 import { materialMelamina } from '../../src/components/disenador/materiales';
 import { bajarManilla } from '../../src/components/disenador/visor/manillas';
 import type { Cubierta } from '../../src/lib/materiales';
-import type { Pieza } from '../video/antes/pieza';
 import type { Toma } from '../video/estudio';
 import { limitar, llegar, mezclar, partir, resorte, suave, tramo, type Golpe } from '../video/guion';
 import { type Colores, Mueble, type Parte } from '../video/mueble';
 import { dado, florero, fuente, tablas } from '../video/utileria';
 import type { Video } from './indice';
 import { ALTO, ANCHO, BLANCO, c, CELESTE, escala, GRAFITO, NEGRO, Pagina, type Proyecta } from './pagina';
-import { cajonPorPiezas, cubiertaCortada, CUARZO, muebleConRepisa, POSTFORMADA, sobreRepisa } from './muestras';
-import { aereos, bajos, cubierta, entre, malla, mate, type Modulo, Plato, v } from './taller3d';
+import { cajonPorPiezas, cubiertaCortada, cubiertos, CUARZO, despensa, POSTFORMADA } from './muestras';
+import { aereos, bajos, cubierta, dentro, entre, malla, mate, type Modulo, Plato, v } from './taller3d';
 
 // Los momentos, en pulsos de medio segundo. Son los mismos en todos los capítulos, para que la voz calce.
 const T = { quiz: 8, cuenta: 13, abre: 19, detalle: 31, elige: 44, final: 57, largo: 67 };
@@ -30,8 +29,6 @@ type Capitulo = {
   abre: [string, string, string, string];
   detalle: [string, string, string, string];
   conviene: [string, string];
-  /** Aclaración durante la muestra, si hace falta. */
-  nota?: string;
   transpone: number;
   /** Los sonidos propios de este capítulo. */
   golpes: Golpe[];
@@ -71,7 +68,7 @@ function platoGiratorio(r: number, color = '#dfe5e9') {
 /** El plato alcanza a la cocina de `w` metros con las esquinas adentro. */
 const radio = (w: number) => Math.hypot(w / 2 + 0.12, 0.42) + 0.08;
 
-type Cocina = { g: Group; giro: Group; m: Mueble; w: number; piezas: Pieza[]; encima: { o: Group; y: number }[] };
+type Cocina = { g: Group; giro: Group; m: Mueble; w: number; encima: { o: Group; y: number }[] };
 function armarCocina(modulos: Modulo[], despues: Modulo[], anchosAereos: number[], aereosDespues: number[], cual: Cubierta, interior = 'blanco'): Cocina {
   const g = plato.escena('#ffffff', '#ffffff', false);
   g.clear();
@@ -106,7 +103,7 @@ function armarCocina(modulos: Modulo[], despues: Modulo[], anchosAereos: number[
   if (der) poner(fuente(), izq + 60 + der / 2, 32);
   giro.add(platoGiratorio(radio(w / 100)), cuerpo);
   g.add(giro);
-  return { g, giro, m, w: w / 100, piezas, encima };
+  return { g, giro, m, w: w / 100, encima };
 }
 
 // El movimiento -------------------------------------------------------------------------
@@ -123,7 +120,7 @@ function angulo(u: number, hacia: number, hasta: number) {
   return a + 0.03 * Math.sin(u * 0.9);
 }
 
-/** De dónde vienen las piezas al armarse, y a dónde se van al separarse. */
+/** De dónde vienen las piezas al armarse. */
 const azares = new Map<string, Euler>();
 function vuelo() {
   const medio = new Vector3(0, 1.05, 0.3);
@@ -141,15 +138,8 @@ function vuelo() {
   };
 }
 
-/** El despiece de la respuesta: ordenado, cada pieza derecha y hacia su lado. */
 const RECTO = new Euler(0, 0, 0);
 const SUBE = 0.3;
-function despiece(p: Parte) {
-  const d = v(p.centro.x * 0.3, (p.centro.y - 1.1) * 0.16, (p.centro.z - 0.3) * 0.9);
-  if (p.tipo === 'puerta' || p.tipo === 'cajon' || p.tipo === 'zocalo') d.z += 0.55;
-  else if (p.tipo === 'cubierta' || p.id === 'lavaplatos') d.y += 0.3;
-  return { desde: d.multiplyScalar(1.25), giro: RECTO };
-}
 
 const OJO = v(0, 2.25, 8.4);
 const FOV = 20.4;
@@ -162,9 +152,10 @@ function entera(w: number, corre: number): Toma {
 }
 
 type Escena = {
-  /** Cómo está cada cocina en el instante u: qué se abre y qué se separa. */
+  /** Cómo está cada cocina en el instante u: qué se abre y qué se levanta. */
   abierto?: (u: number, i: number, id: string) => number;
-  separado?: (u: number) => number;
+  /** Lo que se mueve y no es del mueble, como un canasto. */
+  mueve?: (u: number, i: number) => void;
   levanta?: (u: number) => number;
   hacia: number;
   hasta: number;
@@ -172,7 +163,7 @@ type Escena = {
   cerca: Vector3;
   zoom: number;
   /** Altura de la cámara al mostrar la respuesta. */
-  alto?: number;
+  alto?: (u: number) => number;
   detalle: (i: number, u: number, y: number) => void;
 };
 
@@ -181,20 +172,19 @@ function filmarCocina(i: number, u: number, y: number, e: Escena): Proyecta {
   const k = cocinas[i];
   const { m, giro } = k;
   return plato.filmar(k.g, u, y, (s) => {
-    const sep = e.separado?.(s) ?? 0;
     const sube = e.levanta?.(s) ?? 0;
     const arma = (p: Parte, j: number) => llegar(tramo(s, -1.2 + (j % 9) * 0.1, 1.5 + (j % 9) * 0.1));
     const vuela = vuelo();
     const levanta = (p: Parte) => p.tipo === 'cubierta' || p.id === 'lavaplatos';
     m.posar({
       // Nunca llega a cero: en cero la pieza se esconde.
-      armado: (p, j) => (s < 3 ? arma(p, j) : sube && levanta(p) ? 1 - sube * 0.8 : 1 - sep * 0.8),
-      vuelo: (p) => (s >= 3 && sube && levanta(p) ? { desde: v(0, SUBE / 0.8, 0.15), giro: RECTO } : s >= 3 ? despiece(p) : vuela(p)),
+      armado: (p, j) => (s < 3 ? arma(p, j) : sube && levanta(p) ? 1 - sube * 0.8 : 1),
+      vuelo: (p) => (s >= 3 && levanta(p) ? { desde: v(0, SUBE / 0.8, 0.15), giro: RECTO } : vuela(p)),
       abierto: (id) => e.abierto?.(s, i, id) ?? 0,
     });
+    e.mueve?.(s, i);
     const cae = llegar(tramo(s, 0.4, 2.2));
     for (const q of k.encima) {
-      q.o.visible = sep < 0.02;
       q.o.position.y = q.y + (1 - cae) * 0.8 + sube * SUBE;
     }
     const a = angulo(s, e.hacia, e.hasta);
@@ -203,7 +193,7 @@ function filmarCocina(i: number, u: number, y: number, e: Escena): Proyecta {
     // El punto que interesa, ya girado.
     const q = e.cerca.clone().add(v(0, 0, -0.3)).applyAxisAngle(new Vector3(0, 1, 0), a);
     const corre = suave(tramo(s, T.elige - 0.5, T.elige + 0.9));
-    return entre(entera(k.w, corre), { pos: v(q.x * 0.6, e.alto ?? 2.35, 8), mira: q, fov: FOV * e.zoom }, z);
+    return entre(entera(k.w, corre), { pos: v(q.x * 0.6, e.alto?.(s) ?? 2.35, 8), mira: q, fov: FOV * e.zoom }, z);
   }, { foco: v(0, 0.95, 0), alcance: k.w / 2 + 1.1, vineta: 0 });
 }
 
@@ -379,7 +369,6 @@ function capitulo(cap: Capitulo, armar: () => Escena): Video {
       pagina.tarjeta(YB + 330, 'B', cap.conviene[1], u - T.elige - 6, suave(tramo(u, T.final - 0.9, T.final - 0.5)), true);
       pagina.reloj(u, 928, YB - 6);
       pagina.aviso(1672);
-      if (cap.nota) pagina.aviso(YA + H - 34, suave(tramo(u, T.detalle + 2.6, T.detalle + 3.2)) * (1 - tramo(u, T.elige - 1.2, T.elige - 0.9)), cap.nota);
     }
     pagina.membrete(1 - tramo(u, T.final - 0.8, T.final - 0.4));
     pagina.tamano(cap.metros, 1 - tramo(u, T.final - 0.8, T.final - 0.4));
@@ -510,7 +499,7 @@ const mediana = capitulo(
       hasta: 0.3,
       cerca: v(-0.05, 1.02, 0.4),
       zoom: 0.72,
-      alto: 3.5,
+      alto: () => 3.5,
       levanta: (u) => resorte(u - T.abre - 1.6, 0.4, 0.7) * (1 - suave(tramo(u, T.elige - 1.5, T.elige - 0.5))),
       detalle: (i, u, y) => {
         const { g, giro, tapa } = m[i];
@@ -527,57 +516,66 @@ const mediana = capitulo(
   },
 );
 
-const tablasDe = (p: Pieza[]) => p.reduce((n, q) => n + (q.tipo === 'cubierta' || q.id.endsWith('-fondo') ? 0 : q.tipo === 'cajon' ? 5 : 1), 0);
-const GRANDE: [Modulo[], Modulo[], number[], number[]] = [[{ w: 80, repisas: 1 }, { w: 80, repisas: 1 }, { w: 60, frente: 'cajones' }], [{ w: 40, repisas: 1 }], [80, 80, 60], [40]];
-const PLANCHAS = tablasDe([...bajos('a', 0, GRANDE[0]), ...bajos('b', 0, GRANDE[1]), ...aereos('a', 0, GRANDE[2]), ...aereos('b', 0, GRANDE[3])]);
 const grande = capitulo(
   {
     metros: '3,20 m',
-    respuesta: 'LA PLANCHA',
-    opciones: ['El lavaplatos', 'El color', 'La plancha'],
-    correcta: 2,
-    abre: [`Esta cocina lleva *${PLANCHAS} tablas*.`, 'Si son más gruesas, todas suman.', 'De 15 mm', 'De 18 mm'],
-    nota: 'Curva exagerada para que se note',
-    detalle: ['Con el mismo peso encima,', 'la de *18 mm se curva menos*.', '15 mm', '18 mm'],
-    conviene: ['tus módulos|son angostos', 'usas repisas largas|o con mucho peso'],
+    respuesta: 'LOS ACCESORIOS',
+    opciones: ['Los accesorios', 'El color', 'El lavaplatos'],
+    correcta: 0,
+    abre: ['La B trae un *canasto extraíble*', 'y un *cubertero* en el cajón.', 'Sin accesorios', 'Con accesorios'],
+    detalle: ['Con la repisa, metes la mano al fondo.', 'El canasto *lo trae todo hacia ti*.', 'Repisa fija', 'Canasto extraíble'],
+    conviene: ['te bastan las|repisas y cajones', 'quieres todo|ordenado y a mano'],
     transpone: 5,
-    golpes: [[T.abre + 1.4, 'aire', { largo: 0.8 }], ...[0, 1, 2, 3, 4].map((i): Golpe => [T.abre + 1.6 + i * 0.25, 'madera', { tono: 220 + i * 40, fuerza: 0.5 }]), ...[2.8, 3.2, 3.6].map((t): Golpe => [T.detalle + t, 'madera', { tono: 120, fuerza: 0.8 }])],
+    golpes: [[T.abre + 1, 'puerta'], [T.abre + 2.4, 'cajon'], [T.abre + 4.4, 'cajon'], [T.detalle + 1.8, 'cajon'], [T.detalle + 6.6, 'cajon'], [T.detalle + 8.6, 'cajon']],
   },
   () => {
-    const hacer = () => armarCocina(...GRANDE, CUARZO);
-    cocinas.push(hacer(), hacer());
-    const K = 2;
-    const m = [muebleConRepisa(1.5, 3.1, 'gris-grafito'), muebleConRepisa(1.8, 1.8, 'gris-grafito')].map((r) => {
-      const x = exhibidor(1.12);
-      r.todo.scale.setScalar(K);
-      r.todo.position.set(0, 0, -0.4);
-      x.giro.add(r.todo);
-      return { ...x, ...r };
+    const guardado: { suelto: Group; saca: (k: number) => void }[] = [];
+    for (const con of [false, true]) {
+      const k = armarCocina([{ w: 80, repisas: 1 }, { w: 80, repisas: 1 }, { w: 60, frente: 'cajones' }], [{ w: 40, repisas: con ? 0 : 1 }], [80, 80, 60], [40], CUARZO);
+      cocinas.push(k);
+      const angosto = despensa(con);
+      angosto.g.position.set(k.m.X(300), 0, k.m.Z(31));
+      k.m.grupo.add(angosto.g);
+      // El cajón de arriba, con los mismos cubiertos: sueltos en una y en su cubertero en la otra.
+      const cajon = k.m.parte('bajo-a3-cajon-3')!;
+      dentro(cajon.nodo, cajon.base, cubiertos(0.54, 0.44, con), v(k.m.X(190), 0.71, k.m.Z(26)));
+      guardado.push({ suelto: angosto.g, saca: angosto.saca });
+    }
+    // De cerca: el mueble angosto sin puerta, sobre su plato.
+    const cerca = [false, true].map((con) => {
+      const x = exhibidor(0.66);
+      const caja = new Mueble(bajos('muestra', 0, [{ w: 40, repisas: con ? 0 : 1, frente: 'nada' }]), { ...COLORES, cuerpo: 'gris-grafito' });
+      const adentro = despensa(con);
+      adentro.g.position.set(0, 0, caja.Z(31));
+      caja.grupo.add(adentro.g);
+      caja.grupo.position.z = -0.42;
+      x.giro.add(caja.grupo);
+      return { ...x, saca: adentro.saca };
     });
     return {
-      hacia: 0.44,
-      hasta: -0.36,
-      cerca: v(0.08, 1.08, 0.4),
-      zoom: 1.24,
-      alto: 2.7,
-      separado: (u) => resorte(u - T.abre - 1.4, 0.3, 0.8) * (1 - suave(tramo(u, T.elige - 1.6, T.elige - 0.6))),
+      hacia: -0.42,
+      hasta: -0.14,
+      cerca: v(0.72, 0.6, 0.7),
+      zoom: 0.52,
+      // Primero de frente, para el canasto; después sube y se ve el cajón por dentro.
+      alto: (u) => mezclar(2.6, 6.2, suave(tramo(u, T.abre + 3.8, T.abre + 6))),
+      abierto: (u, _i, id) => {
+        if (id === 'bajo-b1-puerta-1') return resorte(u - T.abre - 1, 0.42, 0.86);
+        return id === 'bajo-a3-cajon-3' ? 1.15 * resorte(u - T.abre - 4.4, 0.4, 0.86) : 0;
+      },
+      mueve: (u, i) => {
+        // Mientras la cocina se arma, lo de adentro no se ve.
+        guardado[i].suelto.visible = u > 3.4;
+        guardado[i].saca(resorte(u - T.abre - 2.4, 0.36, 0.86));
+      },
       detalle: (i, u, y) => {
-        const r = m[i];
-        plato.filmar(r.g, u, y, (s) => {
-          const t = s - T.detalle;
-          let baja = 0;
-          for (const q of r.cosas) {
-            const cae = q.cae - 1.8;
-            const k = tramo(t, cae - 0.55, cae);
-            baja += ((t > cae ? resorte(t - cae, 1.3, 0.35) : 0) * r.cede) / r.cosas.length;
-            q.o.visible = k > 0;
-            q.o.userData.sube = 0.42 * (1 - k * k);
-          }
-          r.tabla.curvar(baja);
-          for (const q of r.cosas) q.o.position.set(q.x, sobreRepisa(q.x, baja) + q.o.userData.sube, 0.2);
-          r.giro.rotation.y = 0.32 * Math.sin(t * 0.4 - 1);
-          return { pos: v(0, 1.9, 6.6), mira: v(0, 0.7, 0), fov: 20.5 };
-        }, { foco: v(0, 0.8, 0), alcance: 1.7, vineta: 0 });
+        const { g, giro, saca } = cerca[i];
+        plato.filmar(g, u, y, (s) => {
+          const q = s - T.detalle;
+          saca(resorte(q - 1.8, 0.34, 0.86) * (1 - suave(tramo(q, 6.6, 7.8))) + resorte(q - 8.6, 0.34, 0.86));
+          giro.rotation.y = -0.42 + 0.34 * Math.sin(q * 0.42 - 0.8);
+          return { pos: v(-0.2, 1.75, 5.4), mira: v(-0.24, 0.36, 0), fov: 15.4 };
+        }, { foco: v(0, 0.4, 0), alcance: 1.1, vineta: 0 });
       },
     };
   },
