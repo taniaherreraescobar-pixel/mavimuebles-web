@@ -264,60 +264,69 @@ EFECTOS = {"aire": (aire, 0.8), "huincha": (huincha, 0.85), "madera": (madera, 0
 
 # La música ------------------------------------------------------------------------
 # Re mayor, 120 por minuto. Cada compás: pulso en que parte, bajo, acorde y notas de la marimba.
+# El final cae a `cola` pulsos del término; lo de antes se alarga o se acorta para llegar justo ahí.
+LARGO = round(ficha["duracion"] / PULSO)
+COLA = ficha.get("cola", 6)
+FIN = LARGO - COLA
+SUBE = FIN - 2
+VUELTA = [
+    ("D2", ["A3", "D4", "F#4", "E4"], ["F#5", "D5", "A4", "E5"]),
+    ("B1", ["B3", "D4", "F#4", "A4"], ["F#5", "D5", "B4", "A5"]),
+    ("G2", ["G3", "B3", "D4", "F#4"], ["D5", "B4", "G4", "F#5"]),
+    ("A2", ["A3", "C#4", "E4", "B4"], ["E5", "C#5", "A4", "B5"]),
+]
 COMPASES = [
     (0, "G2", ["G3", "B3", "D4", "F#4"], ["D5", "B4", "G4", "F#5"]),
     (4, "A2", ["A3", "C#4", "E4", "B4"], ["E5", "C#5", "A4", "B4"]),
-    (8, "D2", ["A3", "D4", "F#4", "E4"], ["F#5", "D5", "A4", "E5"]),
-    (12, "B1", ["B3", "D4", "F#4", "A4"], ["F#5", "D5", "B4", "A5"]),
-    (16, "G2", ["G3", "B3", "D4", "F#4"], ["D5", "B4", "G4", "F#5"]),
-    (20, "A2", ["A3", "C#4", "E4", "B4"], ["E5", "C#5", "A4", "B5"]),
+    (8, *VUELTA[0]),
+    (12, *VUELTA[1]),
+    (16, *VUELTA[2]),
+    (20, *VUELTA[3]),
     (24, "B1", ["B3", "D4", "F#4", "C#5"], ["F#5", "D5", "B4", "C#5"]),
     (28, "G2", ["G3", "B3", "D4", "A4"], ["D5", "B4", "G4", "A5"]),
-    (32, "D2", ["A3", "D4", "F#4", "E4"], ["F#5", "D5", "A4", "E5"]),
-    (36, "B1", ["B3", "D4", "F#4", "A4"], ["F#5", "D5", "B4", "A5"]),
-    (40, "G2", ["G3", "B3", "D4", "F#4"], ["D5", "B4", "G4", "F#5"]),
-    (42, "A2", ["A3", "C#4", "E4", "B4"], []),
-    (44, "D2", ["A3", "D4", "F#4", "E4"], ["D5", "F#5", "A5", "E5"]),
+    *[(u, *VUELTA[i % 4]) for i, u in enumerate(range(32, SUBE, 4))],
+    (SUBE, "A2", ["A3", "C#4", "E4", "B4"], []),
+    (FIN, "D2", ["A3", "D4", "F#4", "E4"], ["D5", "F#5", "A5", "E5"]),
 ]
 DIBUJO = ficha.get("dibujo") or [0, 2, 1, None, 3, 1, None, 2, 0, None, 1, 2, 3, None, 1, 2]  # semicorcheas de la marimba
 
 colchones, melodia, ritmo, graves, efectos = (Pista() for _ in range(5))
-GOLPES_BOMBO = [u for u in range(8, 42) if not 24 <= u < 30] + [44, 46]
+GOLPES_BOMBO = [u for u in range(8, SUBE) if not 24 <= u < 30] + [FIN, FIN + 2]
 
 for i, (u, raiz, acorde, notas) in enumerate(COMPASES):
-    hasta = COMPASES[i + 1][0] if i + 1 < len(COMPASES) else 49
+    hasta = COMPASES[i + 1][0] if i + 1 < len(COMPASES) else LARGO - 1
     largo = (hasta - u) * PULSO
-    lleno = 8 <= u < 24 or 32 <= u < 42
+    lleno = 8 <= u < 24 or 32 <= u < SUBE
     colchones.poner(colchon(acorde, largo, 1500 if lleno else 1000 if u != 24 else 800), u, 0.62 if lleno else 0.8)
-    if u >= 8 and u != 42:
+    if u >= 8 and u != SUBE:
         for d in ([0, 1.5, 2.5] if lleno else [0]):
             if u + d < hasta:
                 melodia.poner(teclas(acorde, 0.32 if lleno else largo * 0.8), u + d, 0.75 if d == 0 else 0.5)
     for j, k in enumerate(DIBUJO):
         v = u + j * 0.25
-        if k is None or not notas or v >= hasta or v >= 48:
+        if k is None or not notas or v >= hasta or v >= LARGO - 2:
             continue
         # Entra de a poco: primero cada dos, después todo el dibujo.
-        if (u < 4 and j % 4) or (4 <= u < 8 and j % 2) or (24 <= u < 28 and j % 2) or (u >= 44 and j % 2):
+        if (u < 4 and j % 4) or (4 <= u < 8 and j % 2) or (24 <= u < 28 and j % 2) or (u >= FIN and j % 2):
             continue
-        fuerza = (0.42 if u < 8 else 0.4 if 24 <= u < 32 else 0.5 if u < 44 else 0.42 * (1 - (v - 44) / 6)) * (1 if j % 4 == 0 else 0.72)
+        fuerza = (0.42 if u < 8 else 0.4 if 24 <= u < 32 else 0.5 if u < FIN else 0.42 * (1 - (v - FIN) / COLA)) * (1 if j % 4 == 0 else 0.72)
         melodia.poner(marimba(notas[k], fuerza), v, 1.0, 0.35 * (-1) ** j)
     if lleno:
         for d, l in [(0, 0.42), (0.75, 0.2), (1.5, 0.4), (2.5, 0.22), (3, 0.3), (3.5, 0.2)]:
             if u + d < hasta:
                 graves.poner(bajo(raiz, l), u + d, 0.6)
-    elif u >= 4 and u != 42:
+    elif u >= 4 and u != SUBE:
         graves.poner(bajo(raiz, min(largo, 3) * 0.95), u, 0.5)
 
 for u in GOLPES_BOMBO:
     ritmo.poner(bombo(), u, 0.85)
-for u in range(8, 42):
+for u in range(8, SUBE):
     if 24 <= u < 30:
         continue
     if u % 2:
         ritmo.poner(palmas(), u, 0.42, 0.05)
     ritmo.poner(platillo(True), u + 0.5, 0.24, -0.2)
-for j in range(4 * 4, 42 * 4):
+for j in range(4 * 4, SUBE * 4):
     u = j / 4
     if 24 <= u < 26:
         continue
@@ -326,7 +335,7 @@ for j in range(4 * 4, 42 * 4):
 for desde in (7, 31):
     for j in range(4):
         ritmo.poner(palmas(), desde + j / 4, 0.12 + 0.07 * j)
-for desde, hasta in [(5.5, 8), (28.5, 32), (42, 44)]:
+for desde, hasta in [(5.5, 8), (28.5, 32), (SUBE, FIN)]:
     largo = (hasta - desde) * PULSO
     n = int(largo * SR)
     k = np.linspace(0, 1, n)

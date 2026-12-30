@@ -229,16 +229,19 @@ def azulejo(hexa):
     return n.m
 
 
+PISOS_MADERA = {"madera": "#b8a184", "madera-oscura": "#5c493a"}
+
+
 @guardar
 def piso():
-    if D["piso"] == "madera":
+    if D["piso"] in PISOS_MADERA:
         lado = float((REC / "laminate_floor_02/lado.txt").read_text())
         n = Nodos("piso")
         uv = n.uv(1 / lado, math.pi / 2)
         c = n.nodo("ShaderNodeTexImage", {"Vector": uv}, image=imagen("laminate_floor_02", "color"))
         a = n.nodo("ShaderNodeTexImage", {"Vector": uv}, image=imagen("laminate_floor_02", "aspereza", True))
         r = n.nodo("ShaderNodeTexImage", {"Vector": uv}, image=imagen("laminate_floor_02", "relieve", True))
-        factor = tuple(a_ / b_ for a_, b_ in zip(lineal("#b8a184"), tono_medio("laminate_floor_02")))
+        factor = tuple(a_ / b_ for a_, b_ in zip(lineal(PISOS_MADERA[D["piso"]]), tono_medio("laminate_floor_02")))
         n.poner(color=n.mezcla(1.0, c.outputs[0], factor, "MULTIPLY"), aspereza=a.outputs[0])
         nm = n.nodo("ShaderNodeNormalMap", {"Color": r.outputs[0], "Strength": 0.5})
         n.unir(nm.outputs[0], n.p.inputs["Normal"])

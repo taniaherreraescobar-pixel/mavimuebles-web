@@ -38,19 +38,21 @@ function veta(p: Pieza): 'x' | 'y' | 'z' {
 }
 
 /** El visor dibuja el cajón como un bloque; de cerca se tiene que ver hueco. Centrado en su pieza, con el frente en z positivo. */
-function cajonHueco(p: Pieza): BufferGeometry {
+function cajonHueco(p: Pieza): { frente: BufferGeometry; caja: BufferGeometry } {
   const e = 1.5;
   const h = p.h - 0.5;
   const lados = h * 0.78;
   const tabla = (w: number, a: number, d: number, x: number, y: number, z: number) => placa(w, a, d).translate(x * S, y * S, z * S);
   const abajo = -h / 2;
-  return mergeGeometries([
-    tabla(p.w - 0.4, h, e, 0, 0, p.d / 2 - e / 2),
+  return {
+    frente: tabla(p.w - 0.4, h, e, 0, 0, p.d / 2 - e / 2),
+    caja: mergeGeometries([
     tabla(e, lados, p.d - e, -p.w / 2 + 1.6, abajo + lados / 2, -e / 2),
     tabla(e, lados, p.d - e, p.w / 2 - 1.6, abajo + lados / 2, -e / 2),
     tabla(p.w - 4, lados, e, 0, abajo + lados / 2, -p.d / 2 + e / 2),
     tabla(p.w - 4, 0.6, p.d - 2 * e, 0, abajo + 1.2, 0),
-  ]);
+    ]),
+  };
 }
 
 /** De dónde viene volando una pieza y cuánto gira en el camino. */
@@ -81,7 +83,7 @@ export class Mueble {
         const nodo = new Group();
         nodo.add(this.malla(geo, material));
         this.sumar({ id: p.id, tipo: p.tipo, nodo, base: centro, centro, materiales: [material] });
-      } else this.frente(p, material, c.tirador, corrimiento, centro);
+      } else this.frente(p, material, c, corrimiento, centro);
     }
 
     const equipo = (id: string, g: Group, x: number, z: number, deLado = false) => {
@@ -129,15 +131,23 @@ export class Mueble {
   }
 
   /** Puertas y cajones cuelgan de un pivote; es la misma cuenta que hace el visor de la web. */
-  private frente(original: Pieza, material: Material, tirador: Tirador, corrimiento: [number, number], centroPieza: Vector3) {
-    const deFrente = original.d <= original.w;
+  private frente(original: Pieza, material: Material, c: Colores, corrimiento: [number, number], centroPieza: Vector3) {
+    const { tirador } = c;
+    // Un cajón angosto y hondo igual mira al frente.
+    const deFrente = original.d <= original.w || original.abre === 'tira';
     const p = frentePara(original, deFrente, tirador);
     const hueco = calado(original, deFrente, tirador);
     const geo = hueco
       ? placaConHueco(deFrente ? p.w : p.d, p.h, deFrente ? p.d : p.w, hueco, { corrimiento })
       : placa(p.w - (deFrente ? JUNTA : 0), p.h - JUNTA, p.d - (deFrente ? 0 : JUNTA), { corrimiento });
     if (hueco && !deFrente) geo.rotateY(Math.PI / 2);
-    const malla = this.malla(p.tipo === 'cajon' ? cajonHueco(p) : geo, material);
+    let malla: Mesh;
+    if (p.tipo === 'cajon') {
+      const cajon = cajonHueco(p);
+      // En los muebles bajos de cocina el cajón está a la vista: su frente es del color de las puertas.
+      malla = this.malla(cajon.frente, p.id.startsWith('bajo') ? materialMelamina(c.color) : material);
+      malla.add(this.malla(cajon.caja, material));
+    } else malla = this.malla(geo, material);
     const centro = new Vector3(this.X(p.x + p.w / 2), (p.y + p.h / 2) * S, this.Z(p.z + p.d / 2));
     const normal = deFrente ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0);
     let base = centro.clone();

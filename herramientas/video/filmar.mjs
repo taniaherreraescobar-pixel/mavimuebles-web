@@ -2,7 +2,7 @@
  * Filma el video: pide cada cuadro a la página y los une con ffmpeg.
  *   node herramientas/video/filmar.mjs --salida <carpeta> [--formato 9x16|16x9] [--escala 1] [--tomas 10]
  *        [--cuadros 0:750 | --lista 0,30,60] [--paginas 4] [--video archivo.mp4] [--portada]
- *        [--pagina herramientas/otra/index.html] [--carpeta <imágenes que usa la página>]
+ *        [--pagina herramientas/otra/index.html] [--cual <video de esa página>] [--carpeta <imágenes que usa la página>]
  * Con --portada, los cuadros salen con el título de la portada en lugar del guion.
  * Los cuadros quedan en la carpeta; si se corta, al repetir la orden sigue donde iba.
  */
@@ -22,7 +22,7 @@ mkdirSync(salida, { recursive: true });
 const raiz = new URL('../../', import.meta.url).pathname;
 const vite = await createServer({ root: raiz, configFile: false, logLevel: 'error', server: { port: Number(process.env.PUERTO ?? 4600), hmr: false, watch: null, fs: { allow: [raiz, ...(carpeta ? [carpeta] : [])] } } });
 await vite.listen();
-const url = `${vite.resolvedUrls.local[0]}${pagina}?formato=${formato}&escala=${escala}&tomas=${tomas}${carpeta ? `&carpeta=${encodeURIComponent(`/@fs${carpeta}`)}` : ''}`;
+const url = `${vite.resolvedUrls.local[0]}${pagina}?formato=${formato}&escala=${escala}&tomas=${tomas}${dato('cual') ? `&cual=${dato('cual')}` : ''}${carpeta ? `&carpeta=${encodeURIComponent(`/@fs${carpeta}`)}` : ''}`;
 
 async function abrir() {
   const navegador = await chromium.launch({
@@ -67,6 +67,6 @@ await vite.close();
 
 const video = dato('video');
 if (video) {
-  const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(ficha.porSegundo), '-i', join(salida, '%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709', '-movflags', '+faststart', video], { stdio: 'inherit' });
+  const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(ficha.porSegundo), '-i', join(salida, '%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+bicubic', '-movflags', '+faststart', video], { stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
