@@ -19,12 +19,12 @@ import {
   Vector3,
 } from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { materialMelamina, materialTirador } from '../../src/components/configurador/materiales';
-import { placa } from '../../src/components/configurador/visor/geometrias';
-import { bajarManilla } from '../../src/components/configurador/visor/manillas';
-import { piezasCloset } from '../../src/lib/configurador/closet';
-import { huecosCocina, piezasCocina } from '../../src/lib/configurador/cocina';
-import type { Pieza } from '../../src/lib/configurador/pieza';
+import { materialMelamina, materialTirador } from '../../src/components/disenador/materiales';
+import { placa } from '../../src/components/disenador/visor/geometrias';
+import { bajarManilla } from '../../src/components/disenador/visor/manillas';
+import { piezasCloset } from './antes/closet';
+import { huecosCocina, piezasCocina } from './antes/cocina';
+import type { Pieza } from './antes/pieza';
 import { CASA, MARCO, TEXTO, TEXTO_M, TEXTO_RESTO } from '../../src/lib/logo-trazos';
 import { Estudio, type Toma } from './estudio';
 import { BARRIDO, COLORES, CUADROS, DURACION, E, golpes, limitar, llegadaCloset, llegadaCocina, llegar, medidas, mezclar, PULSO, resorte, suave, tramo } from './guion';

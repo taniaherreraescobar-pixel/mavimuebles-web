@@ -28,8 +28,8 @@ import {
   Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { materialGuardapolvo, materialPiso } from '../../src/components/configurador/materiales';
-import { placa } from '../../src/components/configurador/visor/geometrias';
+import { materialGuardapolvo, materialPiso } from '../../src/components/disenador/materiales';
+import { placa } from '../../src/components/disenador/visor/geometrias';
 
 /** Azar con semilla: el mismo cuadro sale siempre igual. */
 export function dado(semilla: number) {

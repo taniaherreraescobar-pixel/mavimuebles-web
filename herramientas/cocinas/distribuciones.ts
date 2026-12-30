@@ -10,7 +10,7 @@ import {
   FONDO_AEREO,
   FONDO_BAJO,
   ZOCALO,
-} from '../../src/lib/configurador/cocina';
+} from '../video/antes/cocina';
 import {
   ACABADOS_TIRADOR,
   type Cubierta,

@@ -25,10 +25,10 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
-import { prepararMateriales } from '../../src/components/configurador/materiales';
-import { crearAmbiente } from '../../src/components/configurador/visor/ambiente';
-import { dibujarMascaras } from '../../src/components/configurador/visor/mascaras';
-import { halton } from '../../src/components/configurador/visor/refinado';
+import { prepararMateriales } from '../../src/components/disenador/materiales';
+import { crearAmbiente } from '../../src/components/disenador/visor/ambiente';
+import { dibujarMascaras } from '../../src/components/disenador/visor/mascaras';
+import { halton } from '../../src/components/disenador/visor/refinado';
 import { SOL } from './utileria';
 
 const VERTICE = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';

@@ -6,13 +6,13 @@ import {
   materialFondo,
   materialMelamina,
   materialMetal,
-} from '../../src/components/configurador/materiales';
-import { armarTirador, calado, frentePara } from '../../src/components/configurador/tiradores3d';
-import { campana, cocinaDePie, cubiertaCalada, lavaplatos, lugarLavaplatos, refrigerador } from '../../src/components/configurador/visor/equipos';
-import { corrimientoDe, placa, placaConHueco, S } from '../../src/components/configurador/visor/geometrias';
-import { manilla } from '../../src/components/configurador/visor/manillas';
-import type { Hueco } from '../../src/lib/configurador/cocina';
-import type { Pieza } from '../../src/lib/configurador/pieza';
+} from '../../src/components/disenador/materiales';
+import { armarTirador, calado, frentePara } from './antes/tiradores3d';
+import { campana, cocinaDePie, cubiertaCalada, lavaplatos, lugarLavaplatos, refrigerador } from './antes/equipos';
+import { corrimientoDe, placa, placaConHueco, S } from '../../src/components/disenador/visor/geometrias';
+import { manilla } from '../../src/components/disenador/visor/manillas';
+import type { Hueco } from './antes/cocina';
+import type { Pieza } from './antes/pieza';
 import { type Cubierta, CUBIERTA_POR_DEFECTO, type Tirador } from '../../src/lib/materiales';
 
 const JUNTA = 0.2;
