@@ -24,6 +24,9 @@ const VIDEOS: Record<string, () => Promise<{ video: Video }>> = {
   closet: () => import('./closet'),
   casa: () => import('./casa'),
   color: () => import('./color'),
+  chica: () => import('./adivina').then((m) => ({ video: m.capitulos.chica })),
+  mediana: () => import('./adivina').then((m) => ({ video: m.capitulos.mediana })),
+  grande: () => import('./adivina').then((m) => ({ video: m.capitulos.grande })),
 };
 
 const cual = new URLSearchParams(location.search).get('cual') ?? 'costo';

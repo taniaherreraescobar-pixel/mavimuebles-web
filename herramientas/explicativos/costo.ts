@@ -10,6 +10,7 @@ import { florero, fuente, tablas } from '../video/utileria';
 import type { Video } from './indice';
 import { ALTO, ANCHO, c, CELESTE, Pagina } from './pagina';
 import { aereos, bajos, caida, cubierta, dentro, entre, malla, mate, olla, plancha, Plato, trozoDeCubierta, v } from './taller3d';
+import { cubiertaCortada, CUARZO, LARGO, muebleConRepisa, type MuebleConRepisa } from './muestras';
 
 const H = 580;
 const [YA, YB] = [534, 1124];
@@ -18,8 +19,6 @@ const P = [6, 15, 24, 33];
 const LISTA = 42;
 const FINAL = 50;
 
-const POSTFORMADA: Cubierta = { linea: 'fintop-plus-38', diseno: 'marmol-blanco' };
-const CUARZO: Cubierta = { linea: 'cuarzo', diseno: 'carrara' };
 const COLORES: Colores = { color: 'carvalo', cuerpo: 'blanco', aereos: 'blanco', cubierta: CUARZO, tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' } };
 
 let plato: Plato;
@@ -145,37 +144,14 @@ function filmarCocina(i: number, u: number, y: number, cual: Escena) {
 
 // La plancha ---------------------------------------------------------------------------
 const K = 3; // las piezas chicas se arman a escala 3 para que las sombras salgan finas
-type Repisa = { g: Group; tabla: ReturnType<typeof plancha>; cosas: { o: Group; x: number; cae: number }[]; e: number; cede: number };
+type Repisa = MuebleConRepisa & { g: Group };
 const repisas: Repisa[] = [];
-const LARGO = 90;
 function armarRepisa(e: number, cede: number): Repisa {
   const g = plato.escena('#e6e9ec', '#e9edf0', false);
-  const dentroG = new Group();
-  dentroG.scale.setScalar(K);
-  g.add(dentroG);
-  const blanco = materialMelamina('blanco');
-  const tabla = plancha(LARGO, e, 40, blanco);
-  tabla.malla.position.set(0, 0.6 - e / 200, 0.2);
-  dentroG.add(tabla.malla);
-  // Costados, fondo y piso del mueble.
-  const muro = (w: number, h: number, d: number, x: number, y: number, z: number, color = blanco) => {
-    dentroG.add(malla(new BoxGeometry(w / 100, h / 100, d / 100), color, x, y, z));
-  };
-  for (const s of [-1, 1]) muro(1.8, 62, 41, s * (LARGO / 200 + 0.009), 0.31, 0.2);
-  const cosas = [
-    { o: pila(9), x: -0.27, cae: 4.6 },
-    { o: olla(CELESTE, 0.115, 0.13), x: 0.02, cae: 5.0 },
-    { o: pila(7), x: 0.29, cae: 5.4 },
-  ];
-  for (const q of cosas) dentroG.add(q.o);
-  return { g, tabla, cosas, e, cede };
-}
-function pila(n: number) {
-  const g = new Group();
-  const loza = mate('#ffffff', 0.35);
-  const perfil = [[0, 0], [0.055, 0], [0.06, 0.004], [0.118, 0.02], [0.12, 0.023], [0.115, 0.023], [0.058, 0.009], [0, 0.008]].map(([x, y]) => new Vector2(x, y));
-  for (let i = 0; i < n; i++) g.add(malla(new LatheGeometry(perfil, 56), loza, 0, i * 0.0125, 0));
-  return g;
+  const r = muebleConRepisa(e, cede);
+  r.todo.scale.setScalar(K);
+  g.add(r.todo);
+  return { ...r, g };
 }
 function filmarRepisa(i: number, u: number, y: number) {
   const r = repisas[i];
@@ -207,15 +183,9 @@ type Trozo = { g: Group; todo: Group; tapa: Group; e: number };
 const trozos: Trozo[] = [];
 function armarTrozo(macizo: boolean): Trozo {
   const g = plato.escena('#e9ecef', '#eef1f3');
-  const e = macizo ? 3 : 3.8;
-  const cara = materialCubierta(macizo ? CUARZO : POSTFORMADA);
-  const todo = new Group();
+  const { todo, tapa, e } = cubiertaCortada(macizo);
   todo.scale.setScalar(Q);
   todo.position.set(0, 0.02, 1.2);
-  const cuerpo = trozoDeCubierta(26, 26, e, cara, macizo);
-  cuerpo.position.set(-0.04, 0, 0);
-  const tapa = trozoDeCubierta(5, 26, e, cara, macizo);
-  todo.add(cuerpo, tapa);
   g.add(todo);
   return { g, todo, tapa, e };
 }

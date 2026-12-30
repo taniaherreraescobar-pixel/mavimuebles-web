@@ -19,7 +19,7 @@ const JUNTA = 0.2;
 
 export type Colores = { color: string; cuerpo?: string; aereos?: string; cubierta?: Cubierta; tirador: Tirador };
 
-type Parte = {
+export type Parte = {
   id: string;
   tipo: Pieza['tipo'] | 'equipo';
   nodo: Group;

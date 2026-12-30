@@ -115,7 +115,7 @@ export class Pagina extends Rotulos {
   }
 
   /** Número, título y una o dos frases cortas. */
-  punto(u: number, desde: number, hasta: number, n: number | '×', titulo: string, frase: string, y = 268) {
+  punto(u: number, desde: number, hasta: number, n: number | '×' | '✓', titulo: string, frase: string, y = 268) {
     if (u < desde - 0.1 || u > hasta + 0.5) return;
     const sale = partir(tramo(u, hasta - 0.15, hasta + 0.3));
     const k = resorte(u - desde, 0.95, 0.68) * (1 - sale);
@@ -140,6 +140,15 @@ export class Pagina extends Rotulos {
         c.lineTo(22, 22);
         c.moveTo(22, -22);
         c.lineTo(-22, 22);
+        c.stroke();
+      } else if (n === '✓') {
+        c.strokeStyle = CELESTE;
+        c.lineWidth = 15;
+        c.lineCap = c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(-26, 2);
+        c.lineTo(-8, 21);
+        c.lineTo(27, -19);
         c.stroke();
       } else c.fillText(String(n), 0, 4);
       c.restore();
