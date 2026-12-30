@@ -37,7 +37,7 @@ const conAntes = PROYECTOS.filter((p) => p.antes);
           </div>
           {conAntes.map((p) => (
             <div class="par">
-              <AntesDespues proyecto={p} despues={1} />
+              <AntesDespues proyecto={p} />
               <h3>{p.titulo}</h3>
             </div>
           ))}

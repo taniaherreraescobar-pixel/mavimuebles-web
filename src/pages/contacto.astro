@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro';
 import IconoWhatsApp from '../components/iconos/IconoWhatsApp.astro';
 import SchemaNegocio from '../components/SchemaNegocio.astro';
-import { COBERTURA, CORREO, INSTAGRAM, INSTAGRAM_URL, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
+import { COBERTURA, CORREO, REDES, WHATSAPP_VISIBLE, waLink } from '../lib/contacto';
 ---
 <Base
   title="Contacto | MaviMuebles"
-  description={`Escríbenos por WhatsApp al ${WHATSAPP_VISIBLE} o a ${CORREO}. Vamos a tu casa en todo Santiago y alrededores, incluidos Chicureo y Melipilla.`}
+  description={`Escríbenos por WhatsApp al ${WHATSAPP_VISIBLE} o a ${CORREO}. Vamos a tu casa en todo Santiago y alrededores, dentro de la Región Metropolitana.`}
 >
   <SchemaNegocio slot="head" />
 
@@ -47,8 +47,13 @@ import { COBERTURA, CORREO, INSTAGRAM, INSTAGRAM_URL, WHATSAPP_VISIBLE, waLink }
         <p><a href={`mailto:${CORREO}`}>{CORREO}</a></p>
       </div>
       <div class="dato">
-        <h2 class="dato__titulo">Instagram</h2>
-        <p><a href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a></p>
+        <h2 class="dato__titulo">Redes</h2>
+        {REDES.map((r) => (
+          <p>
+            {r.red}{' '}
+            <a href={r.url} target="_blank" rel="noopener">{r.texto}</a>
+          </p>
+        ))}
       </div>
       <div class="dato">
         <h2 class="dato__titulo">Dónde trabajamos</h2>
@@ -60,7 +65,7 @@ import { COBERTURA, CORREO, INSTAGRAM, INSTAGRAM_URL, WHATSAPP_VISIBLE, waLink }
   <section class="seccion seccion--tinte" aria-labelledby="titulo-preparar">
     <div class="contenedor cabeza">
       <h2 id="titulo-preparar">Para cotizar más rápido</h2>
-      <p>Si nos mandas esto en tu primer mensaje, te podemos dar un rango de precio antes de la visita:</p>
+      <p>Si nos mandas esto en tu primer mensaje, te respondemos más rápido:</p>
       <ul class="lista">
         <li>Qué mueble necesitas: cocina, clóset u otro.</li>
         <li>Medidas aproximadas: ancho y alto del muro, o largo de cada muro si es una cocina.</li>

@@ -397,3 +397,60 @@ Tania pidió integrar la variedad de manillas, colores y materiales, subir la ca
 - **Etapa 4 (renders):** en vez de Blender, las manillas se modelaron en 3D Builds (`herramientas/manillas`) y los renders salen del mismo visor (`herramientas/renders`). Hay 7 combinaciones en `src/data/combinaciones.json`, que abren el diseñador con esos materiales puestos.
 - **Página:** portada nueva, `/materiales/`, y foto real y combinaciones en Cocinas y Clósets.
 - **Pendiente:** etapa 2 (10 muebles por módulos), etapa 5 (propuestas por cliente) y las confirmaciones de Tania: formas reales de Milano, Verona, Roma, París, Oslo, Nápoles y Concha clásica; puertas de vidrio, luces LED y panel listonado.
+
+## Diseñador de 10 muebles, sin precios (25 dic 2026, rama `web/fase2-disenador-modulos`)
+
+Tania pidió que el diseñador se parezca en uso al de IKEA "arma tu escritorio", que sirva para distintos muebles y que **no muestre precios**: cada cotización se maneja aparte con cada cliente. Esto reemplaza todo lo que este documento dice sobre mostrar un rango de precio.
+
+- **Forma de uso:** primero se elige el mueble (10, por ambiente) y se abre el editor a pantalla completa: 3D grande, partes (Modelo, Medidas, Módulos, Colores, Cubierta, Manillas) y tarjetas con dibujo. Tocar un módulo en el 3D abre sus opciones. "Resumen" lista qué incluye y manda el diseño por WhatsApp. Se tomó la forma de uso, no la marca: ni imágenes, ni íconos, ni nombres, ni colores de IKEA.
+- **Sin precios:** salieron del diseñador, del mensaje de WhatsApp, del correo, de la planilla (las columnas Desde y Hasta quedan vacías) y de los textos de la web. `src/lib/precios.ts` y `src/data/precios.json` siguen en el repo, sin uso en la web.
+- **El diseño viaja en el enlace** (`/disena-tu-mueble/#d=…`): sirve para seguir otro día, para compartir y para que Tania abra desde WhatsApp lo mismo que armó el cliente.
+- **Decisiones propias, por confirmar con Víctor:** anchos mínimos y máximos de cada módulo (`src/lib/disenador/catalogo.ts`). No hay paso para dibujar la pieza: el largo del muro es el deslizador de Medidas. Los artefactos y el televisor son de referencia y no van incluidos.
+- **No se ofrece hasta que Tania confirme:** puertas de vidrio, luces LED y panel listonado.
+- **Dibujos de las tarjetas:** `node herramientas/renders/sacar.mjs <carpeta> --web` y después `node herramientas/renders/miniaturas.mjs <carpeta>`.
+- **Pendiente:** etapa 5 (propuestas por cliente).
+
+### Módulos nuevos de clóset y walk-in (pedidos por Tania, 25 dic 2026)
+
+- **Doble barra:** dos barras para ropa corta (40 a 100 cm). Reemplaza al contador "Barras" que tenía "Para colgar", que queda con una sola barra.
+- **Cajones y repisas:** de 1 a 6 cajones abajo y de 1 a 6 repisas arriba (40 a 100 cm). Si no caben todas las repisas, se quitan las que sobran.
+- **Espacio para TV:** nicho a la vista de 80 a 140 cm, con 1 a 4 filas de cajones abajo (dos columnas desde 90 cm) y altillo con puertas, como el proyecto real `closet-nicho-tv`. La TV se dibuja de referencia y no va incluida. Con puertas correderas queda detrás de las hojas, y el editor lo avisa.
+- **Modelo listo nuevo:** "Muro a muro con TV, 3 m" (el clóset pasa a tener 4 modelos).
+- Los anchos y altos son propuestas: falta que Víctor los revise.
+
+### Más distribuciones de cocina, ventanas y render final (pedidos por Tania, 25 dic 2026)
+
+- **13 muebles.** Cocinas nuevas: en U (tres muros), de dos muros (enfrentados, con pasillo de 90 a 160 cm) y con península (con o sin barra). La cocina en L y la península pueden ir a la izquierda o a la derecha. Hay 11 modelos listos nuevos, varios con ventana.
+- **Ventanas:** parte nueva del editor, solo en cocinas. Por cada muro se marca si hay ventana y se ponen ancho, alto, distancia al borde izquierdo y altura desde el piso. Delante de una ventana no se cuelgan muebles ni campana; si una torre o el refrigerador la tapa, el editor avisa. Las ventanas van en el enlace del diseño, en el resumen y en el mensaje de WhatsApp.
+- **Render final:** el botón "Ver render" reemplaza a "Guardar imagen" en el editor. Toma la vista actual, suaviza luces y sombras y agrega decoración en las cocinas (planta, frutero, tablas y pisos si hay barra). Se puede cancelar, guardar o pasar a cotizar. Va rotulado "Imagen referencial. Los artefactos y la decoración no van incluidos." Se hace en el equipo de la persona, sin servicios externos y con un tope cercano a 20 segundos.
+- **Evento nuevo de medición:** `render_visto`, con el mueble.
+- **Falta que Víctor revise:** largos y anchos de las distribuciones nuevas, el pasillo mínimo de 90 cm y la altura mínima de las ventanas.
+
+## Portada nueva y fotos limpias (25 dic 2026)
+
+Pedido de Tania: una portada más profesional, con fotos más limpias, tomando ideas de sfm-nn.ru (solo ideas: nada de su marca, textos ni imágenes).
+
+- **Qué se tomó:** foto grande que manda, tarjetas por ambiente, proceso mitad foto y mitad negro, y cierre con las dos acciones. **Qué no:** carrusel automático, cifras inventadas y locales con dirección.
+- **Orden:** foto principal, cuatro datos, ambientes, trabajos, antes y después, diseñador, proceso, opiniones, cierre con cobertura.
+- **Fotos:** `herramientas/fotos/limpiar.py` con `herramientas/fotos/fotos.json` reemplaza a `scripts/optimizar-fotos.mjs`. Endereza verticales, corrige el tono, aclara y recorta. No agrega ni borra partes del trabajo. Lo único que se tapa son datos personales (`tapar`): las fotos familiares del refrigerador de la cocina con isla.
+- **Celular:** el botón flotante de WhatsApp se aparta mientras el botón de WhatsApp de la página está a la vista.
+
+## Cocinas al frente, marcas y Quiénes somos (28 dic 2026)
+
+Pedido de Tania: cambiar la portada, dar foco a las últimas cocinas, sacar las fotos oscuras, dejar los mejores
+proyectos en el inicio y los demás en las otras páginas, decir que se trabaja con marcas reconocidas y con garantía,
+y una página de quiénes son.
+
+- Portada: la cocina en U blanca y madera (noviembre de 2026). La foto va de borde a borde.
+- Las fotos nuevas venían con el logo puesto. Se usan solo las que permiten recortarlo; no se borra ni se inventa nada.
+- `destacado: true` en `proyectos.json` significa "va en el inicio" (la mitad o más, cocinas). `/closets` muestra primero los que no están ahí.
+- Salieron de la web 7 proyectos y varias fotos sueltas por oscuras, desordenadas o tapadas por el logo. Los originales siguen en el Drive.
+- Marcas: solo las confirmadas (Masisa, Finsa/Fintop, Kutz, Ducasse). La garantía publicada es la de MaviMuebles: 1 año en accesorios. No se promete garantía de fábrica mientras Tania no la confirme.
+- `/quienes-somos`: la historia es la que contó Tania (empezaron en 2019 con muebles estándar, compraron maquinaria, armaron la fábrica en pandemia). El origen del nombre no se publica, por pedido suyo. Tania y Víctor aceptan salir con nombre y foto. Falta la foto o video trabajando.
+- Redes en `src/lib/contacto.ts` (`REDES`). Facebook es la página conectada en Metricool. Sin TikTok y sin mencionar el anticipo, por pedido de Tania.
+- Portada: por pedido de Tania, el panel del texto es negro transparente (64 %) sobre la foto a todo el ancho.
+- La foto de la cocina con la isla al centro salió de la web, porque a Tania no le gusta.
+- Marcas: por pedido de Tania van con su logo (Masisa, Finsa, Kutz, Ducasse e Imperial) en `src/assets/marcas/`. Imperial se nombra como marca; sus precios siguen siendo internos.
+- Sale la foto de los cajones grises abiertos (`cocina-logia-grafito/2.jpg`), por pedido de Tania.
+- Cobertura: "Todo Santiago y alrededores, dentro de la Región Metropolitana", por pedido de Tania. Ya no se invita a escribir desde fuera de esa zona.
+- `/quienes-somos`: la cabecera lleva una foto libre (Wikimedia, con crédito) de una escuadradora, rotulada "Imagen referencial", hasta tener la real.

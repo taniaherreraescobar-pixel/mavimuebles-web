@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PROYECTOS, altFoto, destacados, filtrosDisponibles, porTipo, type Proyecto } from './proyectos';
+import { PROYECTOS, altFoto, destacados, filtrosDisponibles, otrosPrimero, porTipo, type Proyecto } from './proyectos';
 
 const proyecto = (p: Partial<Proyecto>): Proyecto => ({
   slug: 'x',
@@ -31,6 +31,18 @@ describe('filtrosDisponibles', () => {
   });
   it('con un solo tipo no hay nada que filtrar', () => {
     expect(filtrosDisponibles([proyecto({}), proyecto({})])).toEqual([]);
+  });
+});
+
+describe('otrosPrimero', () => {
+  it('pone antes los trabajos que no están en el inicio, sin perder ninguno ni cambiar su orden', () => {
+    const lista = [
+      proyecto({ slug: 'a', destacado: true }),
+      proyecto({ slug: 'b' }),
+      proyecto({ slug: 'c', destacado: true }),
+      proyecto({ slug: 'd' }),
+    ];
+    expect(otrosPrimero(lista).map((p) => p.slug)).toEqual(['b', 'd', 'a', 'c']);
   });
 });
 
@@ -75,6 +87,12 @@ describe('proyectos.json', () => {
     expect(d.length).toBeGreaterThanOrEqual(6);
     expect(d.some((p) => p.tipo === 'cocina')).toBe(true);
     expect(d.some((p) => p.tipo === 'closet')).toBe(true);
+  });
+
+  it('en el inicio mandan las cocinas: la primera es cocina y son al menos la mitad', () => {
+    const d = destacados();
+    expect(d[0].tipo).toBe('cocina');
+    expect(d.filter((p) => p.tipo === 'cocina').length * 2).toBeGreaterThanOrEqual(d.length);
   });
 
   it('porTipo filtra por tipo', () => {

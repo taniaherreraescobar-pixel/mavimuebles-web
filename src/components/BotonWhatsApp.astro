@@ -17,6 +17,20 @@ const enlace = waLink('Hola, quiero cotizar un mueble a medida.');
   <span class="wa-flotante__texto">WhatsApp</span>
 </a>
 
+<script>
+  // En el celular el botón flotante se aparta mientras hay otro botón de WhatsApp a la vista, para no taparlo.
+  const flotante = document.querySelector<HTMLElement>('.wa-flotante');
+  const otros = document.querySelectorAll('.acciones [data-evento="clic_whatsapp"]');
+  if (flotante && otros.length) {
+    const aLaVista = new Set<Element>();
+    const vigia = new IntersectionObserver((cambios) => {
+      for (const c of cambios) aLaVista[c.isIntersecting ? 'add' : 'delete'](c.target);
+      flotante.toggleAttribute('data-aparte', aLaVista.size > 0);
+    });
+    otros.forEach((o) => vigia.observe(o));
+  }
+</script>
+
 <style>
   .wa-flotante {
     position: fixed;
@@ -36,7 +50,14 @@ const enlace = waLink('Hola, quiero cotizar un mueble a medida.');
     font-family: var(--font-titulo);
     font-weight: 600;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.2s ease, visibility 0.2s;
+  }
+
+  @media (max-width: 63.99rem) {
+    .wa-flotante[data-aparte] {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 
   .wa-flotante:hover {

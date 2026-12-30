@@ -4,7 +4,7 @@ export type TipoProyecto = 'cocina' | 'closet' | 'otro';
 
 /**
  * Un trabajo real de MaviMuebles. Las rutas de `fotos` y `antes` son
- * relativas a src/assets/proyectos (las genera scripts/optimizar-fotos.mjs).
+ * relativas a src/assets/proyectos (las genera herramientas/fotos/limpiar.py).
  */
 export type Proyecto = {
   slug: string;
@@ -18,9 +18,16 @@ export type Proyecto = {
 
 export const PROYECTOS = datos as Proyecto[];
 
+/** Los mejores trabajos: son los que van en el inicio. */
 export const destacados = () => PROYECTOS.filter((p) => p.destacado);
 
 export const porTipo = (tipo: TipoProyecto) => PROYECTOS.filter((p) => p.tipo === tipo);
+
+/** Para las otras páginas: primero los trabajos que no están en el inicio. */
+export const otrosPrimero = (lista: Proyecto[]) => [
+  ...lista.filter((p) => !p.destacado),
+  ...lista.filter((p) => p.destacado),
+];
 
 /** Texto alternativo de una foto: el título, y cuál es si hay varias. */
 export function altFoto(p: Proyecto, indice: number): string {

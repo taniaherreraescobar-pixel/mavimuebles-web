@@ -1,17 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
-import Configurador from '../components/configurador/Configurador.astro';
+import Editor from '../components/disenador/Editor.astro';
+import Elegir from '../components/disenador/Elegir.astro';
 ---
 <Base
   title="Diseña tu mueble en 3D | MaviMuebles"
-  description="Arma tu clóset o tu cocina con tus medidas, míralo en 3D y ve un rango de precio al instante. Después nos mandas tu diseño por WhatsApp."
+  description="Arma tu cocina, clóset, escritorio, mueble de TV y más: elige módulos, medidas y colores, míralo en 3D y mándanos tu diseño por WhatsApp para cotizarlo."
 >
-  <section class="contenedor encabezado" aria-labelledby="titulo-disena">
-    <h1 id="titulo-disena">Diseña tu mueble</h1>
-    <p class="entradilla">Elige el mueble, pon tus medidas y mira el rango de precio al instante.</p>
-  </section>
-
-  <div class="contenedor">
-    <Configurador />
+  {/* Con un diseño en la dirección se entra directo al editor: sin esto se alcanza a ver la lista. */}
+  <script is:inline slot="head">
+    if (/^#d=./.test(location.hash) || /[?&](mueble|modeloTirador)=/.test(location.search)) document.documentElement.classList.add('editando');
+  </script>
+  <div data-disenador>
+    <Elegir />
+    <Editor />
   </div>
 </Base>
+
+<script>
+  import { iniciarDisenador } from '../components/disenador/Editor';
+  iniciarDisenador(document.querySelector<HTMLElement>('[data-disenador]')!);
+</script>
+
+<style is:global>
+  /* El editor ocupa toda la pantalla, como una aplicación. */
+  html.editando,
+  html.editando body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html.editando :is(.cabecera, .wa-flotante, footer, [data-elegir]) {
+    display: none;
+  }
+</style>

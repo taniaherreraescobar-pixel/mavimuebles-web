@@ -2,8 +2,7 @@
 import {
   CORREO,
   COBERTURA,
-  INSTAGRAM,
-  INSTAGRAM_URL,
+  REDES,
   WHATSAPP_VISIBLE,
   waLink,
 } from '../lib/contacto';
@@ -15,6 +14,7 @@ const paginas = [
   { href: '/materiales', texto: 'Materiales y colores' },
   { href: '/proyectos', texto: 'Proyectos' },
   { href: '/disena-tu-mueble', texto: 'Diseña tu mueble' },
+  { href: '/quienes-somos', texto: 'Quiénes somos' },
   { href: '/como-trabajamos', texto: 'Cómo trabajamos y garantía' },
   // Opiniones aparece cuando haya testimonios publicados.
   ...(hayTestimonios ? [{ href: '/opiniones', texto: 'Opiniones' }] : []),
@@ -41,9 +41,12 @@ const anio = new Date().getFullYear();
         <li>
           Correo <a href={`mailto:${CORREO}`}>{CORREO}</a>
         </li>
-        <li>
-          Instagram <a href={INSTAGRAM_URL} target="_blank" rel="noopener">@{INSTAGRAM}</a>
-        </li>
+        {REDES.map((r) => (
+          <li>
+            {r.red}{' '}
+            <a href={r.url} target="_blank" rel="noopener">{r.texto}</a>
+          </li>
+        ))}
       </ul>
     </div>
 
