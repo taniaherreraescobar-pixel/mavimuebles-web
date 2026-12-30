@@ -2,6 +2,8 @@
 
 30 de diciembre de 2026. Son cinco videos verticales (1080 × 1920) con música y sin voz, porque se entienden en silencio.
 
+La serie "Mismo tamaño, otro precio", pensada para llevar tu voz, está en `serie-mismo-tamano-otro-precio.md`.
+
 ## 1. Orden sugerido y textos para copiar
 
 Uno cada dos días, y en los días del medio, videos reales del taller. Los animados explican; los reales dan confianza. Por eso conviene mezclarlos.

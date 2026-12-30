@@ -1,6 +1,6 @@
 # Videos explicativos
 
-Videos verticales de 25 a 29 segundos que explican una idea con la marca: página blanca, título grande, comparación y cierre con WhatsApp. Están hechos por completo en código; no usan fotos, música ni sonidos de terceros.
+Videos verticales de 25 a 34 segundos que explican una idea con la marca: página blanca, título grande, comparación y cierre con WhatsApp. Están hechos por completo en código; no usan fotos, música ni sonidos de terceros.
 
 | Video | Archivo | Qué usa |
 |---|---|---|
@@ -9,6 +9,7 @@ Videos verticales de 25 a 29 segundos que explican una idea con la marca: págin
 | Tres medidas | `medidas.ts` | 3D |
 | Dime tu piso | `color.ts` | renders de la misma cocina con seis combinaciones |
 | No te cabe la ropa | `closet.ts` | 3D |
+| Serie "Mismo tamaño, otro precio" (`chica`, `mediana`, `grande`) | `adivina.ts` | 3D |
 
 ## Hacer uno
 
@@ -28,9 +29,18 @@ ffmpeg -i /tmp/closet/mudo.mp4 -i /tmp/closet/sonido.wav -c:v copy -c:a aac -b:a
 - `indice.ts`: la lista de videos.
 - `pagina.ts`: lo que va sobre el papel (títulos, tarjetas A/B, medidas, listas, cierre). Cambia aquí el teléfono o el cierre y cambia en todos.
 - `taller3d.ts`: el estudio blanco y las piezas 3D (planchas cortadas, cubiertas, muebles).
+- `muestras.ts`: lo que se ve de cerca (repisa que se curva, cubierta cortada, cajón por piezas).
 - `fotos.ts`: encuadrar un render y pasar de uno a otro.
 
 Los tiempos van en pulsos de medio segundo (`u`). Cada video dice cuántos pulsos dura, cuántos ocupa el cierre (`cola`) y qué suena en cada momento (`golpes`); `sonido.py` arma la música con ese mismo largo.
+
+## Otro capítulo de la serie
+
+En `adivina.ts`, `capitulo()` recibe los textos y una función que arma las dos cocinas y la muestra de cerca. Los momentos (`T`) son los mismos en todos, para que la voz calce. La versión para poner voz es la misma con la música 11 dB más abajo:
+
+```bash
+ffmpeg -i capitulo.mp4 -c:v copy -af volume=-11dB -c:a aac -b:a 256k -movflags +faststart capitulo-para-tu-voz.mp4
+```
 
 ## Reglas
 
