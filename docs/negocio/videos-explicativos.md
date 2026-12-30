@@ -8,15 +8,15 @@ La serie "Mismo tamaño, otro precio", pensada para llevar tu voz, está en `ser
 
 Uno cada dos días, y en los días del medio, videos reales del taller. Los animados explican; los reales dan confianza. Por eso conviene mezclarlos.
 
-### 1) Por qué una cocina cuesta más que otra (`1-por-que-cuesta-mas.mp4`, 29 s)
+### 1) Por qué una cocina cuesta más que otra (`1-por-que-cuesta-mas.mp4`, 32 s)
 
 Si le pones voz, el diálogo con sus segundos está en `voz-por-que-cuesta-mas.md`.
 
 > ¿Por qué una cocina cuesta más que otra si se ven iguales? 👀
 >
 > La diferencia está en lo que no se ve en la foto:
-> 1. El espesor de la plancha: 15 o 18 mm
-> 2. Los cajones y repisas de adentro
+> 1. Los accesorios, como un canasto extraíble
+> 2. Los cajones de adentro
 > 3. Las correderas
 > 4. La cubierta
 >
@@ -98,7 +98,7 @@ Van en la primera línea del texto y en el título del video, porque así te enc
 
 - **"Somos 4":** "Para 4 suele acomodar una en L. ¿Cuánto miden tus muros? Escríbenos por WhatsApp y te orientamos: +56 9 3388 9061."
 - **"¿Precio?":** "Depende de las medidas y de lo que lleve adentro. Mándanos tus medidas por WhatsApp y te damos un rango. El valor final se confirma después de la medición en tu casa."
-- **"¿Ustedes usan 15 o 18 mm?":** ten tu respuesta lista, porque el video 1 la va a provocar. Una forma honesta: "Las dos. En módulos angostos 15 mm funciona bien; en repisas largas o con mucho peso conviene 18."
+- **"¿Ustedes usan 15 o 18 mm?":** ten tu respuesta lista, porque el capítulo 3 de la serie la va a provocar. Una forma honesta: "Las dos. En módulos angostos 15 mm funciona bien; en repisas largas o con mucho peso conviene 18."
 
 ## 4. Qué se estudió
 
@@ -133,7 +133,7 @@ La tendencia es la gráfica animada hecha con código. Lo que se repite en los q
 | Lo que funciona | Dónde está |
 |---|---|
 | Pregunta que la persona ya se hace | "¿Por qué una cuesta más?", "¿No te cabe la ropa?" |
-| A contra B | La plancha que se curva, el cajón que sale completo |
+| A contra B | La repisa contra el canasto, el cajón que sale completo |
 | Le habla a su casa | Cuántos viven, qué piso tiene, cuánto mide |
 | Razón para guardar | Lista de preguntas y lista de medidas |
 | Razón para comentar | "Comenta cuántos son", "Mándanos foto de tu piso" |

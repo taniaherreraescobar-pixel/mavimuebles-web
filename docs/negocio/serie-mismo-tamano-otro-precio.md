@@ -80,7 +80,7 @@ Archivos: `adivina-3-cocina-320.mp4` y `adivina-3-cocina-320-para-tu-voz.mp4`
 |---|---|---|
 | 0:00 a 0:04 | Dos cocinas de tres veinte. Mismo tamaño, otro precio. | Las dos cocinas se arman y giran. Aparecen $ y $$$ |
 | 0:04 a 0:08 | ¿Adivinas por qué? ¿El lavaplatos, el color o la plancha? | Tres opciones y cuenta regresiva 3, 2, 1 |
-| 0:10 a 0:15 | Es la plancha. Esta cocina lleva sesenta y nueve tablas. Si son más gruesas, todas suman. | Se prende la respuesta y la cocina se abre o se separa |
+| 0:10 a 0:15 | Es la plancha. Son sesenta y nueve tablas. Más gruesas, todas suman. | Se prende la respuesta y la cocina se abre o se separa |
 | 0:16 a 0:21 | Con el mismo peso encima, la de dieciocho milímetros se curva menos que la de quince. | La muestra de cerca, girando |
 | 0:22 a 0:25 | Si tus módulos son angostos, te sirve la A. | Tarjeta "Elige A si…" |
 | 0:25 a 0:28 | Si usas repisas largas o con mucho peso, la B. | Tarjeta "Elige B si…" |

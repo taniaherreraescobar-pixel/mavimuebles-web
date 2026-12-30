@@ -29,7 +29,7 @@ ffmpeg -i /tmp/closet/mudo.mp4 -i /tmp/closet/sonido.wav -c:v copy -c:a aac -b:a
 - `indice.ts`: la lista de videos.
 - `pagina.ts`: lo que va sobre el papel (títulos, tarjetas A/B, medidas, listas, cierre). Cambia aquí el teléfono o el cierre y cambia en todos.
 - `taller3d.ts`: el estudio blanco y las piezas 3D (planchas cortadas, cubiertas, muebles).
-- `muestras.ts`: lo que se ve de cerca (repisa que se curva, cubierta cortada, cajón por piezas).
+- `muestras.ts`: lo que se ve de cerca (repisa que se curva, cubierta cortada, cajón por piezas, canasto extraíble).
 - `fotos.ts`: encuadrar un render y pasar de uno a otro.
 
 Los tiempos van en pulsos de medio segundo (`u`). Cada video dice cuántos pulsos dura, cuántos ocupa el cierre (`cola`) y qué suena en cada momento (`golpes`); `sonido.py` arma la música con ese mismo largo.

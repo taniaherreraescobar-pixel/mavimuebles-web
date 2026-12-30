@@ -1,44 +1,33 @@
 /** "¿Por qué una cuesta más?": dos cocinas que se ven iguales, y las cuatro cosas que cambian el precio. */
-import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, SphereGeometry, Vector2 } from 'three';
-import { materialCubierta, materialMelamina, materialMetal } from '../../src/components/disenador/materiales';
+import { BoxGeometry, CylinderGeometry, Group } from 'three';
+import { materialMelamina, materialMetal } from '../../src/components/disenador/materiales';
 import { bajarManilla } from '../../src/components/disenador/visor/manillas';
-import type { Cubierta } from '../../src/lib/materiales';
 import type { Toma } from '../video/estudio';
-import { limitar, llegar, mezclar, resorte, suave, tramo, type Golpe } from '../video/guion';
+import { llegar, mezclar, resorte, suave, tramo, type Golpe } from '../video/guion';
 import { type Colores, Mueble } from '../video/mueble';
 import { florero, fuente, tablas } from '../video/utileria';
 import type { Video } from './indice';
 import { ALTO, ANCHO, c, CELESTE, Pagina } from './pagina';
-import { aereos, bajos, caida, cubierta, dentro, entre, malla, mate, olla, plancha, Plato, trozoDeCubierta, v } from './taller3d';
-import { cubiertaCortada, CUARZO, LARGO, muebleConRepisa, type MuebleConRepisa } from './muestras';
+import { aereos, bajos, cubierta, dentro, entre, malla, mate, olla, Plato, v } from './taller3d';
+import { botella, canasto, cubiertaCortada, CUARZO } from './muestras';
 
 const H = 580;
 const [YA, YB] = [534, 1124];
 /** Cuándo empieza cada parte, en pulsos. */
-const P = [6, 15, 24, 33];
-const LISTA = 42;
-const FINAL = 50;
+const P = [12, 21, 30, 39];
+const LISTA = 48;
+const FINAL = 56;
+/** Primero nos presentamos; acá entra la pregunta. */
+const PREGUNTA = 7;
 
 const COLORES: Colores = { color: 'carvalo', cuerpo: 'blanco', aereos: 'blanco', cubierta: CUARZO, tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' } };
 
 let plato: Plato;
-class PaginaCosto extends Pagina {
-  espesor(a: [number, number], b: [number, number], k: number, texto: string, sale: number) {
-    if (k <= 0 || sale >= 1) return;
-    c.save();
-    c.globalAlpha = 1 - sale;
-    const medio = (a[1] + b[1]) / 2;
-    const [y0, y1] = [mezclar(medio, a[1], k), mezclar(medio, b[1], k)];
-    this.trazar([a[0], y0], [a[0], y1], 1, 9);
-    for (const y of [y0, y1]) this.trazar([a[0] - 26, y], [a[0] + 26, y], 1, 9);
-    c.restore();
-    this.pastilla(texto, a[0] + 175, medio, 62, suave(limitar(k * 2)) * (1 - sale));
-  }
-}
-const pagina = new PaginaCosto();
+const pagina = new Pagina();
 
 // Cocinas A y B ------------------------------------------------------------------------
-type Cocina = { g: Group; m: Mueble };
+/** `saca` es el canasto extraíble, que solo trae la B; `k` va de 0 (adentro) a 1 (afuera). */
+type Cocina = { g: Group; m: Mueble; saca: (k: number) => void };
 const cocinas: Cocina[] = [];
 
 function vajilla() {
@@ -57,7 +46,7 @@ function armarCocina(cual: 'A' | 'B'): Cocina {
   const g = plato.escena();
   const piezas = [
     ...bajos('bajo-a', 0, [cual === 'A' ? { w: 80, repisas: 1 } : { w: 80, interiores: 3 }, { w: 80, repisas: 1 }, { w: 60, frente: 'cajones' }]),
-    ...bajos('bajo-b', 280, [{ w: 40, repisas: 1 }]),
+    ...bajos('bajo-b', 280, [{ w: 40, repisas: cual === 'A' ? 1 : 0 }]),
     ...aereos('a', 0, [80, 80, 60]),
     ...aereos('b', 280, [40]),
     cubierta(1, 0, 220),
@@ -106,7 +95,36 @@ function armarCocina(cual: 'A' | 'B'): Cocina {
       }
     });
   }
-  return { g, m };
+  // Y adentro del mueble angosto: una repisa fija o un canasto extraíble, con lo mismo guardado.
+  const cosas: [Group, number, number, number][] = [
+    [botella('#c98f2b', 0.29), -0.1, 0.15, 0],
+    [botella('#5d6b3c', 0.27), 0.0, 0.15, 0],
+    [botella('#6b2d25', 0.25), 0.1, 0.14, 0],
+    [olla(CELESTE, 0.085, 0.1), -0.05, -0.1, 0],
+    [frasco('#d9cfc0'), 0.1, 0.0, 0],
+    [frasco('#c9a86a'), -0.11, 0.17, 1],
+    [frasco('#b9765a'), -0.03, 0.17, 1],
+    [frasco('#8a9a7b'), 0.05, 0.17, 1],
+    [frasco('#d9cfc0'), 0.12, 0.17, 1],
+    [vajilla(), 0, -0.06, 1],
+  ];
+  if (cual === 'A') {
+    for (const [o, x, z, piso] of cosas) poner(o, 300 + x * 100, 31 - z * 60, piso ? 0.503 : 0.12);
+    return { g, m, saca: () => {} };
+  }
+  const { g: cesto, pisos } = canasto(0.31, 0.46, 0.62);
+  for (const [o, x, z, piso] of cosas) {
+    o.position.set(x, pisos[piso], z);
+    cesto.add(o);
+  }
+  // Dos rieles fijos en el piso del mueble y otros dos que salen con el canasto.
+  for (const lado of [-1, 1]) {
+    poner(new Group().add(malla(new BoxGeometry(0.016, 0.018, 0.5), materialMetal())), 300 + lado * 12, 31, 0.128);
+    cesto.add(malla(new BoxGeometry(0.011, 0.012, 0.46), materialMetal(), lado * 0.12, -0.011, 0));
+  }
+  poner(cesto, 300, 31, 0.155);
+  const adentro = cesto.position.z;
+  return { g, m, saca: (k) => (cesto.position.z = adentro + 0.43 * k) };
 }
 
 const LEJOS: Toma = { pos: v(-0.75, 1.38, 6.9), mira: v(-0.24, 1.13, 0.3), fov: 25 };
@@ -114,67 +132,39 @@ const LEJOS2: Toma = { pos: v(0.05, 1.38, 6.75), mira: v(-0.24, 1.13, 0.3), fov:
 const X1 = -1.2; // centro del primer mueble
 const ADENTRO: Toma = { pos: v(X1 + 0.95, 1.5, 2.95), mira: v(X1 + 0.12, 0.47, 0.42), fov: 24 };
 const ADENTRO2: Toma = { pos: v(X1 + 0.7, 1.55, 2.85), mira: v(X1 + 0.12, 0.47, 0.42), fov: 24 };
+const X4 = 1.4; // centro del mueble angosto
+const ACCESORIO: Toma = { pos: v(X4 + 0.95, 1.42, 3.15), mira: v(X4 + 0.07, 0.45, 0.5), fov: 24 };
+const ACCESORIO2: Toma = { pos: v(X4 + 0.7, 1.46, 3.1), mira: v(X4 + 0.07, 0.44, 0.55), fov: 24 };
 const X3 = 0.3; // centro de la cajonera
 const CAJON: Toma = { pos: v(X3 + 0.72, 2.0, 2.6), mira: v(X3 + 0.02, 0.62, 0.7), fov: 24 };
 const CAJON2: Toma = { pos: v(X3 + 0.5, 2.06, 2.5), mira: v(X3 + 0.02, 0.62, 0.7), fov: 24 };
 
 function filmarCocina(i: number, u: number, y: number, cual: Escena) {
-  const { g, m } = cocinas[i];
+  const { g, m, saca } = cocinas[i];
   return plato.filmar(g, u, y, (s) => {
     const abre = (ini: number, valor: number, f = 0.42) => resorte(s - ini, f, 0.86) * valor;
+    saca(cual === 'lejos' ? abre(PREGUNTA + 0.3, 1, 0.36) : cual === 'accesorio' ? abre(P[0] + 1.9, 1, 0.34) : 0);
     m.posar({
       abierto: (id) => {
         // En el gancho se abren solas: se ve de inmediato que adentro no son iguales.
         if (cual === 'lejos') {
           if (/^bajo-a1-puerta/.test(id)) return abre(1.7, 1);
           if (/^dentro1/.test(id)) return abre(2.5 + (3 - Number(id.slice(-1))) * 0.35, [0, 0.95, 0.68, 0.4][Number(id.slice(-1))]);
-          return id === 'bajo-a3-cajon-2' ? abre(2.2, i ? 1.38 : 0.7, 0.36) : 0;
+          if (id === 'bajo-b1-puerta-1') return abre(PREGUNTA - 0.7, 1);
+          return id === 'bajo-a3-cajon-2' ? abre(4.4, i ? 1.38 : 0.7, 0.36) : 0;
         }
+        if (cual === 'accesorio') return id === 'bajo-b1-puerta-1' ? abre(P[0] + 0.7, 1) : 0;
         if (cual === 'cajon') return id === 'bajo-a3-cajon-2' ? abre(P[2] + 0.8, i ? 1.38 : 0.7, 0.36) : 0;
         if (/^bajo-a1-puerta/.test(id)) return abre(P[1] + 0.7, 1);
         if (/^dentro1/.test(id)) return abre(P[1] + 1.9 + (3 - Number(id.slice(-1))) * 0.55, [0, 0.95, 0.68, 0.4][Number(id.slice(-1))]);
         return 0;
       },
     });
-    if (cual === 'lejos') return entre(LEJOS, LEJOS2, s / 7);
+    if (cual === 'lejos') return entre(LEJOS, LEJOS2, s / (P[0] + 1));
+    if (cual === 'accesorio') return entre(ACCESORIO, ACCESORIO2, suave(tramo(s, P[0] - 0.5, P[1] + 0.5)));
     if (cual === 'adentro') return entre(ADENTRO, ADENTRO2, suave(tramo(s, P[1] - 0.5, P[2] + 0.5)));
     return entre(CAJON, CAJON2, suave(tramo(s, P[2] - 0.5, P[3] + 0.5)));
   }, { foco: v(0, 1, 0.4), alcance: cual === 'lejos' ? 3 : 2.4 });
-}
-
-// La plancha ---------------------------------------------------------------------------
-const K = 3; // las piezas chicas se arman a escala 3 para que las sombras salgan finas
-type Repisa = MuebleConRepisa & { g: Group };
-const repisas: Repisa[] = [];
-function armarRepisa(e: number, cede: number): Repisa {
-  const g = plato.escena('#e6e9ec', '#e9edf0', false);
-  const r = muebleConRepisa(e, cede);
-  r.todo.scale.setScalar(K);
-  g.add(r.todo);
-  return { ...r, g };
-}
-function filmarRepisa(i: number, u: number, y: number) {
-  const r = repisas[i];
-  const canto = v((-LARGO / 200 + 0.055) * K, (0.6 - r.e / 200) * K, 0.4 * K);
-  const cerca: Toma = { pos: canto.clone().add(v(0.05, 0.11, 0.62)), mira: canto.clone().add(v(0.012, 0.012, 0)), fov: 23 };
-  const cerca2: Toma = { pos: canto.clone().add(v(0.1, 0.12, 0.6)), mira: canto.clone().add(v(0.02, 0.012, 0)), fov: 23 };
-  const lejos: Toma = { pos: v(0.25, 0.66 * K, 5.3), mira: v(0, 0.645 * K, 0.5), fov: 23 };
-  const p = plato.filmar(r.g, u, y, (s) => {
-    const t = s - P[0];
-    let baja = 0;
-    for (const q of r.cosas) {
-      const k = tramo(t, q.cae - 0.55, q.cae);
-      const cede = resorte(t - q.cae, 1.3, 0.35) * (t > q.cae ? 1 : 0);
-      baja += (cede * r.cede) / r.cosas.length;
-      q.o.visible = k > 0;
-      q.o.userData.sube = 0.42 * (1 - k * k);
-    }
-    r.tabla.curvar(baja);
-    for (const q of r.cosas) q.o.position.set(q.x, 0.6 - caida(q.x * 100, LARGO, baja) / 100 + q.o.userData.sube, 0.2);
-    const quieto = entre(cerca, cerca2, tramo(t, -0.5, 3.4));
-    return entre(quieto, lejos, suave(tramo(t, 2.7, 4.3)));
-  }, { foco: v(0, 0.62 * K, 0.3 * K), alcance: 2.1 });
-  return { p, r };
 }
 
 // La cubierta --------------------------------------------------------------------------
@@ -203,23 +193,10 @@ function filmarTrozo(i: number, u: number, y: number) {
 }
 
 // El video -----------------------------------------------------------------------------
-type Escena = 'lejos' | 'plancha' | 'adentro' | 'cajon' | 'cubierta';
-const ESCENAS: [Escena, number][] = [['lejos', -1], ['plancha', P[0]], ['adentro', P[1]], ['cajon', P[2]], ['cubierta', P[3]]];
+type Escena = 'lejos' | 'accesorio' | 'adentro' | 'cajon' | 'cubierta';
+const ESCENAS: [Escena, number][] = [['lejos', -1], ['accesorio', P[0]], ['adentro', P[1]], ['cajon', P[2]], ['cubierta', P[3]]];
 
 function paneles(cual: Escena, u: number, ya: number, yb: number) {
-  if (cual === 'plancha') {
-    const t = u - P[0];
-    for (const [i, y] of [ya, yb].entries()) {
-      const { p, r } = filmarRepisa(i, u, y);
-      // El espesor, medido en el canto.
-      const k = llegar(tramo(t, 0.9, 1.6));
-      const sale = suave(tramo(t, 2.5, 2.9));
-      const x = (-LARGO / 200 + 0.075) * K;
-      const [a, b] = [p(v(x, (0.6 - r.e / 100) * K, 0.401 * K)), p(v(x, 0.6 * K, 0.401 * K))];
-      pagina.espesor(a, b, k, `${r.e * 10} mm`, sale);
-    }
-    return;
-  }
   for (const [i, y] of [ya, yb].entries()) {
     if (cual === 'cubierta') filmarTrozo(i, u, y);
     else filmarCocina(i, u, y, cual);
@@ -264,7 +241,7 @@ function dibujar(u: number) {
     // A y B, con lo que cambia en cada una.
     const datos: [number, number, string, string, boolean][] = [
       [-2, P[0] - 0.3, '$', '$$$', true],
-      [P[0] + 1.2, P[1] - 0.3, '15 mm', '18 mm', true],
+      [P[0] + 2, P[1] - 0.3, 'Repisa fija', 'Canasto extraíble', true],
       [P[1] + 1.4, P[2] - 0.3, '1 repisa', '3 cajones', true],
       [P[2] + 1.5, P[3] - 0.3, 'Sale a medias', 'Sale completo', true],
       [P[3] + 1.4, LISTA - 0.2, 'Postformada', 'Cuarzo', true],
@@ -282,23 +259,22 @@ function dibujar(u: number) {
       pagina.letra(112, yb + 60, 'B', '', 1);
     }
     pagina.aviso(yb + alto - 40);
-    const t = u - P[0];
-    if (t > 5.6 && t < 8.7) pagina.aviso(ya + alto - 40, suave(tramo(t, 5.6, 6)), 'Misma carga. Curva exagerada para que se note');
     if (u > LISTA - 0.6) {
       c.fillStyle = '#fff';
       c.fillRect(0, mezclar(ALTO, 0, llegar(tramo(u, LISTA - 0.6, LISTA + 0.3))), ANCHO, ALTO);
     }
   }
-  pagina.gancho(u, -1.4, P[0] - 0.6, '¿POR QUÉ UNA|*CUESTA MÁS?', 'Se ven iguales. La diferencia está adentro.', 250);
+  pagina.gancho(u, -1.4, PREGUNTA - 0.5, 'HOLA, SOMOS|*MAVIMUEBLES', 'Hacemos muebles a medida.', 250);
+  pagina.gancho(u, PREGUNTA, P[0] - 0.6, '¿POR QUÉ UNA|*CUESTA MÁS?', 'Se ven iguales. La diferencia está adentro.', 250);
   pagina.membrete(u < LISTA ? 1 : 1 - tramo(u, FINAL - 0.8, FINAL - 0.4));
   pagina.avance(u, P.map((p, i) => [p, P[i + 1] ?? LISTA]), LISTA);
-  pagina.punto(u, P[0] + 0.1, P[1] - 0.5, 1, 'LA PLANCHA', 'La de *18 mm* es más firme: en una repisa|larga se curva menos con el mismo peso.');
-  pagina.punto(u, P[1] + 0.1, P[2] - 0.5, 2, 'LO DE ADENTRO', 'Cada cajón lleva caja, frente y correderas.|Una repisa es *una sola pieza*.');
+  pagina.punto(u, P[0] + 0.1, P[1] - 0.5, 1, 'LOS ACCESORIOS', 'El canasto sale y te acerca *lo del fondo*.|Ese accesorio cuesta más que una repisa.');
+  pagina.punto(u, P[1] + 0.1, P[2] - 0.5, 2, 'LOS CAJONES', 'Cada cajón lleva caja, frente y correderas.|Una repisa es *una sola pieza*.');
   pagina.punto(u, P[2] + 0.1, P[3] - 0.5, 3, 'LAS CORREDERAS', 'Si el cajón *sale completo*, alcanzas lo del|fondo. Esa corredera cuesta más.');
   pagina.punto(u, P[3] + 0.1, LISTA - 0.8, 4, 'LA CUBIERTA', 'Postformada: madera prensada y una lámina.|Cuarzo: *el mismo material* de lado a lado.');
   if (u > LISTA - 0.2) {
     pagina.gancho(u, LISTA + 0.1, FINAL - 0.8, 'ANTES DE COMPARAR|*PRECIOS, PREGUNTA:', undefined, 330);
-    pagina.lista(u, LISTA + 0.8, FINAL - 0.6, ['¿La plancha es de 15 o de 18 mm?', '¿Cuántos cajones trae?', '¿Los cajones salen completos?', '¿De qué es la cubierta?'], 720, 0.75, 150);
+    pagina.lista(u, LISTA + 0.8, FINAL - 0.6, ['¿Qué accesorios trae?', '¿Cuántos cajones trae?', '¿Los cajones salen completos?', '¿De qué es la cubierta?'], 720, 0.75, 150);
     pagina.guardar(u, LISTA + 4.2, FINAL - 0.6, 'Guárdalo para cuando cotices', 1360);
   }
   pagina.final(u, FINAL, '¿COTIZAMOS|*LA TUYA?', 'Cotiza por WhatsApp');
@@ -306,10 +282,9 @@ function dibujar(u: number) {
 
 function golpes(): Golpe[] {
   const l: Golpe[] = [[0, 'impacto', { fuerza: 0.6 }], [1, 'tic'], [1.5, 'tic', { tono: 2200 }]];
-  l.push([1.7, 'puertas'], [2.3, 'cajon'], [2.9, 'cajon']);
+  l.push([1.7, 'puertas'], [2.5, 'cajon'], [3.1, 'cajon'], [4.4, 'cajon']);
   for (const p of P) l.push([p - 0.4, 'barrido'], [p + 0.1, 'madera', { tono: 180, fuerza: 0.6 }], [p + 1.4, 'campana', { tono: 1568 }]);
-  l.push([P[0] + 0.9, 'huincha', { largo: 0.35 }]);
-  for (const q of [4.6, 5, 5.4]) l.push([P[0] + q, 'madera', { tono: 120, fuerza: 0.8 }]);
+  l.push([PREGUNTA - 0.7, 'puerta'], [PREGUNTA + 0.3, 'cajon'], [P[0] + 0.7, 'puerta'], [P[0] + 1.9, 'cajon']);
   l.push([P[1] + 0.7, 'puerta'], [P[1] + 1.9, 'cajon'], [P[1] + 2.45, 'cajon'], [P[1] + 3, 'cajon'], [P[2] + 0.8, 'cajon'], [P[3] + 1, 'madera', { tono: 300, fuerza: 0.6 }]);
   l.push([LISTA - 0.6, 'aire', { largo: 0.6 }]);
   for (let i = 0; i < 4; i++) l.push([LISTA + 1.15 + i * 0.75, 'toque']);
@@ -318,16 +293,15 @@ function golpes(): Golpe[] {
 }
 
 export const video: Video = {
-  pulsos: 58,
+  pulsos: 64,
   cola: 8,
   golpes: golpes(),
   transpone: -2,
-  portada: 2,
+  portada: PREGUNTA + 2,
   async preparar() {
     await bajarManilla('barra-tubular');
     plato = new Plato(H);
     cocinas.push(armarCocina('A'), armarCocina('B'));
-    repisas.push(armarRepisa(1.5, 3.1), armarRepisa(1.8, 1.8));
     trozos.push(armarTrozo(false), armarTrozo(true));
   },
   dibujar,

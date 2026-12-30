@@ -1,5 +1,5 @@
-/** Muestras de taller que se ven de cerca: la repisa que se curva, la cubierta cortada y un cajón por piezas. */
-import { BoxGeometry, Group, LatheGeometry, Vector2 } from 'three';
+/** Muestras de taller que se ven de cerca: la repisa que se curva, la cubierta cortada, un cajón por piezas y un canasto extraíble. */
+import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, Vector2, Vector3 } from 'three';
 import { materialCubierta, materialMelamina, materialMetal } from '../../src/components/disenador/materiales';
 import type { Cubierta } from '../../src/lib/materiales';
 import { CELESTE } from './pagina';
@@ -76,4 +76,50 @@ export function cajonPorPiezas(color: string, ancho = 50, alto = 22, fondo = 48)
   };
   separar(0);
   return { g, separar, cuantas: piezas.length };
+}
+
+// Accesorios ---------------------------------------------------------------------------
+/** Una botella de vidrio con su tapa, parada en el suelo. */
+export function botella(color: string, h = 0.27, r = 0.034) {
+  const g = new Group();
+  const perfil = [[0, 0], [r, 0], [r, h * 0.6], [r * 0.86, h * 0.68], [r * 0.4, h * 0.78], [r * 0.36, h * 0.93]].map(([x, y]) => new Vector2(x, y));
+  g.add(malla(new LatheGeometry(perfil, 36), mate(color, 0.18)));
+  g.add(malla(new CylinderGeometry(r * 0.44, r * 0.44, h * 0.09, 24), mate('#22252a', 0.45), 0, h * 0.955, 0));
+  g.add(malla(new CylinderGeometry(r * 1.012, r * 1.012, h * 0.26, 36, 1, true), mate('#f4f2ec', 0.7), 0, h * 0.32, 0));
+  return g;
+}
+
+/**
+ * Un canasto extraíble de dos pisos, de alambre. En metros: el centro queda en x = z = 0 y el piso de abajo en y = 0.
+ * Devuelve la altura donde se apoyan las cosas en cada piso.
+ */
+export function canasto(w: number, d: number, alto: number) {
+  const g = new Group();
+  const acero = materialMetal();
+  const [grueso, fino] = [0.0045, 0.0022];
+  const barra = (a: [number, number, number], b: [number, number, number], r: number) => {
+    const [p, q] = [new Vector3(...a), new Vector3(...b)];
+    const m = malla(new CylinderGeometry(r, r, p.distanceTo(q), 10), acero);
+    m.position.copy(p).add(q).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), q.sub(p).normalize());
+    g.add(m);
+  };
+  const [x, z] = [w / 2, d / 2];
+  const marco = (y: number, r: number) => {
+    barra([-x, y, -z], [x, y, -z], r);
+    barra([-x, y, z], [x, y, z], r);
+    barra([-x, y, -z], [-x, y, z], r);
+    barra([x, y, -z], [x, y, z], r);
+  };
+  const pisos = [0, alto * 0.56];
+  for (const y of pisos) {
+    marco(y, grueso);
+    marco(y + 0.045, fino);
+    marco(y + 0.09, grueso);
+    for (let i = 1; i < 11; i++) barra([-x + (w * i) / 11, y, -z], [-x + (w * i) / 11, y, z], fino);
+    for (let i = 1; i < 4; i++) barra([-x, y - fino * 2, -z + (d * i) / 4], [x, y - fino * 2, -z + (d * i) / 4], fino);
+  }
+  // Las cuatro patas que unen los pisos y el arco de adelante, que sirve para tirar.
+  for (const [a, b] of [[-x, -z], [x, -z], [-x, z], [x, z]]) barra([a, 0, b], [a, pisos[1] + 0.09, b], grueso);
+  return { g, pisos: pisos.map((y) => y + fino) };
 }
