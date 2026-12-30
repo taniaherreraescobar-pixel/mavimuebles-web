@@ -2,7 +2,7 @@
  * La serie "Mismo tamaño, otro precio. ¿Adivinas por qué?": dos cocinas iguales por fuera, sobre platos que giran.
  * Cada capítulo es de otro tamaño y tiene otra respuesta. Deja lugar para una voz encima: poco texto y tiempos parejos.
  */
-import { BoxGeometry, CanvasTexture, Color, CylinderGeometry, Euler, Group, MeshStandardMaterial, SRGBColorSpace, Vector3 } from 'three';
+import { BoxGeometry, CanvasTexture, CylinderGeometry, Euler, Group, MeshStandardMaterial, SRGBColorSpace, Vector3 } from 'three';
 import { materialMelamina } from '../../src/components/disenador/materiales';
 import { bajarManilla } from '../../src/components/disenador/visor/manillas';
 import type { Cubierta } from '../../src/lib/materiales';
@@ -39,7 +39,6 @@ type Capitulo = {
 
 // La escena -----------------------------------------------------------------------------
 let plato: Plato;
-let fondo = '#ffffff';
 const COLORES: Colores = { color: 'gris-grafito', cuerpo: 'blanco', aereos: 'blanco', cubierta: CUARZO, tirador: { modelo: 'barra-tubular', acabado: 'negro-mate' } };
 
 /** El reverso del muro lleva la pregunta: se ve cuando la cocina da la vuelta. */
@@ -62,7 +61,7 @@ function materialPregunta(w: number, h: number) {
 }
 
 /** Un plato giratorio con borde celeste; su cara de arriba queda en y = 0. */
-function platoGiratorio(r: number, color = '#fbfcfd') {
+function platoGiratorio(r: number, color = '#dfe5e9') {
   const g = new Group();
   g.add(malla(new CylinderGeometry(r, r, 0.07, 96), mate(color, 0.6), 0, -0.035, 0));
   g.add(malla(new CylinderGeometry(r * 0.995, r * 0.995, 0.035, 96), mate(CELESTE, 0.6), 0, -0.088, 0));
@@ -90,7 +89,8 @@ function armarCocina(modulos: Modulo[], despues: Modulo[], anchosAereos: number[
   const cuerpo = new Group();
   cuerpo.position.z = -0.3;
   const [mw, mh] = [w / 100 + 0.16, 2.36];
-  const liso = mate('#e9edf0', 0.95);
+  // Más oscuro que el fondo: recorta los muebles blancos.
+  const liso = mate('#d3dbe0', 0.95);
   cuerpo.add(malla(new BoxGeometry(mw, mh, 0.06), [liso, liso, liso, liso, liso, materialPregunta(mw, mh)], 0, mh / 2, -0.032), m.grupo);
   const encima: Cocina['encima'] = [];
   const poner = (o: Group, x: number, z: number) => {
@@ -328,7 +328,7 @@ const pagina = new PaginaAdivina();
 function capitulo(cap: Capitulo, armar: () => Escena): Video {
   let e: Escena;
   const dibujar = (u: number) => {
-    pagina.limpiar(u < T.final - 0.5 ? fondo : BLANCO);
+    pagina.limpiar(BLANCO);
     if (u < T.final + 0.5) {
       // Entre la cocina y la muestra, los paneles se deslizan: una sale y la otra entra.
       const pasa = suave(tramo(u, T.detalle - 0.6, T.detalle + 0.4)) - suave(tramo(u, T.elige - 1, T.elige));
@@ -339,7 +339,8 @@ function capitulo(cap: Capitulo, armar: () => Escena): Video {
           if (Math.abs(corre) >= 1) return;
           c.save();
           c.beginPath();
-          c.rect(0, y, ANCHO, H);
+          // Una franja blanca separa los dos paneles cuando la cámara se acerca.
+          c.rect(0, y, ANCHO, i ? H : H - 14);
           c.clip();
           c.translate(corre * ANCHO * lado, 0);
           f();
@@ -362,7 +363,7 @@ function capitulo(cap: Capitulo, armar: () => Escena): Video {
           [T.detalle + 1.2, T.elige - 1, cap.detalle[2 + i]],
         ];
         const cual = tramos.find(([a, b]) => u >= a && u <= b);
-        pagina.letra(112, y + 60, letra, cual ? cual[2] : '', cual ? Math.max(0.25, tramo(u, cual[0], cual[0] + 0.8)) : 1, i === 1);
+        pagina.letra(112, y + 60, letra, cual ? cual[2] : '', cual ? Math.max(0.25, tramo(u, cual[0], cual[0] + 0.8)) : 1, i === 1, '#e6ebef');
       });
       pagina.tarjeta(YA + 330, 'A', cap.conviene[0], u - T.elige - 0.6, suave(tramo(u, T.final - 0.9, T.final - 0.5)), false);
       pagina.tarjeta(YB + 330, 'B', cap.conviene[1], u - T.elige - 6, suave(tramo(u, T.final - 0.9, T.final - 0.5)), true);
@@ -398,15 +399,9 @@ function capitulo(cap: Capitulo, armar: () => Escena): Video {
       await bajarManilla('barra-tubular');
       plato = new Plato(H, 1.1);
       plato.exposicion = 1;
-      plato.estudio.escena.background = new Color('#fbfcfd');
+      // Las cocinas quedan sobre el blanco de la página: así los paneles no tienen bordes.
+      plato.estudio.sobreBlanco();
       e = armar();
-      // La página toma el mismo tono que el fondo de la escena: así los paneles no tienen bordes.
-      filmarCocina(0, 3.4, 0, e);
-      const d = c.getImageData(10, 10, 60, 60).data;
-      const m = [0, 0, 0];
-      for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) m[j] += d[i + j] / (d.length / 4);
-      fondo = `rgb(${m.map((x) => Math.round(x)).join(',')})`;
-      c.clearRect(0, 0, ANCHO, ALTO);
     },
     dibujar,
   };

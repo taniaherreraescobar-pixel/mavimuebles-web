@@ -191,7 +191,7 @@ export class Pagina extends Rotulos {
   }
 
   /** La letra de cada alternativa y su dato: "A  15 mm". */
-  letra(x: number, y: number, letra: string, dato: string, k: number, resalta = false) {
+  letra(x: number, y: number, letra: string, dato: string, k: number, resalta = false, claro = BLANCO) {
     if (k <= 0.001) return;
     c.save();
     c.translate(x, y);
@@ -213,7 +213,7 @@ export class Pagina extends Rotulos {
       c.globalAlpha = limitar(e * 1.5);
       this.fuente(800, 48, 'Montserrat', 0.005);
       const w = c.measureText(dato).width;
-      c.fillStyle = resalta ? CELESTE : BLANCO;
+      c.fillStyle = resalta ? CELESTE : claro;
       c.beginPath();
       c.roundRect(54, -40, w + 48, 80, 10);
       c.fill();

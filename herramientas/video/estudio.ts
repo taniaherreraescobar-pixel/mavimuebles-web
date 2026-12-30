@@ -12,7 +12,9 @@ import {
   LinearSRGBColorSpace,
   Mesh,
   NoBlending,
-  NormalBlending,
+  ConstantAlphaFactor,
+  CustomBlending,
+  OneMinusConstantAlphaFactor,
   OrthographicCamera,
   PCFShadowMap,
   PerspectiveCamera,
@@ -105,13 +107,16 @@ export class Estudio {
       this.halos.push(new WebGLRenderTarget(Math.round(ancho / k), Math.round(alto / k), { type: HalfFloatType, depthBuffer: false }));
     }
     this.sumar = new ShaderMaterial({
-      uniforms: { t: { value: this.toma.texture }, peso: { value: 1 } },
+      uniforms: { t: { value: this.toma.texture } },
       vertexShader: VERTICE,
-      fragmentShader: 'uniform sampler2D t; uniform float peso; varying vec2 vUv; void main() { gl_FragColor = vec4(min(texture2D(t, vUv).rgb, 16.0), peso); }',
+      fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main() { gl_FragColor = min(texture2D(t, vUv), 16.0); }',
       depthTest: false,
       depthWrite: false,
       transparent: true,
-      blending: NormalBlending,
+      // El peso de cada toma va aparte (blendAlpha): así el alfa guarda qué parte del punto tiene mueble.
+      blending: CustomBlending,
+      blendSrc: ConstantAlphaFactor,
+      blendDst: OneMinusConstantAlphaFactor,
       toneMapped: false,
     });
     this.borroso = new ShaderMaterial({
@@ -140,16 +145,19 @@ export class Estudio {
         h2: { value: this.halos[3].texture },
         halo: { value: 0.35 },
         exposicion: { value: 1 },
+        recorte: { value: 0 },
         vineta: { value: 0.2 },
         aspecto: { value: ancho / alto },
         semilla: { value: 0 },
       },
       vertexShader: VERTICE,
       // Curva de película suave: conserva el tono de la melamina en los medios y comprime los brillos.
-      fragmentShader: `uniform sampler2D t; uniform sampler2D h1; uniform sampler2D h2; uniform float halo; uniform float exposicion; uniform float vineta; uniform float aspecto; uniform float semilla; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D t; uniform sampler2D h1; uniform sampler2D h2; uniform float halo; uniform float exposicion; uniform float recorte; uniform float vineta; uniform float aspecto; uniform float semilla; varying vec2 vUv;
         float azar(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
         void main() {
-          vec3 c = texture2D(t, vUv).rgb + halo * (0.6 * texture2D(h1, vUv).rgb + texture2D(h2, vUv).rgb);
+          vec4 s = texture2D(t, vUv);
+          vec3 c = s.rgb + halo * (0.6 * texture2D(h1, vUv).rgb + texture2D(h2, vUv).rgb);
+          if (recorte > 0.5) c /= max(s.a, 0.002);
           vec2 d = (vUv - 0.5) * vec2(min(1.0, aspecto * 1.3), min(1.0, 1.3 / aspecto));
           c *= exposicion * (1.0 - vineta * smoothstep(0.18, 0.95, length(d) * 1.35));
           float pico = max(c.r, max(c.g, c.b));
@@ -163,6 +171,7 @@ export class Estudio {
           /* Un poco de contraste en la imagen final. */
           c = mix(c, c * c * (3.0 - 2.0 * c), 0.22);
           c += (azar(gl_FragCoord.xy + semilla) - 0.5) * 0.011;
+          if (recorte > 0.5) c = mix(vec3(1.0), min(c, vec3(1.0)), s.a);
           gl_FragColor = vec4(c, 1.0);
         }`,
       depthTest: false,
@@ -172,6 +181,13 @@ export class Estudio {
     });
     this.plano.frustumCulled = false;
     this.lienzo.add(this.plano);
+  }
+
+  /** Deja los muebles solos sobre blanco puro, sin cambiarles el tono. */
+  sobreBlanco() {
+    this.escena.background = null;
+    this.renderer.setClearColor(0x000000, 0);
+    this.salir.uniforms.recorte.value = 1;
   }
 
   private pintar(material: ShaderMaterial, destino: WebGLRenderTarget | null) {
@@ -233,7 +249,7 @@ export class Estudio {
       this.renderer.setRenderTarget(this.toma);
       this.renderer.render(this.escena, cam);
       cam.clearViewOffset();
-      this.sumar.uniforms.peso.value = 1 / (i + 1);
+      this.sumar.blendAlpha = 1 / (i + 1);
       this.renderer.autoClear = false;
       this.pintar(this.sumar, this.suma);
       this.renderer.autoClear = limpiar;
