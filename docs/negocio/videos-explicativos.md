@@ -10,6 +10,8 @@ Uno cada dos días, y en los días del medio, videos reales del taller. Los anim
 
 ### 1) Por qué una cocina cuesta más que otra (`1-por-que-cuesta-mas.mp4`, 29 s)
 
+Si le pones voz, el diálogo con sus segundos está en `voz-por-que-cuesta-mas.md`.
+
 > ¿Por qué una cocina cuesta más que otra si se ven iguales? 👀
 >
 > La diferencia está en lo que no se ve en la foto:
