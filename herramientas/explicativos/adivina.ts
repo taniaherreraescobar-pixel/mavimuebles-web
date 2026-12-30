@@ -68,6 +68,9 @@ function platoGiratorio(r: number, color = '#dfe5e9') {
   return g;
 }
 
+/** El plato alcanza a la cocina de `w` metros con las esquinas adentro. */
+const radio = (w: number) => Math.hypot(w / 2 + 0.12, 0.42) + 0.08;
+
 type Cocina = { g: Group; giro: Group; m: Mueble; w: number; piezas: Pieza[]; encima: { o: Group; y: number }[] };
 function armarCocina(modulos: Modulo[], despues: Modulo[], anchosAereos: number[], aereosDespues: number[], cual: Cubierta, interior = 'blanco'): Cocina {
   const g = plato.escena('#ffffff', '#ffffff', false);
@@ -101,7 +104,7 @@ function armarCocina(modulos: Modulo[], despues: Modulo[], anchosAereos: number[
   poner(florero(4, 0.9), 16, 42);
   poner(tablas(materialMelamina('nogal-biloba')), izq - 24, 55);
   if (der) poner(fuente(), izq + 60 + der / 2, 32);
-  giro.add(platoGiratorio(Math.hypot(w / 200 + 0.12, 0.42) + 0.08), cuerpo);
+  giro.add(platoGiratorio(radio(w / 100)), cuerpo);
   g.add(giro);
   return { g, giro, m, w: w / 100, piezas, encima };
 }
@@ -148,7 +151,15 @@ function despiece(p: Parte) {
   return { desde: d.multiplyScalar(1.25), giro: RECTO };
 }
 
-const BASE: Toma = { pos: v(0, 2.25, 8.4), mira: v(0, 1.02, 0), fov: 20.4 };
+const OJO = v(0, 2.25, 8.4);
+const FOV = 20.4;
+const GRADO = Math.PI / 180;
+/** La cocina entera, con el borde del plato siempre dentro del panel. */
+function entera(w: number, corre: number): Toma {
+  const abajo = Math.atan((OJO.y + 0.11) / (OJO.z - radio(w))) / GRADO + 0.65;
+  const fov = Math.max(FOV, abajo + 1.2);
+  return { pos: OJO, mira: v(-0.62 * corre, OJO.y - OJO.z * Math.tan((abajo - fov / 2) * GRADO), 0), fov: fov * (1 + 0.05 * corre) };
+}
 
 type Escena = {
   /** Cómo está cada cocina en el instante u: qué se abre y qué se separa. */
@@ -192,8 +203,7 @@ function filmarCocina(i: number, u: number, y: number, e: Escena): Proyecta {
     // El punto que interesa, ya girado.
     const q = e.cerca.clone().add(v(0, 0, -0.3)).applyAxisAngle(new Vector3(0, 1, 0), a);
     const corre = suave(tramo(s, T.elige - 0.5, T.elige + 0.9));
-    const lejos: Toma = { pos: BASE.pos, mira: BASE.mira.clone().add(v(-0.62 * corre, 0, 0)), fov: BASE.fov * (1 + 0.05 * corre) };
-    return entre(lejos, { pos: v(q.x * 0.6, e.alto ?? 2.35, 8), mira: q, fov: BASE.fov * e.zoom }, z);
+    return entre(entera(k.w, corre), { pos: v(q.x * 0.6, e.alto ?? 2.35, 8), mira: q, fov: FOV * e.zoom }, z);
   }, { foco: v(0, 0.95, 0), alcance: k.w / 2 + 1.1, vineta: 0 });
 }
 
@@ -566,7 +576,7 @@ const grande = capitulo(
           r.tabla.curvar(baja);
           for (const q of r.cosas) q.o.position.set(q.x, sobreRepisa(q.x, baja) + q.o.userData.sube, 0.2);
           r.giro.rotation.y = 0.32 * Math.sin(t * 0.4 - 1);
-          return { pos: v(0, 1.9, 6.6), mira: v(0, 0.8, 0), fov: 20.5 };
+          return { pos: v(0, 1.9, 6.6), mira: v(0, 0.7, 0), fov: 20.5 };
         }, { foco: v(0, 0.8, 0), alcance: 1.7, vineta: 0 });
       },
     };
