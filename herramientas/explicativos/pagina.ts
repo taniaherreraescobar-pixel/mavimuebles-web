@@ -30,6 +30,9 @@ export type Punto = [number, number];
 /** De "UNA LÍNEA|*OTRA SOBRE CELESTE" a líneas. */
 export const lineas = (t: string): Linea[] => t.split('|').map((l) => (l.startsWith('*') ? { texto: l.slice(1), resalta: true } : { texto: l }));
 
+/** La portada baja todo un poco: el perfil de Instagram recorta 240 píxeles arriba y abajo. */
+export const portada = { activa: false, baja: 170 };
+
 export class Pagina extends Rotulos {
   constructor() {
     super(c, ANCHO, ALTO, escala);
@@ -270,6 +273,7 @@ export class Pagina extends Rotulos {
 
   aviso(y: number, a = 1, texto = 'Imagen referencial') {
     if (a <= 0) return;
+    if (portada.activa) y = Math.min(y, 1680 - portada.baja - 50);
     c.save();
     c.globalAlpha = a;
     this.fuente(600, 27, 'Inter');

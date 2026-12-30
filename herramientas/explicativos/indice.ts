@@ -3,7 +3,7 @@
  * Cada video es un módulo que exporta su duración, sus sonidos y cómo se dibuja en cada pulso.
  */
 import { CUADROS, PULSO, type Golpe } from '../video/guion';
-import { ALTO, ANCHO, lienzo } from './pagina';
+import { ALTO, ANCHO, c, lienzo, portada } from './pagina';
 
 export type Video = {
   pulsos: number;
@@ -33,8 +33,15 @@ await video.preparar?.();
 
 Object.assign(window, {
   ficha: { cuadros: Math.round(video.pulsos * PULSO * CUADROS), porSegundo: CUADROS, ancho: ANCHO, alto: ALTO, pulso: PULSO, duracion: video.pulsos * PULSO, cola: video.cola, golpes: video.golpes, transpone: video.transpone, dibujo: video.dibujo, portada: Math.round(video.portada * PULSO * CUADROS) },
-  async seek(cuadro: number, calidad = 0.97) {
+  async seek(cuadro: number, calidad = 0.97, dePortada = false) {
+    portada.activa = dePortada;
     video.dibujar(cuadro / CUADROS / PULSO);
+    if (dePortada) {
+      const copia = await createImageBitmap(lienzo);
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, ANCHO, ALTO);
+      c.drawImage(copia, 0, portada.baja, ANCHO, ALTO);
+    }
     const blob = await new Promise<Blob>((ok) => lienzo.toBlob((b) => ok(b!), 'image/jpeg', calidad));
     const bytes = new Uint8Array(await blob.arrayBuffer());
     let s = '';
