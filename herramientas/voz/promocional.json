@@ -1,0 +1,81 @@
+{
+ "voz": "Marcela (ElevenLabs, PeRxbnxvwcESkQcDM8Fi, modelo eleven_v4)",
+ "texto": [
+  "¿Qué harías con este muro?",
+  "Somos Mavi Muebles, y lo diseñamos pieza por pieza.",
+  "Se adapta a tu espacio: tú nos das las medidas.",
+  "Eliges entre 49 colores, y la manilla que te guste.",
+  "Por dentro, a tu manera: cajones, repisas y luz LED.",
+  "Y también hacemos tu cocina.",
+  "Diséñalo tú en el celular, en 3D.",
+  "Mavi Muebles. Cotiza el tuyo por WhatsApp."
+ ],
+ "cortes": [
+  [
+   0,
+   1.38
+  ],
+  [
+   2.0,
+   5.68
+  ],
+  [
+   6.1,
+   8.78
+  ],
+  [
+   9.13,
+   12.5
+  ],
+  [
+   12.9,
+   16.83
+  ],
+  [
+   17.22,
+   18.96
+  ],
+  [
+   19.29,
+   21.66
+  ],
+  [
+   22.05,
+   24.88
+  ]
+ ],
+ "lugares": [
+  [
+   0.12,
+   1.62
+  ],
+  [
+   1.72,
+   5.12
+  ],
+  [
+   5.27,
+   8.02
+  ],
+  [
+   8.12,
+   11.48
+  ],
+  [
+   11.62,
+   15.22
+  ],
+  [
+   15.42,
+   17.6
+  ],
+  [
+   18.15,
+   20.72
+  ],
+  [
+   21.35,
+   24.6
+  ]
+ ]
+}

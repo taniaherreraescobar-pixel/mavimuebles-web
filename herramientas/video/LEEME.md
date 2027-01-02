@@ -25,6 +25,8 @@ uv run herramientas/video/sonido.py /tmp/cuadros/ficha.json /tmp/sonido.wav
 ffmpeg -i /tmp/mudo.mp4 -i /tmp/sonido.wav -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart video.mp4
 ```
 
+Para ponerle voz, mira `herramientas/voz/LEEME.md`.
+
 La portada sale con `--lista 398 --tomas 24 --portada`.
 
 Los 750 cuadros demoran cerca de 20 minutos en una máquina sin tarjeta de video. Para mirar un cambio, basta con pocos cuadros en chico: `--lista 60,200,400 --escala 0.5 --tomas 6`. La versión horizontal sale con `--formato 16x9`.
