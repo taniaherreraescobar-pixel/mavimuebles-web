@@ -1,0 +1,72 @@
+{
+ "voz": "Marcela (ElevenLabs, PeRxbnxvwcESkQcDM8Fi, modelo eleven_v4)",
+ "texto": [
+  "Diseña tu propia cocina, desde el celular.",
+  "Entra a nuestra página, y elige tu mueble.",
+  "Pon las medidas de tu espacio, y se ajusta sola.",
+  "Prueba los colores y las manillas, hasta que te guste.",
+  "Ábrela, gírala, y mírala por dentro.",
+  "Mándanos tu diseño por WhatsApp, y lo cotizamos.",
+  "Mavi Muebles. Comienza a diseñar: el enlace está en nuestro perfil."
+ ],
+ "cortes": [
+  [
+   0.12,
+   2.9
+  ],
+  [
+   3.25,
+   5.68
+  ],
+  [
+   6.08,
+   8.98
+  ],
+  [
+   9.3,
+   12.3
+  ],
+  [
+   12.55,
+   15.5
+  ],
+  [
+   15.75,
+   18.5
+  ],
+  [
+   18.68,
+   23.06
+  ]
+ ],
+ "lugares": [
+  [
+   0.1,
+   2.98
+  ],
+  [
+   3.25,
+   5.9
+  ],
+  [
+   6.85,
+   10.0
+  ],
+  [
+   10.75,
+   14.2
+  ],
+  [
+   15.2,
+   18.6
+  ],
+  [
+   20.7,
+   23.75
+  ],
+  [
+   24.15,
+   29.1
+  ]
+ ]
+}

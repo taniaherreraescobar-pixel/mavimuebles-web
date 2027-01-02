@@ -13,7 +13,7 @@ export type Video = {
   transpone: number;
   dibujo?: (number | null)[];
   preparar?: () => Promise<void>;
-  dibujar: (u: number) => void;
+  dibujar: (u: number) => void | Promise<void>;
   /** Pulso que sirve de portada. */
   portada: number;
 };
@@ -24,6 +24,7 @@ const VIDEOS: Record<string, () => Promise<{ video: Video }>> = {
   closet: () => import('./closet'),
   casa: () => import('./casa'),
   color: () => import('./color'),
+  disena: () => import('./disena'),
   chica: () => import('./adivina').then((m) => ({ video: m.capitulos.chica })),
   mediana: () => import('./adivina').then((m) => ({ video: m.capitulos.mediana })),
   grande: () => import('./adivina').then((m) => ({ video: m.capitulos.grande })),
@@ -38,7 +39,7 @@ Object.assign(window, {
   ficha: { cuadros: Math.round(video.pulsos * PULSO * CUADROS), porSegundo: CUADROS, ancho: ANCHO, alto: ALTO, pulso: PULSO, duracion: video.pulsos * PULSO, cola: video.cola, golpes: video.golpes, transpone: video.transpone, dibujo: video.dibujo, portada: Math.round(video.portada * PULSO * CUADROS) },
   async seek(cuadro: number, calidad = 0.97, dePortada = false) {
     portada.activa = dePortada;
-    video.dibujar(cuadro / CUADROS / PULSO);
+    await video.dibujar(cuadro / CUADROS / PULSO);
     if (dePortada) {
       const copia = await createImageBitmap(lienzo);
       c.fillStyle = '#ffffff';

@@ -5,6 +5,7 @@
 import type { Vector3 } from 'three';
 import { CASA, MARCA, MARCO, TEXTO, TEXTO_M, TEXTO_RESTO } from '../../src/lib/logo-trazos';
 import { INSTAGRAM, WHATSAPP_VISIBLE } from '../../src/lib/contacto';
+import { urlDelSitio } from '../../src/lib/sitio';
 import { limitar, llegar, mezclar, partir, resorte, suave, tramo } from '../video/guion';
 import { ICONO_WHATSAPP, Rotulos } from '../video/rotulos';
 
@@ -14,6 +15,8 @@ export const GRAFITO = '#333840';
 export const GRIS = '#737373';
 export const BLANCO = '#ffffff';
 export const [ANCHO, ALTO] = [1080, 1920];
+/** La dirección de la web como se lee en pantalla. Con dominio propio, se cambia en src/lib/sitio.ts. */
+export const WEB = urlDelSitio({}).replace('https://', '');
 
 const datos = new URLSearchParams(location.search);
 export const escala = Number(datos.get('escala') ?? 1);
@@ -366,6 +369,24 @@ export class Pagina extends Rotulos {
     c.restore();
   }
 
+  /** Un globo: la web. */
+  private globo(x: number, y: number, r: number) {
+    c.strokeStyle = CELESTE;
+    c.lineWidth = r * 0.16;
+    for (const rx of [r, r * 0.45]) {
+      c.beginPath();
+      c.ellipse(x, y, rx, r, 0, 0, 7);
+      c.stroke();
+    }
+    for (const dy of [-0.42, 0.42]) {
+      const medio = r * Math.sqrt(1 - dy * dy);
+      c.beginPath();
+      c.moveTo(x - medio, y + dy * r);
+      c.lineTo(x + medio, y + dy * r);
+      c.stroke();
+    }
+  }
+
   /** La marca, sobre blanco. `k` va de 0 a 1 mientras aparece. */
   marca(cx: number, cy: number, alto: number, k: number) {
     if (k <= 0) return;
@@ -394,8 +415,8 @@ export class Pagina extends Rotulos {
     c.restore();
   }
 
-  /** Cierre claro: logo, qué hacer ahora y dónde. */
-  final(u: number, desde: number, titulo: string, llamado: string) {
+  /** Cierre claro: logo, qué hacer ahora y dónde. Con `aLaWeb`, el botón lleva a la web en vez de WhatsApp. */
+  final(u: number, desde: number, titulo: string, llamado: string, aLaWeb = false) {
     if (u < desde - 0.6) return;
     const tapa = llegar(tramo(u, desde - 0.5, desde + 0.3));
     c.save();
@@ -441,19 +462,24 @@ export class Pagina extends Rotulos {
     c.roundRect(-410, -78, 820, 156, 78);
     c.fill();
     c.save();
-    c.translate(-410 + 56, -48);
-    c.scale(96 / 24, 96 / 24);
-    c.fillStyle = CELESTE;
-    c.fill(ICONO_WHATSAPP);
+    if (aLaWeb) this.globo(-410 + 100, 0, 39);
+    else {
+      c.translate(-410 + 56, -48);
+      c.scale(96 / 24, 96 / 24);
+      c.fillStyle = CELESTE;
+      c.fill(ICONO_WHATSAPP);
+    }
     c.restore();
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     this.fuente(600, 35, 'Inter');
     c.fillStyle = '#d6dade';
-    c.fillText(llamado, -226, -37);
+    c.fillText(llamado, aLaWeb ? -248 : -226, -37);
+    const destino = aLaWeb ? WEB : WHATSAPP_VISIBLE;
     this.fuente(800, 64, 'Montserrat');
+    this.fuente(800, Math.min(64, (64 * 606) / c.measureText(destino).width), 'Montserrat');
     c.fillStyle = BLANCO;
-    c.fillText(WHATSAPP_VISIBLE, -228, 23);
+    c.fillText(destino, aLaWeb ? -250 : -228, aLaWeb ? 21 : 23);
     c.restore();
     // Instagram y dónde trabajan
     k = entra(0.7);
@@ -481,8 +507,15 @@ export class Pagina extends Rotulos {
     c.textAlign = 'center';
     this.fuente(500, 36, 'Inter');
     c.fillStyle = '#565c64';
-    c.fillText('Cocinas y clósets a medida', ANCHO / 2, 1462);
-    c.fillText('Todo Santiago y alrededores', ANCHO / 2, 1512);
+    const pie = aLaWeb ? ['El enlace está en nuestro perfil', 'Cocinas y clósets a medida, en todo Santiago'] : ['Cocinas y clósets a medida', 'Todo Santiago y alrededores'];
+    if (aLaWeb) {
+      this.fuente(700, 40, 'Inter');
+      c.fillStyle = NEGRO;
+    }
+    c.fillText(pie[0], ANCHO / 2, 1462);
+    this.fuente(500, 36, 'Inter');
+    c.fillStyle = '#565c64';
+    c.fillText(pie[1], ANCHO / 2, aLaWeb ? 1520 : 1512);
     c.restore();
   }
 }

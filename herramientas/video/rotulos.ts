@@ -29,7 +29,7 @@ export class Rotulos {
     this.zona = this.parado ? { x: 72, y: 270, w: 936 } : { x: 110, y: 330, w: 690 };
   }
 
-  protected fuente(peso: number, tam: number, familia: 'Montserrat' | 'Inter', aire = 0) {
+  fuente(peso: number, tam: number, familia: 'Montserrat' | 'Inter', aire = 0) {
     this.c.font = `${peso} ${tam}px ${familia}`;
     this.c.letterSpacing = `${(aire * tam).toFixed(2)}px`;
   }
@@ -332,7 +332,7 @@ export class Rotulos {
     this.titulo(u, 24, 29.1, [{ texto: 'POR DENTRO,' }, { texto: 'A TU MANERA', resalta: true }], 'Cajones, barras, repisas y luz LED');
     this.velo(u, 30.2, 35.1, '236,231,223');
     this.titulo(u, 30.5, 35.1, [{ texto: 'Y TAMBIÉN' }, { texto: 'TU COCINA', resalta: true }], 'Muebles, cubierta y manillas');
-    this.titulo(u, 36.4, 41.1, [{ texto: 'DISÉÑALO TÚ' }, { texto: 'EN EL CELULAR', resalta: true }], 'En 3D, con tu rango de precio al instante', BLANCO);
+    this.titulo(u, 36.4, 41.1, [{ texto: 'DISÉÑALO TÚ' }, { texto: 'EN EL CELULAR', resalta: true }], 'En 3D, con tus medidas y colores', BLANCO);
     this.cierre(u);
     this.referencial(u);
   }

@@ -41,5 +41,5 @@ Los 750 cuadros demoran cerca de 20 minutos en una máquina sin tarjeta de video
 ## Reglas
 
 - Todo va rotulado "Imagen referencial": son modelos 3D, no trabajos hechos.
-- No muestra precios. En la foto del celular el rango va oculto, porque el video dura más que los precios.
+- No muestra precios ni dice que la web los muestra: el precio se da por WhatsApp. Si cambia el diseñador, se repiten las pantallas.
 - Los datos de contacto y la cantidad de colores deben calzar con la web (`src/lib/contacto.ts` y `src/data/materiales/`).

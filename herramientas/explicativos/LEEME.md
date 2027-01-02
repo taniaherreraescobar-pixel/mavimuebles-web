@@ -1,6 +1,6 @@
 # Videos explicativos
 
-Videos verticales de 25 a 34 segundos que explican una idea con la marca: página blanca, título grande, comparación y cierre con WhatsApp. Están hechos por completo en código; no usan fotos, música ni sonidos de terceros.
+Videos verticales de 25 a 34 segundos que explican una idea con la marca: página blanca, título grande, comparación y cierre con WhatsApp (o con la dirección de la web). Están hechos por completo en código; no usan fotos, música ni sonidos de terceros.
 
 | Video | Archivo | Qué usa |
 |---|---|---|
@@ -10,6 +10,7 @@ Videos verticales de 25 a 34 segundos que explican una idea con la marca: págin
 | Dime tu piso | `color.ts` | renders de la misma cocina con seis combinaciones |
 | No te cabe la ropa | `closet.ts` | 3D |
 | Serie "Mismo tamaño, otro precio" (`chica`, `mediana`, `grande`) | `adivina.ts` | 3D |
+| Comienza a diseñar | `disena.ts` | fotos del diseñador de la web, funcionando |
 
 ## Hacer uno
 
@@ -21,6 +22,16 @@ ffmpeg -i /tmp/closet/mudo.mp4 -i /tmp/closet/sonido.wav -c:v copy -c:a aac -b:a
 ```
 
 - `casa` y `color` necesitan `--carpeta <carpeta>` con los renders en `fotos/<clave>-alta.png` y `colores/piso-<claro|gris|oscuro>-<antes|despues>-alta.png`. Demoran cerca de un minuto con `--tomas 1`.
+- `disena` necesita `--carpeta <carpeta>` con las pantallas que deja `disena-pantallas.mjs`. Son del diseñador de verdad: si cambia la web, se toman de nuevo (unos 5 minutos) y se filma otra vez (1 minuto).
+
+```bash
+npm run build && node e2e/servidor.mjs &
+node herramientas/explicativos/disena-pantallas.mjs /tmp/pantallas
+node herramientas/video/filmar.mjs --pagina herramientas/explicativos/index.html --cual disena \
+  --salida /tmp/disena --tomas 1 --carpeta /tmp/pantallas --video /tmp/disena/mudo.mp4
+```
+
+  Su voz está en `herramientas/voz/disena.json`. Nombre, comuna y teléfono del formulario son inventados.
 - Los de 3D demoran unos 10 a 15 minutos con `--tomas 8`.
 - Para mirar cuadros sueltos: `--lista 30,200,400 --tomas 2`.
 
